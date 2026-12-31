@@ -162,7 +162,7 @@ export default function EditorialIntelligenceView({
   };
 
   return (
-    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-24 pb-20 relative overflow-hidden font-sans">
+    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-14 pb-20 relative overflow-x-clip font-sans">
       
       {/* Editorial grid paper textures in background */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" id="editorial-grid-bg">
@@ -172,84 +172,10 @@ export default function EditorialIntelligenceView({
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Back Link */}
-        <button 
-          onClick={() => handleAction(onBackToHome)}
-          className="flex items-center gap-2 group text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1C1C]/60 hover:text-[#8B5A44] transition-colors mb-12 cursor-pointer"
-          id="editorial-back"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{lang === "en" ? "Back to Chamber" : "返回主页"}</span>
-        </button>
+
 
         {/* 1. Hero Masthead (Layout: Left content, Right minimal paper stack visual) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24 border-b border-[#D8D2C6]/50 pb-16" id="editorial-hero">
-          
-          {/* Left Text */}
-          <div className="lg:col-span-7">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] bg-[#8B5A44]/10 px-2.5 py-1.5 rounded-sm inline-block mb-4">
-              {lang === "en" ? "PUBLISHING LAYER" : "智枢阁 · 核心出版层"}
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6 ink-text">
-              {lang === "en" ? "Editorial Intelligence" : "编辑型智能内容"}
-            </h1>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-xl">
-              {lang === "en" 
-                ? "Articles and newsletters for future-ready individuals. Immersation’s Editorial Intelligence is the ongoing publishing layer of the brand — calm, structured writing across Mindfulness Health & Longevity, AI Automation, and Wealth Cognition."
-                : "面向未来个体的文章与信札。智枢阁的 Editorial Intelligence 是品牌的持续出版层，围绕正念健康与长寿管理、AI 自动化与财富认知，发布安静、结构化、可长期复用的文章与信札内容。"}
-            </p>
-          </div>
 
-          {/* Right Minimal Paper Stack Visual (Dynamic or Fallback) */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end py-10 relative animate-fade-in" id="editorial-hero-visual">
-            <div className="relative w-64 h-80 flex items-center justify-center">
-              
-              {/* Back Card */}
-              <div className="absolute w-56 h-72 bg-[#D8D2C6]/20 border border-[#D8D2C6]/30 rounded-sm shadow-md transform -rotate-12 translate-x-8 translate-y-3 opacity-40"></div>
-              
-              {/* Middle Card */}
-              <div className="absolute w-56 h-72 bg-white/60 border border-[#D8D2C6]/40 rounded-sm shadow-lg transform rotate-6 -translate-x-6 -translate-y-1 opacity-70"></div>
-              
-              {/* Front Card */}
-              <div 
-                onClick={handleHeroClick}
-                className="absolute w-56 h-72 bg-white text-[#1C1C1C] border border-[#D8D2C6] rounded-sm shadow-xl transform -rotate-2 hover:rotate-0 transition-all hover:scale-[1.03] duration-500 z-10 p-5 flex flex-col justify-between cursor-pointer"
-              >
-                {/* Margin Line */}
-                <div className="absolute top-0 left-0 w-1.5 h-full bg-[#8B5A44]/15"></div>
-                
-                <div className="pl-3 h-full flex flex-col justify-between font-serif">
-                  <div>
-                    <div className="flex justify-between items-center text-[8px] font-mono tracking-widest text-[#8B5A44] mb-3">
-                      <span className="uppercase">{dynamicHeroContent ? (dynamicHeroContent.pillar[lang] || dynamicHeroContent.pillar.en) : "PUBLISHED WEEKLY"}</span>
-                      <span>{dynamicHeroContent ? dynamicHeroContent.date : "ISSN 2026-07"}</span>
-                    </div>
-                    <h3 className="text-sm sm:text-base text-[#1A2F24] font-normal tracking-wide leading-snug mb-2 font-serif line-clamp-3">
-                      {dynamicHeroContent ? dynamicHeroContent.title[lang] : (lang === "en" ? "The Quiet Signal Ledger" : "安静信识备忘录")}
-                    </h3>
-                    <div className="w-10 h-px bg-[#D8D2C6] my-3"></div>
-                    <p className="text-[10px] text-[#1C1C1C]/60 leading-relaxed italic line-clamp-4">
-                      {dynamicHeroContent ? (
-                        newestItem?.type === "article" 
-                          ? ensureBilingual(newestItem.raw.description || newestItem.raw.excerpt, "Click to read this featured article in the archive.", "点击在此处浏览此精选文章。")[lang]
-                          : ensureBilingual(newestItem.raw.excerpt, "Click to read this featured newsletter issue.", "点击在此处浏览此精选信札。")[lang]
-                      ) : (
-                        lang === "en" 
-                          ? "“In a world of explosive hyper-stimulants, physical silence combined with technical automation is the ultimate compound multiplier.”"
-                          : "“在充满极端感官刺激的世界中，身体的寂静与技术自动化的精密融合，将产生至高无上的复利效应。”"
-                      )}
-                    </p>
-                  </div>
-                  
-                  <div className="flex justify-between items-center text-[8px] font-mono text-[#1C1C1C]/40 pt-4 border-t border-[#D8D2C6]/30">
-                    <span>{dynamicHeroContent ? (dynamicHeroContent.type === "article" ? "READ ESSAY" : "READ ISSUE") : "VOL. I NO. XII"}</span>
-                    <span>IMMERSATION PRESS</span>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* 2. Two-Path Content Gateway */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24" id="editorial-two-path">
@@ -258,7 +184,7 @@ export default function EditorialIntelligenceView({
           <div className="bg-white/50 border border-[#D8D2C6] rounded-md p-8 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-[#8B5A44]"></div>
             <div>
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-4 mt-2">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-4 mt-2">
                 {lang === "en" ? "LONG-FORM ESSAYS" : "结构化长文"}
               </span>
               <h2 className="font-serif text-2xl font-normal text-[#1A2F24] mb-4">
@@ -290,7 +216,7 @@ export default function EditorialIntelligenceView({
           <div className="bg-white/50 border border-[#D8D2C6] rounded-md p-8 hover-lift hover:border-[#B69A6B]/60 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-[#B69A6B]"></div>
             <div>
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#B69A6B] block mb-4 mt-2">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#B69A6B] block mb-4 mt-2">
                 {lang === "en" ? "WEEKLY SIGNALS" : "每周定期信札"}
               </span>
               <h2 className="font-serif text-2xl font-normal text-[#1A2F24] mb-4">
@@ -335,7 +261,7 @@ export default function EditorialIntelligenceView({
                     })}
                     className={`group cursor-pointer bg-white/20 hover:bg-white/60 border-b border-[#D8D2C6]/40 border-l-2 ${colors.border} p-5 rounded-r-sm transition-all duration-300`}
                   >
-                    <div className="flex flex-wrap items-center gap-4 text-[10px] font-mono text-[#1C1C1C]/50 mb-3">
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#1C1C1C]/70 mb-3">
                       <span className={`${colors.text} font-bold tracking-wider`}>{art.pillar[lang]}</span>
                       <span>•</span>
                       <span>{art.date}</span>
@@ -382,7 +308,7 @@ export default function EditorialIntelligenceView({
                 <Mail className="w-48 h-48" />
               </div>
 
-              <div className="flex justify-between items-center text-[9px] font-mono text-[#B69A6B] mb-4">
+              <div className="flex justify-between items-center text-[11px] font-mono text-[#B69A6B] mb-4">
                 <span>{latestNewsletter.issue}</span>
                 <span>{latestNewsletter.date}</span>
               </div>
@@ -397,7 +323,7 @@ export default function EditorialIntelligenceView({
 
               <button 
                 onClick={() => handleAction(onNavigateToNewsletter)}
-                className="w-full border border-[#B69A6B]/50 hover:border-[#B69A6B] text-[#B69A6B] hover:text-white font-display text-[10px] font-bold uppercase tracking-[0.2em] py-3 rounded-sm transition-colors text-center cursor-pointer"
+                className="w-full border border-[#B69A6B]/50 hover:border-[#B69A6B] text-[#B69A6B] hover:text-white font-display text-[11px] font-bold uppercase tracking-[0.2em] py-3 rounded-sm transition-colors text-center cursor-pointer"
               >
                 {lang === "en" ? "Subscribe to Read Full Issue" : "订阅并阅读全文"}
               </button>
@@ -409,13 +335,13 @@ export default function EditorialIntelligenceView({
         {/* 4. Editorial Principles (Asymmetric Layout) */}
         <div className="mb-24" id="editorial-principles">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-2">
               {lang === "en" ? "OUR COMPASS" : "出版基准"}
             </span>
             <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] tracking-tight ink-text">
               {lang === "en" ? "Editorial Principles" : "编辑出版原则与守则"}
             </h2>
-            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 mt-2">
               {lang === "en" 
                 ? "Every publication we release adheres strictly to our core mental checklist." 
                 : "我们拒绝快餐式的效率碎屑，所有的撰写与出版均坚守如下三个心智规范。"}
@@ -427,7 +353,6 @@ export default function EditorialIntelligenceView({
             <div className="absolute top-0 left-0 w-2 h-full bg-[#8B5A44]"></div>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               <div className="md:col-span-4">
-                <span className="font-mono text-xs text-[#8B5A44] font-bold block mb-2">01 / OUR MAIN CRITERION</span>
                 <h3 className="font-serif text-2xl font-normal text-[#1A2F24] tracking-tight leading-snug">
                   {lang === "en" ? "Depth Over Noise" : "深度大于嘈杂"}
                 </h3>
@@ -438,7 +363,7 @@ export default function EditorialIntelligenceView({
                     ? "“We publish only when we have a high-signal, fully formed structured synthesis to contribute. No daily SEO fluff, no low-quality updates.”"
                     : "“唯有当内容具备足够的高信噪比、经历严苛的自我推敲并融汇成系统后，我们才会进行排版发布。杜绝碎片与低效杂音。”"}
                 </p>
-                <span className="font-mono text-[9px] uppercase tracking-widest text-[#1C1C1C]/40">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-[#1C1C1C]/70">
                   — {lang === "en" ? "IMMERSATION PUBLISHING DIRECTIVE" : "智枢阁核心编辑守则"}
                 </span>
               </div>
@@ -448,7 +373,6 @@ export default function EditorialIntelligenceView({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Principle #2 */}
             <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-sm p-8 relative hover:bg-white/60 transition-colors duration-300">
-              <span className="font-mono text-xs text-[#8B5A44] font-bold block mb-4">02 / SYSTEMS OVER HACKS</span>
               <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
                 {lang === "en" ? "Systems Over Hacks" : "系统大于捷径"}
               </h3>
@@ -461,7 +385,6 @@ export default function EditorialIntelligenceView({
 
             {/* Principle #3 */}
             <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-sm p-8 relative hover:bg-white/60 transition-colors duration-300">
-              <span className="font-mono text-xs text-[#8B5A44] font-bold block mb-4">03 / LONG-TERM KNOWLEDGE ASSETS</span>
               <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
                 {lang === "en" ? "Long-Term Assets" : "长期智识资产"}
               </h3>
@@ -476,7 +399,7 @@ export default function EditorialIntelligenceView({
 
         {/* 5. CTA Section (Explore the Full Archive) */}
         <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 text-center max-w-3xl mx-auto" id="editorial-cta">
-          <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
+          <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-3">
             {lang === "en" ? "EXPLORE ARCHIVES" : "研读智识档案"}
           </span>
           <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] tracking-tight mb-4 ink-text">

@@ -9,7 +9,7 @@ import { createWordPressAdapter, MediaError } from './wordpress-media.js';
 import { defaultBookContent } from './book-content.js';
 import { stagingCommerceBlocked } from './staging-commerce.js';
 import { assertOnSale, openProducts } from './sales.js';
-import { mountSiteEvents } from './site-events.js';
+import { mountSiteEvents, recordServerEvent } from './site-events.js';
 import { mountSitemap } from './sitemap.js';
 
 type Dependencies = { env?: NodeJS.ProcessEnv; db?: SupabaseClient; stripe?: Stripe; mediaFetch?: typeof fetch };
@@ -76,6 +76,7 @@ export function createApp(deps: Dependencies = {}) {
     }));
     // The SQL transaction may preserve a refund/paid state over a stale provider event.
     const persisted: any = checked(await database().from('commerce_orders').select('status').eq('id',order.id).eq('livemode',live).single());
+    if (persisted.status === 'paid' && order.status !== 'paid') for (const line of order.order_items) await recordServerEvent(db, 'purchase_confirmed', line.product_id);
     return { ...order, status: persisted.status, paid: persisted.status === 'paid', books: persisted.status === 'paid' ? order.order_items.map((i: any) => i.product_id) : [] };
   }
   // Must precede express.json; Vercel adapter also disables its body parser.
@@ -230,10 +231,12 @@ export function createApp(deps: Dependencies = {}) {
   app.get('/api/products/:id/download', route(async (req,res) => {
     await access(req,req.params.id);
     const asset: any = checked(await database().from('commerce_assets').select('object_path').eq('product_id',req.params.id).maybeSingle());
+    if (!asset) await recordServerEvent(db, 'delivery_failed', req.params.id);
     if (!asset) throw new PublicError(409, 'FULFILLMENT_PENDING', 'Your purchase is recorded. The download is being prepared; contact support if this continues.');
     const bucket = checked(await database().storage.getBucket('paid-books'));
     if (!bucket || bucket.public) throw unavailable();
     const signed: any = checked(await database().storage.from('paid-books').createSignedUrl(asset.object_path, 60, { download: true }));
+    await recordServerEvent(db, 'delivery_opened', req.params.id);
     res.json({ url: signed.signedUrl });
   }));
   mountSiteEvents(app, db, requireAdmin);

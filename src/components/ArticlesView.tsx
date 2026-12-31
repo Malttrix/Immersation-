@@ -27,7 +27,7 @@ import {
   Bookmark, 
   Compass, 
   Sparkles, 
-  Activity, 
+  CircleDot, 
   Coins,
   CheckCircle,
   X,
@@ -123,7 +123,7 @@ export function SidebarCard({
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+      initial={shouldReduceMotion ? false : { y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: "easeOut" }}
@@ -223,7 +223,7 @@ export function ShareBar({
 
   return (
     <div className="flex items-center gap-3 py-6 my-6 border-y border-[#D8D2C6]/60">
-      <span className="text-[10px] tracking-[0.25em] uppercase text-[#1C1C1C]/45 font-display font-semibold mr-1">
+      <span className="text-[11px] tracking-[0.12em] uppercase text-[#1C1C1C]/70 font-display font-semibold mr-1">
         {lang === "en" ? "Share" : "分享"}
       </span>
       {shareLinks.map((s) => (
@@ -382,7 +382,7 @@ export function ArticlePage({
             <div className="bg-[#1A2F24]/5 border border-[#8B5A44]/30 rounded-sm p-4 my-6 flex items-center gap-4">
               <Music className="w-6 h-6 text-[#8B5A44] shrink-0" />
               <div className="flex-1 min-w-0">
-                <span className="font-display text-[9px] font-bold text-[#8B5A44] uppercase tracking-widest block mb-1">
+                <span className="font-display text-[11px] font-bold text-[#8B5A44] uppercase tracking-widest block mb-1">
                   Embedded Media Player
                 </span>
                 <audio src={url || undefined} controls className="w-full h-8 accent-[#8B5A44]" />
@@ -502,7 +502,7 @@ export function ArticlePage({
           <div className="flex justify-between items-center border-b border-[#D8D2C6]/50 pb-4 mb-0" id="reader-top-bar">
             <button
               onClick={onBack}
-              className="group flex items-center gap-2.5 font-display text-[11px] font-bold tracking-[0.25em] text-[#1A2F24] hover:text-[#8B5A44] transition-colors uppercase cursor-pointer"
+              className="group flex items-center gap-2.5 font-display text-[11px] font-bold tracking-[0.12em] text-[#1A2F24] hover:text-[#8B5A44] transition-colors uppercase cursor-pointer"
               id="reader-back-btn"
             >
               <ArrowLeft className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" />
@@ -592,7 +592,7 @@ export function ArticlePage({
               {/* Article Tags */}
               {article.tags.length > 0 && <div className="journal-tags flex flex-wrap gap-4 mt-12 pt-8 border-t border-[#D8D2C6]/50">
                 {article.tags.map((tag) => (
-                  <span key={tag} className="text-[11px] uppercase tracking-wide text-[#1C1C1C]/60 border border-[#D8D2C6] rounded-full px-3 py-1">
+                  <span key={tag} className="text-[11px] uppercase tracking-wide text-[#1C1C1C]/70 border border-[#D8D2C6] rounded-full px-3 py-1">
                     {tag}
                   </span>
                 ))}
@@ -773,7 +773,7 @@ function SidebarAdSlot({ lang, slotId, adUrl }: { lang: "en" | "zh"; slotId: str
 
   return (
     <div className="border border-[#D8D2C6] rounded-sm bg-white/40 p-3" data-slot={slotId}>
-      <p className="text-[10px] tracking-[0.2em] uppercase text-[#1C1C1C]/45] mb-2">
+      <p className="text-[11px] tracking-[0.2em] uppercase text-[#1C1C1C]/70] mb-2">
         {lang === "en" ? "Advertisement" : "广告"}
       </p>
       <a href={adUrl} target="_blank" rel="noopener noreferrer" className="block w-full">
@@ -868,7 +868,7 @@ function SidebarRelated({
             <p className="text-[13px] font-medium text-[#1C1C1C] group-hover:text-[#8B5A44] transition-colors leading-snug">
               {a.title[lang]}
             </p>
-            <p className="text-[11px] text-[#1C1C1C]/45] mt-1">{a.readTime[lang]}</p>
+            <p className="text-[11px] text-[#1C1C1C]/70] mt-1">{a.readTime[lang]}</p>
           </button>
         ))}
       </div>
@@ -1043,95 +1043,12 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
     title: ensureBilingual(art.title, "Untitled Essay", "无题文章"),
     excerpt: ensureBilingual(art.excerpt || art.description, "", ""),
     content: ensureBilingual(art.content || art.description, "", ""),
-    date: ensureBilingual(art.date, "July 2026", "2026年7月"),
-    readTime: ensureBilingual(art.readTime, "5 min read", "5 分钟阅读"),
+    date: ensureBilingual(art.date, "", ""),
+    readTime: ensureBilingual(art.readTime, "", ""),
     tags: art.tags || [],
     author: art.author,
   })), [propArticles]);
 
-  // Track page views and cumulative reading time in localStorage
-  useEffect(() => {
-    if (!activeArticleSlug) return;
-
-    // 1. Log view
-    const saved = localStorage.getItem("immersation_article_analytics");
-    let analytics: Record<string, { views: number; timeSpent: number; lastActive: string }> = {};
-
-    if (saved) {
-      try {
-        analytics = JSON.parse(saved);
-      } catch (e) {
-        console.error("Error parsing article analytics", e);
-      }
-    }
-
-    // Initialize if empty or missing current slug
-    if (Object.keys(analytics).length === 0) {
-      const list = articles || [];
-      list.forEach((art: any, idx: number) => {
-        const slug = art.slug || art.id;
-        if (slug) {
-          const views = Math.max(50, Math.floor(10000 - idx * 1500 + Math.sin(idx) * 800));
-          const avgSeconds = Math.max(120, Math.floor(320 - idx * 25 + Math.cos(idx) * 30));
-          analytics[slug] = {
-            views: views,
-            timeSpent: views * avgSeconds,
-            lastActive: new Date(Date.now() - idx * 24 * 3600 * 1000).toISOString()
-          };
-        }
-      });
-    }
-
-    if (!analytics[activeArticleSlug]) {
-      analytics[activeArticleSlug] = {
-        views: 0,
-        timeSpent: 0,
-        lastActive: new Date().toISOString()
-      };
-    }
-
-    analytics[activeArticleSlug].views += 1;
-    analytics[activeArticleSlug].lastActive = new Date().toISOString();
-    localStorage.setItem("immersation_article_analytics", JSON.stringify(analytics));
-
-    // 2. Track reading time dynamically
-    let elapsed = 0;
-    const interval = setInterval(() => {
-      if (document.hasFocus()) {
-        elapsed += 1;
-        if (elapsed % 5 === 0) {
-          const currentSaved = localStorage.getItem("immersation_article_analytics");
-          if (currentSaved) {
-            try {
-              const curAnalytics = JSON.parse(currentSaved);
-              if (curAnalytics[activeArticleSlug]) {
-                curAnalytics[activeArticleSlug].timeSpent += 5;
-                localStorage.setItem("immersation_article_analytics", JSON.stringify(curAnalytics));
-              }
-            } catch (e) {}
-          }
-        }
-      }
-    }, 1000);
-
-    return () => {
-      clearInterval(interval);
-      const remaining = elapsed % 5;
-      if (remaining > 0) {
-        const currentSaved = localStorage.getItem("immersation_article_analytics");
-        if (currentSaved) {
-          try {
-            const curAnalytics = JSON.parse(currentSaved);
-            if (curAnalytics[activeArticleSlug]) {
-              curAnalytics[activeArticleSlug].timeSpent += remaining;
-              localStorage.setItem("immersation_article_analytics", JSON.stringify(curAnalytics));
-            }
-          } catch (e) {}
-        }
-      }
-    };
-  // A heading, bookmark or data refresh is not a new page view.
-  }, [activeArticleSlug]);
 
 
   const activeHeadingId = useArticleHeadingSpy(`${activeArticleSlug}:${lang}:${articles.find(a=>a.slug===activeArticleSlug)?.content?.[lang] || ''}`);
@@ -1184,19 +1101,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
   const activeArticle = articles.find(a => a.slug === activeArticleSlug);
 
   // Get active article stats dynamically for page display
-  const activeArticleStats = (() => {
-    if (!activeArticleSlug) return null;
-    const saved = localStorage.getItem("immersation_article_analytics");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed[activeArticleSlug]) {
-          return parsed[activeArticleSlug];
-        }
-      } catch (e) {}
-    }
-    return null;
-  })();
+  const activeArticleStats = null;
 
   if (activeArticle && activeArticle.slug === "agentic-ai-solopreneur-research" && !activeArticle.pinterestImageUrl) {
     activeArticle.pinterestImageUrl = "https://cms.immersation.com/wp-content/uploads/2026/07/How-to-Build-Your-Own-AI-Team-A-Local-Agentic-AI-Guide-for-Solopreneurs-02.png";
@@ -1228,94 +1133,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
     <div className="bg-[#F4F1EB] min-h-screen relative overflow-hidden" id="articles-archive-view">
       
       {/* NEW FULL-WIDTH HERO SECTION */}
-      <section id="articles-hero-section" className="relative w-full pt-24 pb-32 overflow-hidden bg-[#F4F1EB] text-[#1C1C1C]">
-        {/* Background Video */}
-        <div className="absolute inset-0 w-full h-[120%] -top-[10%] z-0 pointer-events-none overflow-hidden" id="articles-hero-video-bg">
-          <video
-            ref={heroVideoRef}
-            src="https://cms.immersation.com/wp-content/uploads/2026/07/Article-Hero-Background-1.mp4"
-            playsInline
-            muted
-            className="w-full h-full object-cover opacity-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#F4F1EB]" />
-        </div>
 
-        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-          
-          {/* Navigation Breadcrumb */}
-          <div className="mb-12" id="articles-breadcrumb">
-            <button 
-              onClick={onBackToHome}
-              className="group inline-flex items-center gap-2.5 font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-              {lang === "en" ? "Back to System Core" : "返回核心系统"}
-            </button>
-          </div>
-
-          {/* SECTION 1: HERO / MASTHEAD */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pb-16" id="articles-hero">
-            
-            {/* Left Column: Copywriting */}
-            <div className="lg:col-span-8" id="articles-hero-left">
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.3em] text-[#8B5A44] block mb-4 motion-safe:animate-[fade-up_600ms_ease-out_both] delay-0">
-                {lang === "en" ? "ARTICLES" : "文章"}
-              </span>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6 motion-safe:animate-[fade-up_600ms_ease-out_both] [animation-delay:120ms]">
-                {lang === "en" 
-                  ? "Articles for the Future Individual" 
-                  : "面向未来个体的深度文章"}
-              </h1>
-              
-              <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed mb-8 max-w-xl motion-safe:animate-[fade-up_600ms_ease-out_both] [animation-delay:240ms]">
-                {lang === "en" 
-                  ? "Calm, structured articles on Mindfulness Health & Longevity, AI Automation, and Wealth Cognition — helping readers build better systems for body, work, and wealth."
-                  : "围绕正念健康与长寿管理、AI 自动化与财富认知，发布安静、结构化、可长期复用的文章，帮助读者建立身体、工作与财富系统中的长期个人资产。"}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 motion-safe:animate-[fade-up_600ms_ease-out_both] [animation-delay:360ms]">
-                <MagneticButton 
-                  href="#latest-archive"
-                  onClick={(e: any) => {
-                    e.preventDefault();
-                    if (onPlayChime) onPlayChime();
-                    document.getElementById("latest-archive")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-colors shadow-sm hover:shadow-md cursor-pointer"
-                >
-                  {lang === "en" ? "Browse Articles" : "浏览文章全集"}
-                </MagneticButton>
-                <MagneticButton 
-                  href="#newsletter-cta-sec"
-                  onClick={(e: any) => {
-                    e.preventDefault();
-                    if (onPlayChime) onPlayChime();
-                    document.getElementById("newsletter-cta-sec")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="border border-[#D8D2C6] hover:border-[#1A2F24] text-[#1C1C1C] bg-white/40 hover:bg-white/60 font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-colors cursor-pointer"
-                >
-                  {lang === "en" ? "Subscribe Now" : "接收订阅内参"}
-                </MagneticButton>
-              </div>
-            </div>
-
-            {/* Right Column: Visual Art (Removed) */}
-            <div className="lg:col-span-4 flex justify-center lg:justify-end relative" id="articles-hero-right">
-            </div>
-        </div>
-          </div>
-
-        {/* Torn Paper Mask Effect bottom overlay */}
-        <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden z-20 pointer-events-none select-none" style={{ height: '56px', marginBottom: '-1px' }} id="torn-paper-mask-hero">
-          <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="w-full h-full drop-shadow-[0_-5px_5px_rgba(139,90,68,0.06)]">
-            {/* Background fibers/edge layer */}
-            <path d={tornPathsSecondary} fill="#E1D9C9" opacity="0.8" />
-            {/* Foreground main layer matching next section's bg [#F4F1EB] */}
-            <path d={tornPaths} fill="#F4F1EB" />
-          </svg>
-        </div>
-      </section>
 
       {/* Background Decorative Paper Elements */}
       <div className="absolute top-[35%] right-[-5%] w-[400px] h-[400px] bg-[#E8DDCF]/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -1326,7 +1144,6 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
         <div className="border-b border-[#D8D2C6]/50 pb-16 mb-20" id="editorial-philosophy">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
             <div className="md:col-span-5">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">01 / EDITORIAL MANDATE</span>
               <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2F24] leading-tight">
                 {lang === "en" ? "Timeless Analysis. Immutable Blueprints." : "常青深度研究，抗稀释实操蓝图。"}
               </h2>
@@ -1351,11 +1168,10 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
         {/* SECTION 3: EXPLORE BY PILLAR */}
         <div className="mb-20" id="explore-by-pillar-section">
           <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">02 / CORE ANCHORS</span>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
               {lang === "en" ? "Explore by Pillar" : "按三大核心支柱探索"}
             </h2>
-            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 mt-2">
               {lang === "en" 
                 ? "Calm, structured knowledge written to integrate seamlessly into your life." 
                 : "安静、结构化的内容配置，助你将知识内化为习惯与资产"}
@@ -1378,12 +1194,12 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "BODY" : "身"}
                   </span>
-                  <Activity className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
+                  <CircleDot className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
                     selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]/70"
                   }`} />
                 </div>
@@ -1393,7 +1209,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "body" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "body" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Articles on sleep, recovery, stress regulation, focus, nervous system balance, and sustainable human performance."
@@ -1401,7 +1217,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "Explore Body Articles" : "查看身心论述"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -1422,7 +1238,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "tool" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "TOOL" : "器"}
@@ -1437,7 +1253,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "tool" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "tool" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Articles on AI workflows, prompt systems, automation templates, personal operating systems, and intelligent leverage."
@@ -1445,7 +1261,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "Explore Tool Articles" : "查看自动化研究"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -1466,7 +1282,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "capital" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "CAPITAL" : "财"}
@@ -1481,7 +1297,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "capital" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "capital" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Articles and frameworks on long-term wealth thinking, risk awareness, market cycles, asset allocation, and disciplined decision-making."
@@ -1489,7 +1305,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "Explore Capital Articles" : "查看资本认知"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -1499,9 +1315,6 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
 
         {/* SECTION 4: EDITORIAL FEATURE */}
         <div className="mb-24" id="featured-article">
-          <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-            03 / EDITORIAL FEATURE
-          </span>
           {articles.slice(0, 1).map(feat => (
             <div 
               key={feat.slug}
@@ -1512,7 +1325,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
               <div className="absolute top-0 right-0 w-24 h-24 bg-[#8B5A44]/5 rounded-bl-full pointer-events-none"></div>
 
               <div className="lg:col-span-8 relative z-10">
-                <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] inline-block bg-white/60 px-3 py-1 rounded-full mb-4">
+                <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] inline-block bg-white/60 px-3 py-1 rounded-full mb-4">
                   {lang === "en" ? "FEATURED ARTICLE" : "重点推介论述"}
                 </span>
                 
@@ -1524,7 +1337,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                   {feat.excerpt[lang]}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#1C1C1C]/50 font-display mb-8">
+                <div className="flex flex-wrap items-center gap-6 text-xs text-[#1C1C1C]/70 font-display mb-8">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-[#8B5A44]" />
                     {feat.date[lang]}
@@ -1551,12 +1364,12 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
               <div className="lg:col-span-4 hidden lg:flex justify-end relative">
                 <div className="w-64 h-64 border border-[#D8D2C6] rounded-sm bg-white p-6 shadow-sm flex flex-col justify-between hover:rotate-1 transition-transform duration-500">
                   <div className="flex justify-between items-start">
-                    <span className="font-mono text-[8px] text-[#8B5A44] tracking-wider uppercase">[ SYSTEM FOUNDATION ]</span>
-                    <span className="font-mono text-[8px] text-[#1C1C1C]/40">N°. 01</span>
+                    <span className="font-mono text-[11px] text-[#8B5A44] tracking-wider uppercase">[ SYSTEM FOUNDATION ]</span>
+                    <span className="font-mono text-[11px] text-[#1C1C1C]/70">N°. 01</span>
                   </div>
                   <Compass className="w-12 h-12 stroke-[1] text-[#8B5A44]/70 my-auto mx-auto" />
                   <div className="border-t border-[#D8D2C6]/50 pt-2 text-center">
-                    <span className="font-serif italic text-[10px] text-[#1C1C1C]/50">
+                    <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">
                       {lang === "en" ? "Stable body compounds assets." : "稳定物理容器，倍增流程与长期资本。"}
                     </span>
                   </div>
@@ -1578,7 +1391,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
 
             {/* Search Input */}
             <div className="relative mb-8" id="sidebar-search">
-              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#1C1C1C]/40" />
+              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#1C1C1C]/70" />
               <input 
                 type="text"
                 placeholder={lang === "en" ? "Search articles..." : "输入关键词检索..."}
@@ -1589,7 +1402,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-[#1C1C1C]/40 hover:text-[#1C1C1C]"
+                  className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-[#1C1C1C]/70 hover:text-[#1C1C1C]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1636,7 +1449,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                     if (onPlayChime) onPlayChime();
                     setSelectedPillar(pill.id);
                   }}
-                  className={`font-display text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full whitespace-nowrap transition-all ${
+                  className={`font-display text-[11px] uppercase font-bold tracking-widest px-4 py-2 rounded-full whitespace-nowrap transition-all ${
                     selectedPillar === pill.id 
                       ? "bg-[#1A2F24] text-[#F4F1EB]" 
                       : "bg-white/60 border border-[#D8D2C6] text-[#1C1C1C]/70"
@@ -1651,7 +1464,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
           {/* Right column: Archive grid of articles */}
           <div className="lg:col-span-9" id="archive-grid">
             <div className="flex justify-between items-center border-b border-[#D8D2C6]/30 pb-4 mb-8">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#1C1C1C]/40">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#1C1C1C]/70">
                 {lang === "en" ? `${searchedArticles.length} articles found` : `共检索到 ${searchedArticles.length} 篇学术内参`}
               </span>
             </div>
@@ -1662,12 +1475,12 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 <h4 className="font-serif text-lg text-[#1A2F24] mb-1">
                   {lang === "en" ? "No articles match your filters" : "未找到匹配的学术内容"}
                 </h4>
-                <p className="font-serif text-xs text-[#1C1C1C]/50 max-w-xs mx-auto">
+                <p className="font-serif text-xs text-[#1C1C1C]/70 max-w-xs mx-auto">
                   {lang === "en" ? "Try clearing your search query or choosing another category." : "请尝试修改搜索词或选择其他的核心支柱。"}
                 </p>
                 <button 
                   onClick={() => { setSelectedPillar("all"); setSearchQuery(""); }}
-                  className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] mt-4"
+                  className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] mt-4"
                 >
                   {lang === "en" ? "RESET FILTERS" : "重置所有过滤条件"}
                 </button>
@@ -1693,10 +1506,10 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                         </div>
                       )}
                       <div className="flex justify-between items-center mb-3">
-                        <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
+                        <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
                           {article.category[lang]}
                         </span>
-                        <span className="font-display text-[9px] text-[#1C1C1C]/40">
+                        <span className="font-display text-[11px] text-[#1C1C1C]/70">
                           {article.date[lang]}
                         </span>
                       </div>
@@ -1712,12 +1525,12 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
 
                     <div className="flex flex-wrap justify-between items-center gap-4 pt-4 border-t border-[#D8D2C6]/30">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="flex items-center gap-1 font-display text-[10px] text-[#1C1C1C]/40 mr-3">
+                        <span className="flex items-center gap-1 font-display text-[11px] text-[#1C1C1C]/70 mr-3">
                           <Clock className="w-3.5 h-3.5 text-[#8B5A44]/60" />
                           {readingTime(article, lang)}
                         </span>
                         {article.tags.map(tag => (
-                          <span key={tag} className="font-mono text-[9px] text-[#1C1C1C]/50 bg-[#E8DDCF]/30 px-2.5 py-0.5 rounded-xs">
+                          <span key={tag} className="font-mono text-[11px] text-[#1C1C1C]/70 bg-[#E8DDCF]/30 px-2.5 py-0.5 rounded-xs">
                             #{tag}
                           </span>
                         ))}
@@ -1742,14 +1555,14 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
         <div className="border-t border-[#D8D2C6]/50 pt-20 mb-24" id="recommended-starts">
           <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-[#D8D2C6]/50 pb-10 mb-16 gap-6" id="starts-header">
             <div>
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-3">
                 {lang === "en" ? "START HERE" : "从这里开始"}
               </span>
               <h2 className="font-serif text-3xl text-[#1A2F24] tracking-tight">
                 {lang === "en" ? "Cornerstone Growth Curriculum" : "新读者核心智识成长路径"}
               </h2>
             </div>
-            <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/60 max-w-sm leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/70 max-w-sm leading-relaxed">
               {lang === "en"
                 ? "New to the Immersation ecosystem? These five curated cornerstone entries provide the baseline logic for biology, workflow tool automation, and capital compounding."
                 : "第一次来到智枢阁？这五篇由编辑部亲自甄选的体系底座文献，将为您瞬间理清物理能级、AI杠杆与资本飞轮之间的耦合公式。"}
@@ -1769,7 +1582,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                   0{index + 1}
                 </div>
                 <div className="lg:col-span-4">
-                  <span className="font-display text-[8px] font-bold tracking-[0.2em] text-[#8B5A44] uppercase bg-[#8B5A44]/5 px-2 py-0.5 rounded-sm inline-block mb-2">
+                  <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#8B5A44] uppercase bg-[#8B5A44]/5 px-2 py-0.5 rounded-sm inline-block mb-2">
                     {art.category[lang]}
                   </span>
                   <h3 className="font-serif text-lg sm:text-xl font-medium text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors leading-snug">
@@ -1779,7 +1592,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 <div className="lg:col-span-5 font-sans text-xs sm:text-sm text-[#1C1C1C]/70 leading-relaxed">
                   {art.excerpt[lang]}
                 </div>
-                <div className="lg:col-span-2 flex justify-between lg:justify-end items-center font-mono text-[9px] text-[#1C1C1C]/40 uppercase tracking-widest gap-4">
+                <div className="lg:col-span-2 flex justify-between lg:justify-end items-center font-mono text-[11px] text-[#1C1C1C]/70 uppercase tracking-widest gap-4">
                   <span>{art.readTime[lang]}</span>
                   <div className="w-8 h-8 rounded-full border border-[#D8D2C6] group-hover:border-[#8B5A44] flex items-center justify-center text-[#1A2F24] group-hover:text-[#8B5A44] group-hover:bg-[#8B5A44]/5 transition-all">
                     <ArrowRight className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" />
@@ -1797,7 +1610,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[500px] h-[500px] rounded-full border border-white/[0.03] pointer-events-none z-0"></div>
 
             <div className="relative z-10 space-y-6">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.3em] text-[#B69A6B] block">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block">
                 {lang === "en" ? "RECEIVE CLEARER SIGNALS" : "接收更清晰的信号"}
               </span>
               
@@ -1838,7 +1651,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                   </div>
                   
                   <div className="flex flex-col gap-2 text-left mt-2">
-                    <span className="font-display text-[9px] uppercase tracking-wider text-white/50">
+                    <span className="font-display text-[11px] uppercase tracking-wider text-white/50">
                       {lang === "en" ? "Select your interests (Optional):" : "选择您感兴趣的领域 (可选):"}
                     </span>
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -1854,7 +1667,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Body</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -1869,7 +1682,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Tool</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -1884,7 +1697,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Capital</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
                         </div>
                       </label>
                     </div>
@@ -1892,7 +1705,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </form>
               )}
 
-              <p className="font-sans text-[10px] text-white/40 tracking-wider uppercase pt-4">
+              <p className="font-sans text-[11px] text-white/40 tracking-wider uppercase pt-4">
                 {lang === "en" ? "No noise. No hype. Just calm intelligence." : "没有噪音，没有夸张，只有冷静的智慧。"}
               </p>
             </div>
@@ -2074,7 +1887,7 @@ function ReaderReflections({ articleSlug, lang, onPlayChime }: { articleSlug: st
         <h3 className="font-display text-[24px] tracking-tight text-[#1A2F24]">
           {lang === "en" ? "Reader Reflections" : "读者笔记"}
         </h3>
-        <span className="text-[11px] tracking-[0.2em] uppercase text-[#1C1C1C]/45]">
+        <span className="text-[11px] tracking-[0.2em] uppercase text-[#1C1C1C]/70]">
           {comments.length} {lang === "en" ? "notes" : "条留言"}
         </span>
       </div>
@@ -2146,7 +1959,7 @@ function ReaderReflections({ articleSlug, lang, onPlayChime }: { articleSlug: st
                 <span className="text-[11px] text-[#bab9b4]">·</span>
                 <p className="text-[11px] text-[#bab9b4] uppercase tracking-wide">{c.timestamp || (new Date(c.created_at).toLocaleString())}</p>
                 {c.status === "pending" && (
-                  <span className="ml-2 text-[9px] font-sans font-medium px-2 py-0.5 rounded-sm bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider scale-95 origin-left">
+                  <span className="ml-2 text-[11px] font-sans font-medium px-2 py-0.5 rounded-sm bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider scale-95 origin-left">
                     {lang === "en" ? "Awaiting Moderation" : "待审核"}
                   </span>
                 )}
@@ -2155,7 +1968,7 @@ function ReaderReflections({ articleSlug, lang, onPlayChime }: { articleSlug: st
               <button
                 onClick={() => toggleLike(c.id)}
                 className={`flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                  c.liked ? "text-[#8B5A44]" : "text-[#1C1C1C]/45] group-hover:text-[#8B5A44]"
+                  c.liked ? "text-[#8B5A44]" : "text-[#1C1C1C]/70] group-hover:text-[#8B5A44]"
                 }`}
               >
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill={c.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8">

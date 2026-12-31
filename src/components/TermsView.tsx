@@ -1,3 +1,4 @@
+import { legal } from "../legal";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, Mail, FileText, ChevronDown, Check, Scale } from "lucide-react";
@@ -86,7 +87,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: {
@@ -97,7 +98,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 1, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
@@ -110,46 +111,22 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="pt-32 pb-24 max-w-7xl mx-auto px-6 md:px-12 relative z-10 bg-[#F4F1EB] text-[#1C1C1C]"
+      className="pt-14 pb-24 max-w-7xl mx-auto px-6 md:px-12 relative z-10 bg-[#F4F1EB] text-[#1C1C1C]"
       id="terms-view-container"
     >
       {/* Return Button */}
-      <motion.button
-        variants={itemVariants}
-        onClick={() => {
-          if (onPlayChime) onPlayChime();
-          onBackToHome();
-        }}
-        className="flex items-center gap-2 mb-12 px-5 py-2.5 rounded-full border border-[#D8D2C6] bg-white/40 text-[#1C1C1C]/75 hover:text-[#1C1C1C] hover:border-[#1A2F24] hover:bg-[#F4F1EB] transition-all duration-300 font-display text-xs font-bold uppercase tracking-wider cursor-pointer"
-        id="terms-back-btn"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {lang === "en" ? "Return to Core Hub" : "返回智枢主页"}
-      </motion.button>
+
 
       {/* Header section designed as a premium editorial column */}
       <header className="mb-16 border-b border-[#D8D2C6] pb-12" id="terms-header">
-        <motion.div variants={itemVariants} className="flex items-center gap-2 mb-4" id="terms-badge">
-          <Scale className="w-4 h-4 text-[#8B5A44]" />
-          <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44]">
-            {lang === "en" ? "LEGAL AGREEMENT & TERMS OF SERVICE" : "法律协议与服务条款"}
-          </span>
-        </motion.div>
 
-        <motion.h1
-          variants={itemVariants}
-          className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight mb-6"
-          id="terms-main-title"
-        >
-          {lang === "en" ? "Terms of Use" : "使用条款"}
-        </motion.h1>
 
         <motion.p
           variants={itemVariants}
-          className="font-serif italic text-sm text-[#1C1C1C]/60 mb-8"
+          className="font-serif italic text-sm text-[#1C1C1C]/70 mb-8"
           id="terms-last-updated"
         >
-          {lang === "en" ? "Last updated: July 5, 2026" : "最后更新日期：2026年7月5日"}
+          {lang === "en" ? "Last updated" : "最后更新"}: {legal.updated[lang]}
         </motion.p>
 
         <motion.p
@@ -183,7 +160,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
         {/* Sticky Table of Contents - Desktop */}
         <aside className="hidden lg:block lg:col-span-3 sticky top-28 self-start max-h-[80vh] overflow-y-auto pr-4 scrollbar-thin" id="terms-desktop-toc">
           <div className="border-l border-[#D8D2C6] pl-6 space-y-3.5">
-            <h3 className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] mb-5">
+            <h3 className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] mb-5">
               {lang === "en" ? "OUTLINE" : "目录提要"}
             </h3>
             {tocItems.map((item) => {
@@ -195,7 +172,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
                   className={`block text-left font-display text-[11px] tracking-wider transition-all duration-300 py-0.5 hover:text-[#8B5A44] cursor-pointer max-w-full truncate ${
                     isActive 
                       ? "text-[#8B5A44] font-semibold translate-x-1" 
-                      : "text-[#1C1C1C]/50 font-normal"
+                      : "text-[#1C1C1C]/70 font-normal"
                   }`}
                   id={`terms-toc-link-${item.id}`}
                   title={item.label[lang]}
@@ -472,19 +449,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
               {lang === "en" ? "Payment, Billing, and Taxes" : "支付、账单与税费"}
             </h2>
             <div className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed space-y-4">
-              {lang === "en" ? (
-                <>
-                  <p>Payments may be processed through third-party payment providers such as Stripe, PayPal, card networks, wallet providers, or other supported checkout services.</p>
-                  <p>By making a purchase, you agree to provide accurate billing and payment information and authorize the relevant payment provider to process the transaction. You are responsible for any applicable taxes, duties, conversion fees, bank charges, or payment provider fees that may apply in your country or region.</p>
-                  <p>Unless expressly stated, Immersation does not store your full payment card details on our own servers. Payment processing is handled by third-party payment providers according to their own terms and privacy practices.</p>
-                </>
-              ) : (
-                <>
-                  <p>付款可能通过第三方支付服务商处理，例如 Stripe、PayPal、银行卡网络、电子钱包或其他支持的结账服务。</p>
-                  <p>当您进行购买时，即表示您同意提供准确的账单和付款信息，并授权相关支付服务商处理交易。您需自行承担所在国家或地区可能产生的适用税费、关税、汇率转换费、银行费用或支付服务商收费。</p>
-                  <p>除非另有说明，Immersation 不会在自有服务器上存储您的完整银行账户或信用卡敏感信息。支付处理由第三方支付服务商根据其自身条款和隐私政策完成。</p>
-                </>
-              )}
+              {lang === "en" ? <><p>When a product is on sale, Stripe processes the payment on its own secure page. We never see or store your full card number.</p><p>The price and currency are shown before you pay. Your bank may add its own conversion fee.</p></> : <><p>产品开售后，付款由 Stripe 在其安全页面处理。我们不会看到或保存完整卡号。</p><p>价格与币种会在付款前显示。你的银行可能另收换汇费用。</p></>}
             </div>
           </section>
 
@@ -495,19 +460,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
               {lang === "en" ? "Digital Delivery and Account Access" : "数字交付与账户访问"}
             </h2>
             <div className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed space-y-4">
-              {lang === "en" ? (
-                <>
-                  <p>Digital products are usually delivered through a download link, customer account, email delivery, protected product page, third-party platform access, or digital library area.</p>
-                  <p>You are responsible for providing a valid email address and maintaining access to your account. We are not responsible for failed delivery caused by incorrect email addresses, spam filters, mailbox restrictions, account access issues, or third-party platform problems.</p>
-                  <p>If you experience difficulty accessing a product you purchased, please contact us through our support channel.</p>
-                </>
-              ) : (
-                <>
-                  <p>数字产品通常通过以下一种或多种方式交付：下载链接、用户个人账户、电子邮件、受保护的专属产品页面、第三方平台访问或数字资料库等。</p>
-                  <p>您有责任提供有效的电子邮件地址，并妥善维护您的账户访问权限。对于因错误邮箱、垃圾邮件过滤、邮箱空间超限、账户访问凭证丢失或第三方服务异常导致的交付失败，本品牌不承担连带赔偿责任。</p>
-                  <p>如果您在接收或下载产品时遇到任何技术障碍，请随时通过我们的支持渠道进行反馈。</p>
-                </>
-              )}
+              {lang === "en" ? <><p>Digital products open in your Immersation library once Stripe confirms the payment. Sign in with the email address you paid with.</p><p>If a product doesn’t open, visit <a href="/support">Support</a>. We’ll restore your access or refund you.</p></> : <><p>Stripe 确认付款后，数字产品会出现在你的智枢阁书库中。请使用付款邮箱登录。</p><p>若无法打开，请前往<a href="/support">支持页面</a>。我们会恢复访问或退款。</p></>}
             </div>
           </section>
 
@@ -518,17 +471,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
               {lang === "en" ? "Refunds and Cancellations" : "退款与取消"}
             </h2>
             <div className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed space-y-4">
-              {lang === "en" ? (
-                <>
-                  <p>Due to the nature of digital products, all sales are generally final once access has been granted, the product has been downloaded, or the digital file has been delivered.</p>
-                  <p>However, we may consider refund requests on a case-by-case basis where required by applicable law or where there is a clear technical issue preventing access. Refund eligibility may depend on whether the product was accessed, the type of product, timing, and regional consumer laws. If a refund is approved, access to the product will be revoked.</p>
-                </>
-              ) : (
-                <>
-                  <p>由于数字产品具有可复制和即时下载的物理属性，一旦访问权限已开通、产品已下载或数字文件已完成送达，所有销售通常视为最终交易，不予退换。</p>
-                  <p>然而，在符合法律强制性规范下，或当存在无法修复的底层技术故障导致您始终无法正常访问所购产品时，我们会按个案进行友好协商。若退款获批，我们可能会撤销您对相关数字资产的使用及访问权限。本条款绝不剥夺您作为当地消费者享有的强制性法定保障权益。</p>
-                </>
-              )}
+              {lang === "en" ? <><p>Digital products open immediately, so we don’t usually refund a change of mind once you have opened or downloaded one.</p><p>We will refund you if the product doesn’t open and we can’t fix it, if you were charged twice, or if the product is materially different from its description.</p><p>To ask for a refund, write to <a href="mailto:support@immersation.com">support@immersation.com</a> with the email address you paid with. An approved refund goes back to the original payment method, and access to the product ends.</p><p>Nothing here limits the rights that consumer law gives you where you live.</p></> : <><p>数字产品即时开通，因此打开或下载后，通常不因改变主意而退款。</p><p>若产品无法打开且我们无法修复、你被重复扣款，或产品与描述存在实质差异，我们会退款。</p><p>申请退款请使用付款邮箱写信至 <a href="mailto:support@immersation.com">support@immersation.com</a>。获批退款将退回原付款方式，相应产品的访问权限随之终止。</p><p>本条款不限制你所在地消费者法律赋予你的权利。</p></>}
             </div>
           </section>
 
@@ -841,15 +784,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
               {lang === "en" ? "Governing Law and Dispute Resolution" : "适用法律与争议解决"}
             </h2>
             <div className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed space-y-4">
-              {lang === "en" ? (
-                <p>
-                  These Terms are governed by the laws of our registration country without regard to conflict of law principles. Any dispute arising from these Terms, the website, or our products will be resolved through friendly consultation first, failing which, through formal courts or dispute resolution forums of our choosing, unless mandatory local consumer protection laws require otherwise.
-                </p>
-              ) : (
-                <p>
-                  本条款之签订、生效、履行、解释及因本条款产生之所有民事诉讼争议，均适用我们注册实体所在地之法律管辖。因使用本品牌产品引发的任何纠纷，应先通过友好、理性的在线通道协商解决；若调解无效，双方均同意向我们注册实体所在地具有管辖权的法院提起正式诉讼，除非您所在地的消费者保护法有强制性排除。
-                </p>
-              )}
+              {lang === "en" ? <><p>If something goes wrong, write to us first and we’ll try to settle it with you directly.</p><p>{legal.country ? `These Terms are governed by the laws of ${legal.country}.` : "These Terms are governed by the laws of the country where the seller is registered."} Mandatory consumer protection laws where you live still apply, including any right to bring a claim in your local courts.</p></> : <><p>如发生问题，请先与我们联系，我们会尽力直接解决。</p><p>{legal.country ? `本条款适用${legal.country}法律。` : "本条款适用销售方注册地法律。"}你所在地的强制性消费者保护法律仍然适用，包括在当地法院提出主张的权利。</p></>}
             </div>
           </section>
 
@@ -865,7 +800,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
                   <p>
                     If you have questions about these Terms, licensing privileges, digital downloads, or corporate support, please contact us.
                   </p>
-                  <p className="text-xs text-[#1C1C1C]/60 italic">
+                  <p className="text-xs text-[#1C1C1C]/70 italic">
                     <strong>Notice:</strong> These terms serve as an operational framework for transparent delivery. Users should obtain local legal or financial advice before configuring large-scale AI automations or high-stakes wealth structures.
                   </p>
                 </>
@@ -874,7 +809,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
                   <p>
                     如果您对本使用条款、数字交付授权、团队商用许可或订单故障协助有任何疑问，请随时与我们取得联系。
                   </p>
-                  <p className="text-xs text-[#1C1C1C]/60 italic">
+                  <p className="text-xs text-[#1C1C1C]/70 italic">
                     <strong>合规提示：</strong> 本服务条款旨在构建清晰、透明的交易边界。读者在部署高杠杆的 AI 自动化工作流或执行大规模资产规划时，建议获取执业律师或认证理财师的单独评估。
                   </p>
                 </>
@@ -883,7 +818,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
               {/* Legal CTA Block - Deep Cypress #1A2F24 with Parchment White #F4F1EB text */}
               <div className="mt-8 bg-[#1A2F24] text-[#F4F1EB] rounded-md p-8 shadow-md border border-[#D8D2C6]/20 relative overflow-hidden" id="terms-cta-block">
                 <div className="absolute -right-12 -bottom-12 w-44 h-44 rounded-full bg-white/[0.03] pointer-events-none" />
-                <span className="font-display text-[9px] font-bold uppercase tracking-[0.25em] text-[#8B5A44] block mb-2">
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#8B5A44] block mb-2">
                   {lang === "en" ? "COMPLIANCE & BRAND ASSISTANCE" : "合规与客户席位"}
                 </span>
                 <h3 className="font-serif text-xl font-normal mb-3 leading-snug">
@@ -892,7 +827,7 @@ export default function TermsView({ lang, onBackToHome, onPlayChime }: TermsView
                 <p className="font-serif text-xs text-[#F4F1EB]/80 leading-relaxed mb-6 max-w-2xl">
                   {lang === "en" 
                     ? "Our personal intelligence media operations desk at Malttrix | 梦萃 handles all custom multi-seat license requests and partner contracts directly."
-                    : "我们由 Malttrix｜梦萃 设立的品牌运营部门，可为您提供定制化的多席位团队许可协议、商用授权书以及分销渠道合作。我们将在 2 个工作日内给您正式回复。"}
+                    : "我们由 Malttrix｜梦萃 设立的品牌运营部门，可为您提供定制化的多席位团队许可协议、商用授权书以及分销渠道合作。"}
                 </p>
                 <a 
                   href="mailto:support@immersation.com"

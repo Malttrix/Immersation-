@@ -1,3 +1,4 @@
+import NotOnSale from "./NotOnSale";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -5,7 +6,7 @@ import { supabase } from "../lib/supabase";
 import { defaultArticles, Article } from "../articlesData";
 import { 
   ArrowLeft, 
-  Activity, 
+  CircleDot, 
   Moon, 
   BatteryCharging, 
   Smile, 
@@ -81,7 +82,7 @@ export default function MindfulnessPillarView({
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: { staggerChildren: 0.1, delayChildren: 0.1 }
@@ -89,7 +90,7 @@ export default function MindfulnessPillarView({
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 1, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
@@ -201,7 +202,7 @@ export default function MindfulnessPillarView({
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="bg-[#F4F1EB] min-h-screen py-24 relative overflow-hidden" 
+      className="bg-[#F4F1EB] pt-14 pb-24 relative overflow-x-clip" 
       id="mindfulness-pillar-view"
     >
       {/* Decorative Blur Spheres representing organic soft visual style */}
@@ -242,72 +243,14 @@ export default function MindfulnessPillarView({
         />
 
         {/* Navigation Breadcrumb */}
-        <motion.div variants={itemVariants} className="mb-12" id="mindfulness-breadcrumb">
-          <button 
-            onClick={() => {
-              if (onPlayChime) onPlayChime();
-              onBackToHome();
-            }}
-            className="group inline-flex items-center gap-2.5 font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-            {lang === "en" ? "Back to Core Hub" : "折返智枢主系统"}
-          </button>
-        </motion.div>
+
 
         {/* HERO SECTION */}
-        <div className="border-b border-[#D8D2C6]/50 pb-16 mb-20" id="mindfulness-hero">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-8">
-              <motion.div variants={itemVariants} className="flex items-center gap-2 mb-4" id="mindfulness-badge">
-                <Activity className="w-4 h-4 text-[#8B5A44] animate-pulse" />
-                <span className="font-display text-[11px] uppercase font-bold tracking-[0.3em] text-[#8B5A44]">
-                  {lang === "en" ? "THE BODY PILLAR OF IMMERSATION" : "身 ｜ IMMERSATION 核心支柱之一"}
-                </span>
-              </motion.div>
 
-              <motion.h1 
-                variants={itemVariants}
-                className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6"
-              >
-                {lang === "en" ? "Mindfulness Health & Longevity" : "正念健康与长寿管理"}
-              </motion.h1>
-
-              <motion.p 
-                variants={itemVariants}
-                className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-2xl"
-              >
-                {lang === "en" 
-                  ? "Build a stable body and mind through better sleep rhythms, mindful recovery, sustainable energy patterns, and nervous system stability."
-                  : "通过良好的睡眠节律、温和的精力恢复、专注力训练与神经系统稳定，为未来的智慧探索构筑一个长久而健康的生理底座。"}
-              </motion.p>
-            </div>
-
-            <div className="lg:col-span-4 flex justify-center lg:justify-end">
-              <motion.div 
-                variants={itemVariants}
-                className="w-full max-w-[280px] aspect-square rounded-full border border-[#D8D2C6] bg-white/40 flex items-center justify-center relative group p-6 shadow-sm overflow-hidden"
-              >
-                {/* Visual Circle Pulse mimicking slow meditative breathing */}
-                <div className="absolute inset-4 rounded-full border border-[#8B5A44]/10 animate-ping opacity-35" style={{ animationDuration: "6s" }}></div>
-                <div className="absolute inset-8 rounded-full border border-[#1A2F24]/5 animate-pulse opacity-45" style={{ animationDuration: "4s" }}></div>
-                
-                <div className="text-center relative z-10 flex flex-col items-center">
-                  <Activity className="w-8 h-8 text-[#8B5A44] mb-3 stroke-[1.25]" />
-                  <span className="font-display text-[10px] font-bold tracking-[0.25em] text-[#1C1C1C]/40 uppercase block mb-1">HARDWARE LAYER</span>
-                  <span className="font-serif italic text-xs text-[#1C1C1C]/70">The Biological Engine</span>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
 
         {/* SECTION 1 & 2: PHILOSOPHY */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-20 border-b border-[#D8D2C6]/50 mb-20" id="mindfulness-philosophy">
           <div className="lg:col-span-5">
-            <motion.span variants={itemVariants} className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-              01 / THE FOUNDATION OF MIND
-            </motion.span>
             <motion.h2 
               variants={itemVariants}
               className="font-serif text-2xl sm:text-3xl text-[#1A2F24] leading-tight"
@@ -336,9 +279,6 @@ export default function MindfulnessPillarView({
         {/* SECTION 3: KEY TOPICS GRID */}
         <div className="mb-24" id="mindfulness-topics">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <motion.span variants={itemVariants} className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-              02 / COGNITIVE DOMAINS
-            </motion.span>
             <motion.h2 
               variants={itemVariants}
               className="font-serif text-2xl sm:text-3xl text-[#1A2F24]"
@@ -374,9 +314,6 @@ export default function MindfulnessPillarView({
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="mindfulness-articles">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-                03 / INTELLECTUAL NOTES
-              </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
                 {lang === "en" ? "Featured Longevity & Body Pillar Articles" : "精选身体智能与长寿科学论述"}
               </h2>
@@ -384,7 +321,7 @@ export default function MindfulnessPillarView({
             
             <button 
               onClick={() => onNavigateToArticle ? onNavigateToArticle("") : (onNavigateToNewsletter && onNavigateToNewsletter())}
-              className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {lang === "en" ? "View Archive" : "浏览全部期刊档案"}
               <ChevronRight className="w-3.5 h-3.5" />
@@ -406,11 +343,11 @@ export default function MindfulnessPillarView({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-display text-[9px] uppercase font-bold tracking-wider text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-xs">
+                      <span className="font-display text-[11px] uppercase font-bold tracking-wider text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-xs">
                         {artCategory}
                       </span>
                       {artReadTime && (
-                        <span className="font-mono text-[9px] text-[#1C1C1C]/50 flex items-center gap-1">
+                        <span className="font-mono text-[11px] text-[#1C1C1C]/70 flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#8B5A44]" />
                           {artReadTime}
                         </span>
@@ -427,13 +364,13 @@ export default function MindfulnessPillarView({
                   </div>
 
                   <div className="border-t border-[#D8D2C6]/30 pt-4 flex items-center justify-between">
-                    <span className="font-mono text-[9px] text-[#1C1C1C]/40">
+                    <span className="font-mono text-[11px] text-[#1C1C1C]/70">
                       {artDate}
                     </span>
 
                     <button 
                       onClick={() => onNavigateToArticle ? onNavigateToArticle(article.slug || article.id) : (onNavigateToNewsletter && onNavigateToNewsletter())}
-                      className="font-display text-[10px] uppercase font-bold tracking-widest text-[#1A2F24] group-hover:text-[#8B5A44] flex items-center gap-1 cursor-pointer transition-colors"
+                      className="font-display text-[11px] uppercase font-bold tracking-widest text-[#1A2F24] group-hover:text-[#8B5A44] flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       {lang === "en" ? "READ DETAILED NOTE" : "阅读整期长文"} →
                     </button>
@@ -447,13 +384,10 @@ export default function MindfulnessPillarView({
         {/* SECTION 5: RELATED DIGITAL GUIDES */}
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="mindfulness-guides">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-              04 / DIGITAL PUBLISHING
-            </span>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
               {lang === "en" ? "System Toolkits & Practical Frameworks" : "身体智能与长寿微型工具箱"}
             </h2>
-            <p className="font-serif text-xs text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs text-[#1C1C1C]/70 mt-2">
               {lang === "en" 
                 ? "Structured educational assets designed to align your physiology." 
                 : "严密且可立即执行的标准说明书，助力你实现硬件重构"}
@@ -468,8 +402,7 @@ export default function MindfulnessPillarView({
               >
                 <div>
                   <div className="flex justify-between items-start mb-4">
-                    <span className="font-mono text-[9px] text-[#8B5A44] tracking-widest uppercase">{guide.type}</span>
-                    <span className="font-display text-sm font-bold text-[#1A2F24] bg-white px-2.5 py-1 rounded-sm border border-[#D8D2C6]/60">{guide.price}</span>
+                    <span className="font-mono text-[11px] text-[#8B5A44] tracking-widest uppercase">{guide.type}</span>
                   </div>
 
                   <h3 className="font-serif text-xl font-normal text-[#1A2F24] mb-3">
@@ -482,32 +415,8 @@ export default function MindfulnessPillarView({
                 </div>
 
                 <div className="border-t border-[#D8D2C6]/40 pt-4 flex flex-wrap justify-between items-center gap-4">
-                  <span className="font-mono text-[8px] text-[#1C1C1C]/40 flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-[#8B5A44]" /> SECURE DIGITAL CHECKOUT
-                  </span>
                   
-                  <button 
-                    onClick={() => {
-                      if (onPlayChime) onPlayChime();
-                      if (onAddToCart) {
-                        onAddToCart({
-                          id: `guide-mindfulness-${idx + 1}`,
-                          title: typeof guide.title === "object" && guide.title !== null ? (guide.title[lang] || guide.title.en) : (guide.title || ""),
-                          type: guide.type,
-                          price: parseFloat(guide.price.replace("$", "")) || 18.00,
-                          cover: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80"
-                        });
-                      } else {
-                        alert(lang === "en" 
-                          ? "Added to digital library cart." 
-                          : "已添加到数字图书馆购物车。");
-                      }
-                    }}
-                    className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[10px] uppercase font-bold tracking-[0.15em] px-5 py-2.5 rounded-sm transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {lang === "en" ? "Purchase & Download" : "获取下载凭证"}
-                  </button>
+                  <NotOnSale lang={lang} />
                 </div>
               </div>
             ))}
@@ -518,13 +427,10 @@ export default function MindfulnessPillarView({
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="mindfulness-starting-point">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-4 lg:sticky lg:top-28">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-                05 / SYSTEM ONBOARDING
-              </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24] mb-4">
                 {lang === "en" ? "Where to Begin" : "第一阶段实操指南"}
               </h2>
-              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 leading-relaxed">
+              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 leading-relaxed">
                 {lang === "en" 
                   ? "We recommend executing these three foundational somatic protocols immediately to align your biology." 
                   : "如果你渴望打破当下的焦灼疲惫态，智枢阁推荐你即刻开启以下三项生理重塑底子："}
@@ -556,7 +462,7 @@ export default function MindfulnessPillarView({
             </div>
 
             <div className="relative z-10 max-w-xl">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#B69A6B] block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-3">
                 {lang === "en" ? "STAY CLEAR" : "保持澄澈"}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight mb-3">
@@ -590,14 +496,14 @@ export default function MindfulnessPillarView({
                     />
                     <button 
                       type="submit"
-                      className="bg-[#B69A6B] hover:bg-white hover:text-[#1A2F24] text-white font-display text-[10px] font-bold uppercase tracking-[0.25em] px-8 py-4 rounded-sm transition-all cursor-pointer whitespace-nowrap w-full sm:w-auto"
+                      className="bg-[#B69A6B] hover:bg-white hover:text-[#1A2F24] text-white font-display text-[11px] font-bold uppercase tracking-[0.12em] px-8 py-4 rounded-sm transition-all cursor-pointer whitespace-nowrap w-full sm:w-auto"
                     >
                       {lang === "en" ? "SUBSCRIBE" : "加入智枢"}
                     </button>
                   </div>
                   
                   <div className="flex flex-col gap-2 text-left">
-                    <span className="font-display text-[9px] uppercase tracking-wider text-white/50">
+                    <span className="font-display text-[11px] uppercase tracking-wider text-white/50">
                       {lang === "en" ? "Also interested in? (optional)" : "还对什么感兴趣？（可选）"}
                     </span>
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -613,7 +519,7 @@ export default function MindfulnessPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Body</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -628,7 +534,7 @@ export default function MindfulnessPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Tool</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -643,7 +549,7 @@ export default function MindfulnessPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Capital</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
                         </div>
                       </label>
                     </div>

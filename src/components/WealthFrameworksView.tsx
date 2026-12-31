@@ -1,8 +1,9 @@
+import NotOnSale from "./NotOnSale";
 import React, { useState } from "react";
 import { 
   ArrowLeft, 
   Compass, 
-  Activity, 
+  CircleDot, 
   TrendingUp, 
   ShieldAlert, 
   Check, 
@@ -36,22 +37,12 @@ export default function WealthFrameworksView({
     lossAversion: true,
     overconfidence: false
   });
-  const [addedItemId, setAddedItemId] = useState<string | null>(null);
 
   const handleAction = (cb?: () => void) => {
     if (onPlayChime) onPlayChime();
     if (cb) cb();
   };
 
-  const triggerAddToCart = (id: string, title: string) => {
-    handleAction(() => {
-      if (onAddToCart) {
-        onAddToCart({ id, title });
-      }
-      setAddedItemId(id);
-      setTimeout(() => setAddedItemId(null), 2500);
-    });
-  };
 
   // Dynamic system-level decision metrics
   const getDecisionScore = () => {
@@ -96,7 +87,7 @@ export default function WealthFrameworksView({
   ];
 
   return (
-    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-24 pb-20 relative overflow-hidden font-sans">
+    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-14 pb-20 relative overflow-x-clip font-sans">
       
       {/* Editorial Grid Texture */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" id="wealth-grid-bg">
@@ -106,85 +97,10 @@ export default function WealthFrameworksView({
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Back Link */}
-        <button 
-          onClick={() => handleAction(onBackToHome)}
-          className="flex items-center gap-2 group text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1C1C]/60 hover:text-[#8B5A44] transition-colors mb-12 cursor-pointer"
-          id="wealth-back"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{lang === "en" ? "Back to Chamber" : "返回主页"}</span>
-        </button>
+
 
         {/* 1. Hero Masthead (Visual: Misty mountain lines, long-term path, compass geometry, slow curve) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24 border-b border-[#D8D2C6]/50 pb-16" id="wealth-hero">
-          
-          {/* Left Text */}
-          <div className="lg:col-span-7">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] bg-[#8B5A44]/10 px-2.5 py-1.5 rounded-sm inline-block mb-4">
-              {lang === "en" ? "CAPITAL COGNITION LAYER" : "财富认知 · 资本运营层"}
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6 ink-text">
-              {lang === "en" ? "Wealth Frameworks" : "财富决策模型与框架"}
-            </h1>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-xl">
-              {lang === "en" 
-                ? "Decision tools for risk, allocation, and long-term value. Immersation’s Wealth Frameworks help future-ready individuals think more calmly about money, time, risk, market cycles, and sustainable capital building."
-                : "用于风险、配置与长期价值判断的决策工具。智枢阁的财富框架帮助未来个体更冷静、纪律严明地理解金钱、时间、风险承受、信用周期与可持续资本积累，杜绝投机杂音与冲动交易。"}
-            </p>
-          </div>
 
-          {/* Right Visual: Misty mountain, long path, compass geometry, upward curve */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative w-80 h-64 bg-[#1A2F24] border border-[#D8D2C6]/40 rounded-md p-6 overflow-hidden shadow-xl" id="wealth-mountain-graphic">
-              
-              {/* Compass Geometry ring */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 border border-white/5 rounded-full flex items-center justify-center">
-                <div className="w-36 h-36 border border-white/5 rounded-full border-dashed"></div>
-                <div className="absolute w-px h-full bg-white/5 top-0 left-1/2"></div>
-                <div className="absolute h-px w-full bg-white/5 top-1/2 left-0"></div>
-              </div>
-
-              {/* Misty Mountain curves drawing */}
-              <svg className="absolute inset-x-0 bottom-0 w-full h-32 opacity-25" viewBox="0 0 100 100" preserveAspectRatio="none">
-                {/* Back Mountain */}
-                <path d="M0,80 Q25,30 50,75 T100,60 L100,100 L0,100 Z" fill="none" stroke="#B69A6B" strokeWidth="0.5" />
-                {/* Mid Mountain */}
-                <path d="M0,90 Q40,50 75,85 T100,75 L100,100 L0,100 Z" fill="none" stroke="#D8D2C6" strokeWidth="0.75" />
-              </svg>
-
-              {/* Compounding Slow Upward curve */}
-              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <path 
-                  d="M10,85 Q40,80 70,55 T90,20" 
-                  fill="none" 
-                  stroke="#8B5A44" 
-                  strokeWidth="1.5" 
-                  strokeDasharray="1,1" 
-                  className="animate-pulse"
-                />
-                <circle cx="90" cy="20" r="3" fill="#B69A6B" />
-              </svg>
-
-              {/* Labelings */}
-              <div className="relative z-10 h-full flex flex-col justify-between font-mono text-[8px] text-[#F4F1EB]/60">
-                <div className="flex justify-between items-center text-[#B69A6B]">
-                  <span>CAPITAL CALM DEVIATION</span>
-                  <span>TIME COMPASS V1.0</span>
-                </div>
-                
-                <div className="mb-2 italic text-white/40">
-                  {lang === "en" ? "“Wealth is the product of silent compound conviction, not noisy rapid updates.”" : "“真正的财富，是宁静长期的复利产物，而非在交易噪音中博取筹码。”"}
-                </div>
-
-                <div className="flex justify-between items-center text-white/30 pt-2 border-t border-white/5">
-                  <span>MISTY PATH COGNITION</span>
-                  <span>EST. 2026.07</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
 
         {/* 2. Framework Categories (Four Cards) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="wealth-categories">
@@ -208,7 +124,7 @@ export default function WealthFrameworksView({
 
         {/* 3. Featured Framework (The Capital Clarity Framework) */}
         <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24" id="featured-framework">
-          <span className="bg-[#8B5A44]/10 text-[#8B5A44] font-display text-[9px] uppercase tracking-[0.25em] font-bold px-3 py-1.5 rounded-sm inline-block mb-4">
+          <span className="bg-[#8B5A44]/10 text-[#8B5A44] font-display text-[11px] uppercase tracking-[0.12em] font-bold px-3 py-1.5 rounded-sm inline-block mb-4">
             {lang === "en" ? "THE CAPITAL CLARITY FRAMEWORK" : "核心决策白皮书"}
           </span>
 
@@ -224,23 +140,8 @@ export default function WealthFrameworksView({
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button 
-                  onClick={() => triggerAddToCart("capital-clarity", "The Capital Clarity Framework")}
-                  className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-6 py-3.5 rounded-sm transition-brand cursor-pointer shadow-sm"
-                >
-                  {addedItemId === "capital-clarity" 
-                    ? (lang === "en" ? "✓ Added to Cart" : "✓ 已放入购物车") 
-                    : (lang === "en" ? "Add to Cart ($39.00)" : "加入购物车 ($39.00)")}
-                </button>
-                <button 
-                  onClick={() => handleAction(() => {
-                    alert(lang === "en" ? "Opening PDF overview file... This worksheet includes 12 self-audit indicators." : "正在拉取并展示 12 项决策安全审计指标的简短概述说明。");
-                  })}
-                  className="border border-[#D8D2C6] hover:border-[#8B5A44] text-[#1C1C1C] font-display text-xs font-semibold uppercase tracking-[0.15em] px-6 py-3.5 rounded-sm transition-colors cursor-pointer bg-white/20 hover:bg-white/50"
-                >
-                  <FileText className="w-4 h-4 inline mr-2" />
-                  <span>{lang === "en" ? "Preview Sheet Specs" : "预览大纲规格"}</span>
-                </button>
+                <NotOnSale lang={lang} />
+                
               </div>
             </div>
 
@@ -265,7 +166,7 @@ export default function WealthFrameworksView({
         <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" id="decision-tool-preview">
           
           <div className="max-w-2xl mx-auto text-center mb-12">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-2">
               {lang === "en" ? "INTERACTIVE COMPASS PREVIEW" : "人机交互 · 财富指南针预览"}
             </span>
             <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] tracking-tight ink-text">
@@ -297,7 +198,7 @@ export default function WealthFrameworksView({
                   onChange={(e) => setTimeHorizon(Number(e.target.value))}
                   className="w-full h-1.5 bg-[#D8D2C6]/50 rounded-lg appearance-none cursor-pointer accent-[#1A2F24]"
                 />
-                <span className="text-[10px] text-[#1C1C1C]/50 block mt-1 font-serif">
+                <span className="text-[11px] text-[#1C1C1C]/70 block mt-1 font-serif">
                   {lang === "en" ? "Compounding relies exponentially on duration. Prefer 5+ years." : "复利效应是以时间为指数级的。我们极力建议计划周期跨越 5 年以上。"}
                 </span>
               </div>
@@ -310,10 +211,10 @@ export default function WealthFrameworksView({
                     <button
                       key={r}
                       onClick={() => handleAction(() => setRiskExposure(r))}
-                      className={`py-2 text-[10px] font-display font-bold uppercase tracking-wider rounded-sm transition-all border cursor-pointer ${
+                      className={`py-2 text-[11px] font-display font-bold uppercase tracking-wider rounded-sm transition-all border cursor-pointer ${
                         riskExposure === r 
                           ? "bg-[#1A2F24] text-[#F4F1EB] border-[#1A2F24]" 
-                          : "border-[#D8D2C6] bg-white/20 text-[#1C1C1C]/60 hover:border-[#8B5A44]"
+                          : "border-[#D8D2C6] bg-white/20 text-[#1C1C1C]/70 hover:border-[#8B5A44]"
                       }`}
                     >
                       {r === "low" && (lang === "en" ? "Low Risk" : "保守/低波")}
@@ -332,10 +233,10 @@ export default function WealthFrameworksView({
                     <button
                       key={l}
                       onClick={() => handleAction(() => setLiquidityNeed(l))}
-                      className={`py-2 text-[10px] font-display font-bold uppercase tracking-wider rounded-sm transition-all border cursor-pointer ${
+                      className={`py-2 text-[11px] font-display font-bold uppercase tracking-wider rounded-sm transition-all border cursor-pointer ${
                         liquidityNeed === l 
                           ? "bg-[#1A2F24] text-[#F4F1EB] border-[#1A2F24]" 
-                          : "border-[#D8D2C6] bg-white/20 text-[#1C1C1C]/60 hover:border-[#8B5A44]"
+                          : "border-[#D8D2C6] bg-white/20 text-[#1C1C1C]/70 hover:border-[#8B5A44]"
                       }`}
                     >
                       {l === "immediate" && (lang === "en" ? "Immediate" : "随时兑付")}
@@ -381,13 +282,13 @@ export default function WealthFrameworksView({
                 <Compass className="w-56 h-56" />
               </div>
 
-              <div className="flex justify-between items-center text-[8px] font-mono text-[#B69A6B] mb-6">
+              <div className="flex justify-between items-center text-[11px] font-mono text-[#B69A6B] mb-6">
                 <span>SIMULATED OUTCOME</span>
                 <span>SYSTEM CALIBRATED</span>
               </div>
 
               <div className="text-center py-6 border-b border-white/10 mb-6">
-                <span className="text-[10px] uppercase font-mono tracking-widest text-white/50 block mb-1">
+                <span className="text-[11px] uppercase font-mono tracking-widest text-white/50 block mb-1">
                   {lang === "en" ? "Allocation Health Index" : "配置合理性自我健康度评估"}
                 </span>
                 <h3 className="text-5xl font-mono text-white tracking-tight mb-2">
@@ -447,7 +348,7 @@ export default function WealthFrameworksView({
               </div>
 
               {/* Summary decision advice footer */}
-              <div className="text-[10px] font-mono text-white/40 border-t border-white/5 pt-4">
+              <div className="text-[11px] font-mono text-white/40 border-t border-white/5 pt-4">
                 <span>RECALCULATING ON VARIABLES IN ACTIVE STATE</span>
               </div>
 
@@ -485,19 +386,12 @@ export default function WealthFrameworksView({
           <h2 className="font-serif text-3xl font-normal text-[#1A2F24] mb-4 ink-text">
             {lang === "en" ? "Build Calmer Capital Judgment" : "构筑不可攻破的长期资本意志"}
           </h2>
-          <p className="font-serif text-sm text-[#1C1C1C]/60 leading-relaxed mb-8">
+          <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
             {lang === "en"
               ? "Reclaim cognitive sovereignty over your capital. Start tracking risk, cycle parameters, and discipline indexes today."
               : "接管您的资本认知参数。从一套无情绪偏见、无摩擦的投资决策审计工作纸开始，消除多动性的资产折损。"}
           </p>
-          <button
-            onClick={() => handleAction(() => {
-              alert(lang === "en" ? "Downloading the Capital Clarity Decision Pack preview..." : "正在打包为您初始化离线下载《资本决策清晰度指南与量化底表》样本包……");
-            })}
-            className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand shadow-sm cursor-pointer"
-          >
-            {lang === "en" ? "Explore Wealth Frameworks" : "立即下载资本清晰底表"}
-          </button>
+          
         </div>
 
       </div>

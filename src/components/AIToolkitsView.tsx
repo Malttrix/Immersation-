@@ -1,3 +1,4 @@
+import NotOnSale from "./NotOnSale";
 import { subscribeToSendfox } from "../lib/sendfox";
 import { supabase } from "../lib/supabase";
 import React, { useState } from "react";
@@ -36,7 +37,6 @@ export default function AIToolkitsView({
 }: AIToolkitsViewProps) {
   const [activeCategory, setActiveCategory] = useState<"all" | "prompts" | "blueprints" | "templates" | "dashboards">("all");
   const [activeStep, setActiveStep] = useState<number>(0);
-  const [addedItemId, setAddedItemId] = useState<string | null>(null);
   const [subEmail, setSubEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subInterests, setSubInterests] = useState<string[]>(["body", "tool", "capital"]);
@@ -67,15 +67,6 @@ export default function AIToolkitsView({
     if (cb) cb();
   };
 
-  const triggerAddToCart = (id: string, title: string) => {
-    handleAction(() => {
-      if (onAddToCart) {
-        onAddToCart({ id, title });
-      }
-      setAddedItemId(id);
-      setTimeout(() => setAddedItemId(null), 2500);
-    });
-  };
 
   // Workflow demo steps
   const workflowSteps = [
@@ -112,7 +103,7 @@ export default function AIToolkitsView({
       format: { en: "System Prompts", zh: "系统级 Prompts" },
       pillar: "Tool",
       isFree: true,
-      badge: { en: "Free", zh: "免费试用" }
+      badge: { en: "In preparation", zh: "筹备中" }
     },
     {
       id: "newsletter-repurposing",
@@ -123,7 +114,7 @@ export default function AIToolkitsView({
       format: { en: "Make.com Blueprint", zh: "Make / n8n 蓝图" },
       pillar: "Tool",
       isFree: false,
-      badge: { en: "Paid ($19)", zh: "付费获取 ($19)" }
+      badge: { en: "In preparation", zh: "筹备中" }
     },
     {
       id: "substack-article-system",
@@ -134,7 +125,7 @@ export default function AIToolkitsView({
       format: { en: "Notion Template", zh: "Notion 知识模版" },
       pillar: "Tool",
       isFree: false,
-      badge: { en: "Paid ($24)", zh: "付费获取 ($24)" }
+      badge: { en: "In preparation", zh: "筹备中" }
     },
     {
       id: "wordpress-checklist",
@@ -145,7 +136,7 @@ export default function AIToolkitsView({
       format: { en: "JSON Pipeline", zh: "JSON 清单与自动化流" },
       pillar: "Tool",
       isFree: true,
-      badge: { en: "Free", zh: "免费试用" }
+      badge: { en: "In preparation", zh: "筹备中" }
     },
     {
       id: "perplexity-research-pack",
@@ -156,7 +147,7 @@ export default function AIToolkitsView({
       format: { en: "Markdown Prompts", zh: "Markdown 格式提示词包" },
       pillar: "Tool",
       isFree: true,
-      badge: { en: "Free", zh: "免费试用" }
+      badge: { en: "In preparation", zh: "筹备中" }
     },
     {
       id: "content-calendar-auto",
@@ -167,12 +158,12 @@ export default function AIToolkitsView({
       format: { en: "Dashboard Config", zh: "Notion / Canvas 配置包" },
       pillar: "Tool",
       isFree: false,
-      badge: { en: "Member Free / $29", zh: "会员免费 / $29" }
+      badge: { en: "In preparation", zh: "筹备中" }
     }
   ];
 
   return (
-    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-24 pb-20 relative overflow-hidden font-sans">
+    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-14 pb-20 relative overflow-x-clip font-sans">
       
       {/* Calm System Grid Textures */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" id="toolkits-grid-bg">
@@ -182,126 +173,10 @@ export default function AIToolkitsView({
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Back Link */}
-        <button 
-          onClick={() => handleAction(onBackToHome)}
-          className="flex items-center gap-2 group text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1C1C]/60 hover:text-[#8B5A44] transition-colors mb-12 cursor-pointer"
-          id="toolkits-back"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{lang === "en" ? "Back to Chamber" : "返回主页"}</span>
-        </button>
+
 
         {/* 1. Hero Masthead with Abstract System Visual */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24" id="toolkits-hero">
-          
-          {/* Left Hero copy */}
-          <div className="lg:col-span-7">
-            <span className="font-display text-[11px] uppercase font-bold tracking-[0.3em] text-[#8B5A44] block mb-4">
-              {lang === "en" ? "AI TOOLKITS" : "AI TOOLKITS ｜ AI 工具包"}
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6 ink-text">
-              {lang === "en" ? "AI Toolkits" : "用于智能杠杆的提示词、工作流、模板与自动化系统"}
-            </h1>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-xl mb-8">
-              {lang === "en" 
-                ? "Prompts, workflows, templates, and automation systems for intelligent leverage. Build calmer AI workflows that reduce repetitive work, organize information, and expand your personal output without adding more noise."
-                : "建立更安静、更清晰的 AI 工作流，减少重复劳动，整理信息流程，并在不制造更多噪音的前提下放大个人产能。让 AI 充当高效的副大脑，而非带来数字焦虑的催促机。"}
-            </p>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <button 
-                onClick={() => {
-                  const el = document.getElementById("featured-toolkit-anchor");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand shadow-sm hover:shadow-md cursor-pointer"
-              >
-                {lang === "en" ? "Explore Featured" : "研读推荐系统"}
-              </button>
-              <button 
-                onClick={() => {
-                  const el = document.getElementById("toolkit-library-anchor");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="border border-[#D8D2C6] hover:border-[#8B5A44] text-[#1C1C1C] font-display text-xs font-semibold uppercase tracking-[0.15em] px-8 py-4 rounded-sm transition-colors cursor-pointer bg-white/20 hover:bg-white/50"
-              >
-                {lang === "en" ? "Browse Library" : "浏览全套工具箱"}
-              </button>
-            </div>
-          </div>
-
-          {/* Right: Custom Abstract AI Chip/Workflow line Visual (Avoiding Robots, Neon Clichés) */}
-          <div className="lg:col-span-5 flex justify-center py-8" id="toolkits-hero-visual">
-            <div className="relative w-80 h-80 bg-[#1A2F24] border border-[#D8D2C6]/30 rounded-md p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
-              
-              {/* Elegant slow rotating dashed line circles */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-                <div className="w-64 h-64 border border-[#B69A6B] border-dashed rounded-full animate-[spin_60s_linear_infinite]"></div>
-                <div className="w-48 h-48 border border-white/40 border-dashed rounded-full animate-[spin_40s_linear_infinite_reverse] absolute"></div>
-              </div>
-
-              {/* Node diagram illustration inside card */}
-              <div className="relative z-10 w-full h-full flex flex-col justify-between">
-                
-                {/* Visual Header */}
-                <div className="flex justify-between items-center text-[8px] font-mono text-[#B69A6B]">
-                  <span>SYSTEM LAYER DEEP-CYPRESS</span>
-                  <span>NODE ACTIVE [01]</span>
-                </div>
-
-                {/* Central abstract node-line system diagram */}
-                <div className="my-auto relative flex flex-col items-center justify-center h-40">
-                  
-                  {/* Grid Lines Overlay */}
-                  <div className="absolute inset-0 opacity-10 flex flex-col justify-between py-4">
-                    <div className="h-px bg-[#F4F1EB] w-full"></div>
-                    <div className="h-px bg-[#F4F1EB] w-full"></div>
-                    <div className="h-px bg-[#F4F1EB] w-full"></div>
-                  </div>
-
-                  {/* Horizontal node flow */}
-                  <div className="flex items-center justify-between w-full px-4 relative z-10">
-                    <div className="w-7 h-7 rounded-sm bg-[#8B5A44]/30 border border-[#8B5A44] flex items-center justify-center text-white text-[9px] font-mono shadow-sm">
-                      IN
-                    </div>
-                    
-                    <div className="flex-1 h-px bg-gradient-to-r from-[#8B5A44] to-[#B69A6B] relative">
-                      <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#B69A6B] animate-pulse"></span>
-                    </div>
-
-                    <div className="w-10 h-10 rounded-sm bg-[#B69A6B]/20 border border-[#B69A6B] flex items-center justify-center text-white text-[11px] font-mono shadow-lg">
-                      AI
-                    </div>
-
-                    <div className="flex-1 h-px bg-gradient-to-r from-[#B69A6B] to-green-600 relative">
-                      <span className="absolute -top-1 left-1/3 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    </div>
-
-                    <div className="w-7 h-7 rounded-sm bg-green-950 border border-green-700 flex items-center justify-center text-white text-[9px] font-mono shadow-sm">
-                      OUT
-                    </div>
-                  </div>
-
-                  {/* Vertical feedback branch (Human loop) */}
-                  <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                    <div className="h-6 w-px bg-dashed border-l border-[#B69A6B]/50"></div>
-                    <div className="bg-white/10 border border-white/20 rounded-xs px-2 py-0.5 text-[8px] font-mono text-white/70 uppercase tracking-widest flex items-center gap-1">
-                      <span className="w-1 h-1 rounded-full bg-[#B69A6B]"></span>
-                      HUMAN INPUT
-                    </div>
-                  </div>
-                </div>
-
-                {/* Abstract Text footer */}
-                <div className="flex justify-between items-center text-[7px] font-mono text-white/40 border-t border-white/10 pt-2.5">
-                  <span>IMMERSATION AUTOMATION PRESENCE</span>
-                  <span>C-Y-P-R-E-S-S</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
 
         {/* 2. Toolkit Categories (Four elegant cards) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="toolkits-categories">
@@ -369,7 +244,7 @@ export default function AIToolkitsView({
           className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" 
           id="featured-toolkit-anchor"
         >
-          <span className="absolute right-8 top-8 bg-[#8B5A44]/10 text-[#8B5A44] font-display text-[9px] uppercase tracking-[0.25em] font-bold px-3 py-1.5 rounded-sm">
+          <span className="absolute right-8 top-8 bg-[#8B5A44]/10 text-[#8B5A44] font-display text-[11px] uppercase tracking-[0.12em] font-bold px-3 py-1.5 rounded-sm">
             {lang === "en" ? "CORE TOOLKIT" : "核心主打工具"}
           </span>
 
@@ -380,7 +255,7 @@ export default function AIToolkitsView({
               <div className="w-64 h-80 bg-[#1A2F24] border-2 border-[#D8D2C6] rounded-sm p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden m-2 group hover:scale-[1.01] transition-all duration-500">
                 <div className="absolute top-0 left-0 w-full h-1.5 bg-[#8B5A44]"></div>
                 
-                <div className="flex justify-between items-center text-[8px] font-mono text-[#B69A6B]">
+                <div className="flex justify-between items-center text-[11px] font-mono text-[#B69A6B]">
                   <span>PLAYBOOK VOL. I</span>
                   <span>10x LEVERAGE</span>
                 </div>
@@ -393,14 +268,14 @@ export default function AIToolkitsView({
                   <h3 className="font-serif text-xl font-normal text-white leading-tight mb-4">
                     Workflow Playbook
                   </h3>
-                  <p className="text-[9px] font-serif text-white/50 leading-relaxed max-w-[180px]">
+                  <p className="text-[11px] font-serif text-white/50 leading-relaxed max-w-[180px]">
                     {lang === "en" 
                       ? "High-signal automation models for modern thinkers." 
                       : "建立自运行的个人数字生产与智识整合链条"}
                   </p>
                 </div>
 
-                <div className="flex justify-between items-center text-[7px] font-mono text-white/30 border-t border-white/5 pt-3">
+                <div className="flex justify-between items-center text-[11px] font-mono text-white/30 border-t border-white/5 pt-3">
                   <span>SYSTEM BY IMMERSATION</span>
                   <span>EST. 2026</span>
                 </div>
@@ -409,7 +284,7 @@ export default function AIToolkitsView({
 
             {/* Content Right */}
             <div className="lg:col-span-7">
-              <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#8B5A44] block mb-2">
+              <span className="text-[11px] font-display font-bold uppercase tracking-widest text-[#8B5A44] block mb-2">
                 {lang === "en" ? "FEATURED AUTOMATION SYSTEM" : "明星级智能杠杆系统"}
               </span>
               <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] mb-4 leading-tight">
@@ -426,7 +301,7 @@ export default function AIToolkitsView({
               {/* Minimal parameters list */}
               <div className="border-t border-b border-[#D8D2C6]/50 py-4 mb-8 grid grid-cols-2 gap-4 text-xs font-serif">
                 <div>
-                  <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50 block mb-1">
+                  <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70 block mb-1">
                     {lang === "en" ? "INCLUDED BLUEPRINTS" : "内置核心蓝图清单"}
                   </span>
                   <ul className="space-y-1 text-[#1C1C1C]/80">
@@ -435,7 +310,7 @@ export default function AIToolkitsView({
                   </ul>
                 </div>
                 <div>
-                  <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50 block mb-1">
+                  <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70 block mb-1">
                     {lang === "en" ? "SPECIFICATION" : "技术参数与规格"}
                   </span>
                   <p className="text-[#1C1C1C]/80">
@@ -449,35 +324,9 @@ export default function AIToolkitsView({
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3">
-                <button 
-                  onClick={() => handleAction(() => {
-                    alert(lang === "en" ? "Opening a minimalist preview pane of the Playbook chapters..." : "正在为您开启《从容 AI 工作流指南》前三章节无损试读画布...");
-                  })}
-                  className="w-full sm:w-auto bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-6 py-3.5 rounded-sm transition-brand flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Eye className="w-4 h-4" />
-                  <span>{lang === "en" ? "Preview Toolkit" : "免费预览工具包"}</span>
-                </button>
-                <button 
-                  onClick={() => triggerAddToCart("calm-ai-playbook", "The Calm AI Workflow Playbook")}
-                  className="w-full sm:w-auto border border-[#D8D2C6] hover:border-[#8B5A44] text-[#1C1C1C] font-display text-xs font-semibold uppercase tracking-[0.15em] px-6 py-3.5 rounded-sm transition-colors flex items-center justify-center gap-2 cursor-pointer bg-white/30 hover:bg-white/60"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>
-                    {addedItemId === "calm-ai-playbook" 
-                      ? (lang === "en" ? "In Cart" : "已加入购物车") 
-                      : (lang === "en" ? "Add to Cart" : "加入购物车 ($29.00)")}
-                  </span>
-                </button>
-                <button 
-                  onClick={() => handleAction(() => {
-                    alert(lang === "en" ? "Downloading sample workbook assets..." : "正在下载本品配套试用工作流配置文件包...");
-                  })}
-                  className="w-full sm:w-auto text-[#1C1C1C]/70 hover:text-[#8B5A44] font-display text-xs font-bold uppercase tracking-[0.2em] px-4 py-2 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{lang === "en" ? "Download Sample" : "下载试用组件"}</span>
-                </button>
+                
+                <NotOnSale lang={lang} />
+                
               </div>
 
             </div>
@@ -493,7 +342,7 @@ export default function AIToolkitsView({
           </div>
 
           <div className="max-w-2xl mx-auto text-center mb-12">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#B69A6B] block mb-2">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-2">
               {lang === "en" ? "THE IMMERSATION PIPELINE" : "智枢数据吞吐闭环示范"}
             </span>
             <h2 className="font-serif text-2xl md:text-3xl font-normal text-white tracking-tight">
@@ -576,7 +425,7 @@ export default function AIToolkitsView({
               <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] tracking-tight mb-2 ink-text">
                 {lang === "en" ? "Toolkit Library" : "智枢精巧工具箱合集"}
               </h2>
-              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60">
+              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70">
                 {lang === "en" ? "Proven templates and prompting structures for immediate leverage." : "涵盖身体调理、自动化提效、资本复盘的精密控制台与提示词组。"}
               </p>
             </div>
@@ -592,10 +441,10 @@ export default function AIToolkitsView({
                 <button
                   key={tab.id}
                   onClick={() => handleAction(() => setActiveCategory(tab.id as any))}
-                  className={`text-[10px] font-display font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full transition-all cursor-pointer ${
+                  className={`text-[11px] font-display font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full transition-all cursor-pointer ${
                     activeCategory === tab.id 
                       ? "bg-[#1A2F24] text-[#F4F1EB]" 
-                      : "bg-[#D8D2C6]/25 text-[#1C1C1C]/60 hover:text-[#1C1C1C]"
+                      : "bg-[#D8D2C6]/25 text-[#1C1C1C]/70 hover:text-[#1C1C1C]"
                   }`}
                 >
                   {tab.label[lang]}
@@ -615,10 +464,10 @@ export default function AIToolkitsView({
                 >
                   <div>
                     <div className="flex justify-between items-center gap-2 mb-3">
-                      <span className="font-display text-[9px] uppercase font-bold tracking-[0.15em] text-[#8B5A44]">
+                      <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#8B5A44]">
                         {typeof tk.format === "object" && tk.format !== null ? ((tk.format as any)[lang] || (tk.format as any).en) : String(tk.format || "")}
                       </span>
-                      <span className="text-[9px] text-[#1C1C1C]/45 font-mono uppercase">
+                      <span className="text-[11px] text-[#1C1C1C]/70 font-mono uppercase">
                         {lang === "en" ? `LEVEL: ${typeof tk.level === "object" && tk.level !== null ? ((tk.level as any).en || (tk.level as any).zh) : String(tk.level || "")}` : `推荐难度: ${typeof tk.level === "object" && tk.level !== null ? ((tk.level as any).zh || (tk.level as any).en) : String(tk.level || "")}`}
                       </span>
                     </div>
@@ -635,54 +484,15 @@ export default function AIToolkitsView({
                   {/* Actions footer inside card */}
                   <div className="border-t border-[#D8D2C6]/40 pt-4 mt-auto">
                     <div className="flex justify-between items-center mb-4">
-                      <span className="text-[10px] bg-[#1A2F24]/5 text-[#1A2F24] font-mono px-2 py-0.5 rounded-xs">
+                      <span className="text-[11px] bg-[#1A2F24]/5 text-[#1A2F24] font-mono px-2 py-0.5 rounded-xs">
                         {typeof tk.badge === "object" && tk.badge !== null ? ((tk.badge as any)[lang] || (tk.badge as any).en) : String(tk.badge || "")}
                       </span>
-                      <span className="text-[9px] font-mono text-[#1C1C1C]/50 uppercase">PILLAR: {tk.pillar}</span>
+                      <span className="text-[11px] font-mono text-[#1C1C1C]/70 uppercase">PILLAR: {tk.pillar}</span>
                     </div>
 
                     <div className="flex gap-2">
-                      <button 
-                        onClick={() => handleAction(() => {
-                          const titleStr = typeof tk.title === "object" && tk.title !== null ? ((tk.title as any).en || (tk.title as any).zh || "") : String(tk.title || "");
-                          const titleZhStr = typeof tk.title === "object" && tk.title !== null ? ((tk.title as any).zh || (tk.title as any).en || "") : String(tk.title || "");
-                          alert(lang === "en" 
-                            ? `Opening instant preview of "${titleStr}" markdown and structure specs...` 
-                            : `正在拉取并预览 “${titleZhStr}” 的技术框架参数清单……`);
-                        })}
-                        className="flex-1 border border-[#D8D2C6] hover:border-[#8B5A44] text-[#1C1C1C] font-display text-[9px] font-semibold uppercase tracking-[0.15em] py-2.5 rounded-sm transition-colors text-center cursor-pointer bg-white/20 hover:bg-white"
-                      >
-                        {lang === "en" ? "Preview" : "预览大纲"}
-                      </button>
-                      <button 
-                        onClick={() => {
-                          const titleStr = typeof tk.title === "object" && tk.title !== null ? ((tk.title as any).en || (tk.title as any).zh || "") : String(tk.title || "");
-                          const titleZhStr = typeof tk.title === "object" && tk.title !== null ? ((tk.title as any).zh || (tk.title as any).en || "") : String(tk.title || "");
-                          const currentLangTitle: string = typeof tk.title === "object" && tk.title !== null ? ((tk.title as any)[lang] || (tk.title as any).en || "") : String(tk.title || "");
-                          if (tk.isFree) {
-                            handleAction(() => alert(lang === "en" ? `Initiating secure download of "${titleStr}" free package...` : `正在打包免费试用配置文件 “${titleZhStr}” 并初始化离线下载……`));
-                          } else {
-                            triggerAddToCart(tk.id, currentLangTitle);
-                          }
-                        }}
-                        className="flex-1 bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[9px] font-semibold uppercase tracking-[0.15em] py-2.5 rounded-sm transition-colors text-center flex items-center justify-center gap-1 cursor-pointer"
-                      >
-                        {tk.isFree ? (
-                          <>
-                            <Download className="w-3 h-3" />
-                            <span>{lang === "en" ? "Download" : "下载试用"}</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingBag className="w-3 h-3" />
-                            <span>
-                              {addedItemId === tk.id 
-                                ? (lang === "en" ? "In Cart" : "已入购物车") 
-                                : (lang === "en" ? "Add to Cart" : "加入购物车")}
-                            </span>
-                          </>
-                        )}
-                      </button>
+                      
+                      <NotOnSale lang={lang} />
                     </div>
                   </div>
 
@@ -714,7 +524,7 @@ export default function AIToolkitsView({
           <h2 className="font-serif text-3xl font-normal text-[#1A2F24] mb-4 ink-text">
             {lang === "en" ? "Start with One Workflow" : "从一个自动化闭环开始"}
           </h2>
-          <p className="font-serif text-sm text-[#1C1C1C]/60 leading-relaxed mb-8">
+          <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
             {lang === "en"
               ? "Download the Calm AI Workflow Starter Kit today. Offload shallow coordination labor and reclaim your cognitive sovereignty."
               : "立即下载我们的免费《从容 AI 工作流启动包》，体验大脑轻载、流程流转的无阻力美感。"}
@@ -745,7 +555,7 @@ export default function AIToolkitsView({
               </div>
               
               <div className="flex flex-col gap-2 text-left mt-2">
-                <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50">
+                <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70">
                   {lang === "en" ? "Select your interests (Optional):" : "选择您感兴趣的领域 (可选):"}
                 </span>
                 <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -761,7 +571,7 @@ export default function AIToolkitsView({
                     />
                     <div className="flex flex-col">
                       <span className="font-serif text-xs text-[#1C1C1C] group-hover:text-[#8B5A44] transition-colors">Body</span>
-                      <span className="font-sans text-[9px] text-[#1C1C1C]/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
+                      <span className="font-sans text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
                     </div>
                   </label>
                   <label className="flex items-start gap-2 cursor-pointer group">
@@ -776,7 +586,7 @@ export default function AIToolkitsView({
                     />
                     <div className="flex flex-col">
                       <span className="font-serif text-xs text-[#1C1C1C] group-hover:text-[#8B5A44] transition-colors">Tool</span>
-                      <span className="font-sans text-[9px] text-[#1C1C1C]/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
+                      <span className="font-sans text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
                     </div>
                   </label>
                   <label className="flex items-start gap-2 cursor-pointer group">
@@ -791,7 +601,7 @@ export default function AIToolkitsView({
                     />
                     <div className="flex flex-col">
                       <span className="font-serif text-xs text-[#1C1C1C] group-hover:text-[#8B5A44] transition-colors">Capital</span>
-                      <span className="font-sans text-[9px] text-[#1C1C1C]/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
+                      <span className="font-sans text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
                     </div>
                   </label>
                 </div>

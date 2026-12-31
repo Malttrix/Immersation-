@@ -7,7 +7,7 @@ import {
   ShieldCheck, 
   Clock, 
   Flame, 
-  Activity, 
+  CircleDot, 
   Cpu, 
   Coins, 
   BookOpen, 
@@ -27,7 +27,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
   const content = aboutContent;
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: {
@@ -38,7 +38,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 1, y: 30 },
     visible: {
       opacity: 1,
       y: 0,
@@ -53,7 +53,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
   const getPillarIcon = (id: string) => {
     switch (id) {
       case "about-body":
-        return <Activity className="w-8 h-8 text-[#8B5A44]" />;
+        return <CircleDot className="w-8 h-8 text-[#8B5A44]" />;
       case "about-tool":
         return <Cpu className="w-8 h-8 text-[#1A2F24]" />;
       case "about-capital":
@@ -68,62 +68,14 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="pt-32 pb-24 max-w-7xl mx-auto px-6 md:px-12 relative z-10"
+      className="pt-14 pb-24 max-w-7xl mx-auto px-6 md:px-12 relative z-10"
       id="about-view-container"
     >
       {/* Back Button */}
-      <motion.button
-        variants={itemVariants}
-        onClick={() => {
-          if (onPlayChime) onPlayChime();
-          onBackToHome();
-        }}
-        className="flex items-center gap-2 mb-10 px-5 py-2.5 rounded-full border border-[#D8D2C6] bg-white/40 text-[#1C1C1C]/75 hover:text-[#1C1C1C] hover:border-[#1A2F24] hover:bg-[#F4F1EB] transition-all duration-300 font-display text-xs font-semibold uppercase tracking-wider cursor-pointer"
-        id="btn-back-home"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {lang === "en" ? "Return to Core Hub" : "折返智枢主系统"}
-      </motion.button>
+
 
       {/* Hero Header Section */}
-      <header className="mb-20 max-w-4xl" id="about-hero-header">
-        <motion.div variants={itemVariants} className="flex items-center gap-2 mb-4" id="about-badge-wrapper">
-          <span className="w-2 h-2 rounded-full bg-[#8B5A44] animate-pulse"></span>
-          <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44]">
-            {content.hero.brandBadge[lang]}
-          </span>
-        </motion.div>
-        
-        <motion.h1 
-          variants={itemVariants} 
-          className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal leading-[1.1] text-[#1A2F24] tracking-tight mb-8"
-          id="about-main-title"
-        >
-          {lang === "zh" ? "关于 Immersation｜智枢阁" : "About Immersation"}
-          <span className="block text-xl sm:text-2xl md:text-3xl font-display font-medium text-[#8B5A44] tracking-wide mt-3 sm:mt-4 leading-tight">
-            {content.hero.title[lang]}
-          </span>
-        </motion.h1>
 
-        {/* Elegant Slogan Box */}
-        <motion.div 
-          variants={itemVariants}
-          className="inline-block border-l-2 border-[#8B5A44] pl-6 my-6"
-          id="about-slogan-box"
-        >
-          <span className="font-display text-sm sm:text-base font-semibold tracking-widest text-[#1A2F24] uppercase block">
-            {content.hero.slogan[lang]}
-          </span>
-        </motion.div>
-
-        <motion.p 
-          variants={itemVariants}
-          className="font-serif text-base sm:text-lg text-[#1C1C1C]/80 leading-relaxed max-w-3xl ink-text"
-          id="about-intro-paragraph"
-        >
-          {content.hero.intro[lang]}
-        </motion.p>
-      </header>
 
       {/* Name Origins Block - Side by Side Bento Grid */}
       <section className="mb-24" id="section-name-origins">
@@ -141,7 +93,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             id="origin-card-immersation"
           >
             <div>
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
                 {lang === "en" ? "BESPOKE NOMENCLATURE" : "专属命名释义"}
               </span>
               <h3 className="font-display text-2xl font-bold tracking-widest text-[#1A2F24] mb-4">
@@ -185,7 +137,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             id="origin-card-zhisu"
           >
             <div>
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#B69A6B] block mb-2">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#B69A6B] block mb-2">
                 {lang === "en" ? "ORIENTAL EXPRESSION" : "东方语境表达"}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-wider text-[#F4F1EB] mb-4">
@@ -228,7 +180,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
       <section className="mb-24 animate-fade-in" id="section-brand-philosophy-guide">
         <motion.div variants={itemVariants} className="mb-12 border-b border-[#D8D2C6]/60 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-2">
               {lang === "en" ? "THE CORE TRIAD" : "核心三维一体哲学"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight">
@@ -258,7 +210,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
                   {lang === "en" ? "01 / BODY" : "01 / 稳定身心"}
                 </span>
                 <div className="p-2 bg-[#8B5A44]/10 rounded-full text-[#8B5A44]">
-                  <Activity className="w-5 h-5" />
+                  <CircleDot className="w-5 h-5" />
                 </div>
               </div>
 
@@ -278,7 +230,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             </div>
 
             <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-body-pillars">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/40 block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
                 {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
               </span>
               <div className="space-y-2.5">
@@ -336,7 +288,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             </div>
 
             <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-tool-pillars">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/40 block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
                 {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
               </span>
               <div className="space-y-2.5">
@@ -394,7 +346,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             </div>
 
             <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-capital-pillars">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/40 block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
                 {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
               </span>
               <div className="space-y-2.5">
@@ -443,21 +395,21 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 border border-[#D8D2C6] bg-white/50 rounded-sm p-4 w-full lg:w-auto" id="philosophy-loop-indicators">
               <div className="text-center px-4" id="loop-indicator-body">
-                <span className="font-display text-[9px] font-bold text-[#8B5A44] block">
+                <span className="font-display text-[11px] font-bold text-[#8B5A44] block">
                   {lang === "en" ? "BODY" : "稳定身心"}
                 </span>
                 <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Protects Focus" : "守护注意力底盘"}</span>
               </div>
               <div className="text-[#D8D2C6] font-mono text-xs select-none">→</div>
               <div className="text-center px-4" id="loop-indicator-leverage">
-                <span className="font-display text-[9px] font-bold text-[#1A2F24] block">
+                <span className="font-display text-[11px] font-bold text-[#1A2F24] block">
                   {lang === "en" ? "LEVERAGE" : "智能放大"}
                 </span>
                 <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Multiplies Output" : "放大创造力产出"}</span>
               </div>
               <div className="text-[#D8D2C6] font-mono text-xs select-none">→</div>
               <div className="text-center px-4" id="loop-indicator-capital">
-                <span className="font-display text-[9px] font-bold text-[#B69A6B] block">
+                <span className="font-display text-[11px] font-bold text-[#B69A6B] block">
                   {lang === "en" ? "CAPITAL" : "长期资本"}
                 </span>
                 <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Safeguards Life" : "资产化反哺身心"}</span>
@@ -486,7 +438,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
               {/* Pillar top indicator */}
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className="font-display text-[9px] uppercase font-bold tracking-widest text-[#8B5A44]">
+                  <span className="font-display text-[11px] uppercase font-bold tracking-widest text-[#8B5A44]">
                     {pillar.name[lang]}
                   </span>
                   <div className="p-2.5 bg-[#F4F1EB] rounded-full">
@@ -514,7 +466,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
 
               {/* Brand commitment */}
               <div className="bg-[#1A2F24]/5 border-t border-[#D8D2C6]/40 p-5 rounded-sm mt-4" id={`commitment-${pillar.id}`}>
-                <span className="font-display text-[8px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/50 block mb-1">
+                <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-1">
                   {lang === "en" ? "PILLAR COMMITMENT" : "支柱承诺"}
                 </span>
                 <p className="font-serif text-xs text-[#1C1C1C]/80 leading-relaxed font-normal">
@@ -574,7 +526,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
           className="text-center max-w-3xl mx-auto mb-16"
           id="philosophy-header"
         >
-          <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
+          <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-3">
             {lang === "en" ? "CORE PHILOSOPHY" : "核心哲学体系"}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight mb-4">
@@ -616,7 +568,7 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
                 {lang === "en" ? "BRAND AFFILIATION" : "母品牌生态"}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight mb-4">
@@ -628,10 +580,10 @@ export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutView
             </div>
             <div className="lg:col-span-4 flex justify-start lg:justify-end">
               <div className="border border-[#D8D2C6] rounded-sm px-6 py-4 bg-white/40 max-w-xs" id="affiliation-badge">
-                <span className="font-display text-[7px] uppercase tracking-[0.2em] text-[#8B5A44] block">
+                <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#8B5A44] block">
                   {lang === "en" ? "ECOSYSTEM LICENSE" : "生态授权认证"}
                 </span>
-                <span className="font-serif text-[10px] text-[#1C1C1C] font-semibold mt-1 block">
+                <span className="font-serif text-[11px] text-[#1C1C1C] font-semibold mt-1 block">
                   {lang === "en" ? "M-CLASS KNOWLEDGE MEMBER" : "MALTTRIX 梦萃授权知识子集"}
                 </span>
               </div>

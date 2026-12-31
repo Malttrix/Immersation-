@@ -201,7 +201,7 @@ export default function AudioExperiencesView({
   const currentTrack = tracks.find(t => t.id === activeTrackId) || tracks[0];
 
   return (
-    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-24 pb-20 relative overflow-hidden font-sans">
+    <div className="bg-[#F4F1EB] min-h-screen text-[#1C1C1C] selection:bg-[#8B5A44]/10 selection:text-[#8B5A44] pt-14 pb-20 relative overflow-x-clip font-sans">
       
       {/* Editorial Grid Texture */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" id="audio-grid-bg">
@@ -211,66 +211,10 @@ export default function AudioExperiencesView({
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Back Link */}
-        <button 
-          onClick={() => handleAction(onBackToHome)}
-          className="flex items-center gap-2 group text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1C1C]/60 hover:text-[#8B5A44] transition-colors mb-12 cursor-pointer"
-          id="audio-back"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{lang === "en" ? "Back to Chamber" : "返回主页"}</span>
-        </button>
+
 
         {/* 1. Hero Masthead (With soft concentric circles and minimal waveform abstraction) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24 border-b border-[#D8D2C6]/50 pb-16" id="audio-hero">
-          
-          {/* Left Text */}
-          <div className="lg:col-span-7">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] bg-[#8B5A44]/10 px-2.5 py-1.5 rounded-sm inline-block mb-4">
-              {lang === "en" ? "LOW-ATTENTION LAYER" : "听觉通道 · 音频出版层"}
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6 ink-text">
-              {lang === "en" ? "Audio Experiences" : "音频体验"}
-            </h1>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-xl">
-              {lang === "en" 
-                ? "Knowledge for walking, resting, commuting, and focused listening. Listen to selected audiobooks, audio essays, and podcast-style knowledge sessions designed to bring Immersation into low-attention and reflective moments."
-                : "进入通勤、散步、休息与专注聆听场景的知识内容。聆听精选有声书、音频文章与播客式知识内容，屏蔽屏幕发蓝光的干扰，让 Immersation｜智枢阁 的高信噪比心智资产进入低注意力与深度反思的时刻。"}
-            </p>
-          </div>
 
-          {/* Right: Custom Abstract Audio concentric circle wave visual */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative w-72 h-72 rounded-full border border-[#D8D2C6] bg-white/30 flex items-center justify-center p-6 shadow-sm overflow-hidden" id="audio-wave-graphic">
-              
-              {/* Concentric rings */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-60 h-60 border border-[#8B5A44]/10 rounded-full"></div>
-                <div className="w-48 h-48 border border-[#8B5A44]/15 rounded-full animate-pulse"></div>
-                <div className="w-36 h-36 border border-[#8B5A44]/20 rounded-full"></div>
-                <div className="w-24 h-24 border border-[#8B5A44]/30 border-dashed rounded-full animate-[spin_30s_linear_infinite]"></div>
-              </div>
-
-              {/* Minimal Earbud/Soundwave vector center */}
-              <div className="z-10 text-center flex flex-col items-center">
-                <Headphones className="w-8 h-8 text-[#1A2F24] mb-2 stroke-[1.25]" />
-                <div className="h-4 flex items-end gap-1 overflow-hidden" id="mini-waveform">
-                  {[12, 24, 8, 16, 28, 14, 10, 22, 6, 18, 12, 16].map((h, i) => (
-                    <span 
-                      key={i} 
-                      className="w-0.5 bg-[#8B5A44]/70 rounded-xs transition-all duration-300"
-                      style={{ 
-                        height: isPlaying ? `${Math.sin((playbackProgress + i) * 0.8) * 10 + 15}px` : `${h}px` 
-                      }}
-                    ></span>
-                  ))}
-                </div>
-                <span className="text-[8px] font-mono tracking-widest text-[#1C1C1C]/40 mt-3 uppercase">
-                  {isPlaying ? "PLAYING AUDIO SIGNAL" : "SIGNAL STANDBY"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* 2. Audio Categories (Four Cards) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="audio-categories">
@@ -279,7 +223,7 @@ export default function AudioExperiencesView({
               key={cat.id}
               className="bg-white/45 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300"
             >
-              <span className="font-mono text-[9px] text-[#8B5A44] font-bold block mb-4">PILLAR MATCHED</span>
+              <span className="font-mono text-[11px] text-[#8B5A44] font-bold block mb-4">PILLAR MATCHED</span>
               <h3 className="font-serif text-base font-semibold text-[#1A2F24] mb-2">
                 {cat.title[lang]}
               </h3>
@@ -302,19 +246,19 @@ export default function AudioExperiencesView({
                 <Volume2 className="w-48 h-48" />
               </div>
 
-              <div className="flex justify-between items-center text-[8px] font-mono text-[#B69A6B] mb-6">
+              <div className="flex justify-between items-center text-[11px] font-mono text-[#B69A6B] mb-6">
                 <span>IMMEDIATE STREAMING</span>
                 <span>CH. 01 SYSTEM SIGNAL</span>
               </div>
 
               <div className="mb-8">
-                <span className="text-[10px] font-mono text-[#B69A6B] block mb-2">
+                <span className="text-[11px] font-mono text-[#B69A6B] block mb-2">
                   {tracks[0].category[lang].toUpperCase()}
                 </span>
                 <h3 className="font-serif text-lg text-white font-normal leading-snug mb-3">
                   {tracks[0].title[lang]}
                 </h3>
-                <div className="flex items-center gap-3 text-[10px] font-mono text-white/55">
+                <div className="flex items-center gap-3 text-[11px] font-mono text-white/55">
                   <span>{lang === "en" ? "DURATION: 12:15" : "时长 12:15"}</span>
                   <span>•</span>
                   <span>{tracks[0].pillar}</span>
@@ -323,7 +267,7 @@ export default function AudioExperiencesView({
 
               {/* Progress Bar & Timing */}
               <div className="mb-6">
-                <div className="flex justify-between items-center text-[9px] font-mono text-white/40 mb-2">
+                <div className="flex justify-between items-center text-[11px] font-mono text-white/40 mb-2">
                   <span>{Math.floor((12.25 * playbackProgress) / 100).toString().padStart(2, "0")}:{Math.floor(((12.25 * playbackProgress) % 100) * 0.6).toString().padStart(2, "0")}</span>
                   <span>12:15</span>
                 </div>
@@ -395,7 +339,7 @@ export default function AudioExperiencesView({
 
             {/* Content description */}
             <div className="lg:col-span-7">
-              <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#8B5A44] block mb-2">
+              <span className="text-[11px] font-display font-bold uppercase tracking-widest text-[#8B5A44] block mb-2">
                 {lang === "en" ? "FEATURED AUDIO ESSAY" : "核心主推音频"}
               </span>
               <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] mb-4">
@@ -431,31 +375,23 @@ export default function AudioExperiencesView({
                   <FileText className="w-4 h-4" />
                   <span>{showTranscriptId === "featured-audio" ? (lang === "en" ? "Hide Transcript" : "隐藏对照文稿") : (lang === "en" ? "View Transcript" : "对照文稿阅读")}</span>
                 </button>
-                <button 
-                  onClick={() => handleAction(() => {
-                    alert(lang === "en" ? "Downloading high-fidelity MP3 and PDF transcript bundle..." : "正在为您初始化下载高保真有声书 MP3 音频与 PDF 双语翻译对照文本包……");
-                  })}
-                  className="text-[#1C1C1C]/60 hover:text-[#8B5A44] font-display text-xs font-bold uppercase tracking-[0.2em] px-4 py-2 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{lang === "en" ? "Download File" : "离线包下载"}</span>
-                </button>
+                
               </div>
 
               {/* Collapsible Transcript Display (Reading/Transcript Pairing) */}
               {showTranscriptId === "featured-audio" && (
                 <div className="mt-8 bg-white/40 border border-[#D8D2C6] p-6 rounded-sm text-xs font-serif text-[#1C1C1C]/80 leading-relaxed max-w-2xl animate-fadeIn">
                   <div className="flex justify-between items-center pb-3 border-b border-[#D8D2C6]/40 mb-3">
-                    <span className="font-mono text-[9px] text-[#8B5A44] font-bold">TRANSCRIPT / 智枢中英对照文稿</span>
+                    <span className="font-mono text-[11px] text-[#8B5A44] font-bold">TRANSCRIPT / 智枢中英对照文稿</span>
                     <button 
                       onClick={() => setShowTranscriptId(null)}
-                      className="text-[#1C1C1C]/40 hover:text-[#8B5A44] font-mono text-[10px]"
+                      className="text-[#1C1C1C]/70 hover:text-[#8B5A44] font-mono text-[11px]"
                     >
                       [CLOSE]
                     </button>
                   </div>
                   <p className="mb-4">{tracks[0].transcript[lang]}</p>
-                  <p className="text-[10px] text-[#1C1C1C]/50 italic">
+                  <p className="text-[11px] text-[#1C1C1C]/70 italic">
                     {lang === "en" 
                       ? "Note: High-fidelity audio is published for individual educational use. Redistribution violates copyright."
                       : "声明：有声出版物仅供个人学术探讨。智枢阁拥有完整的声音著作权。"}
@@ -473,7 +409,7 @@ export default function AudioExperiencesView({
             <h2 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] tracking-tight mb-2 ink-text">
               {lang === "en" ? "The Listening Room Library" : "智枢聆听馆 · 音频图书馆"}
             </h2>
-            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60">
+            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70">
               {lang === "en" ? "Browse our structured catalog of audio essays, book narration, and podcasts." : "在此发掘并沉浸收听由智枢阁策划录制的各类音频经典、思想文集与深度播客。"}
             </p>
           </div>
@@ -495,7 +431,7 @@ export default function AudioExperiencesView({
                 >
                   {/* Left Metadata & Info */}
                   <div className="flex-grow">
-                    <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[#1C1C1C]/50 mb-2">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[#1C1C1C]/70 mb-2">
                       <span className="text-[#8B5A44] font-bold tracking-wider">{track.pillar}</span>
                       <span>•</span>
                       <span>{track.category[lang]}</span>
@@ -517,7 +453,7 @@ export default function AudioExperiencesView({
                     {/* Transcript toggle */}
                     <button 
                       onClick={() => setShowTranscriptId(showTranscriptId === track.id ? null : track.id)}
-                      className={`font-display text-[9px] font-bold uppercase tracking-wider px-3 py-2 rounded-sm transition-colors cursor-pointer ${
+                      className={`font-display text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-sm transition-colors cursor-pointer ${
                         showTranscriptId === track.id 
                           ? "bg-[#1A2F24] text-white" 
                           : "border border-[#D8D2C6] text-[#1C1C1C]/65 hover:border-[#8B5A44] hover:text-[#1C1C1C]"
@@ -529,7 +465,7 @@ export default function AudioExperiencesView({
                     {/* Bookmark to library */}
                     <button 
                       onClick={() => toggleSaveToLibrary(track.id)}
-                      className={`font-display text-[9px] font-bold uppercase tracking-wider px-3 py-2 rounded-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
+                      className={`font-display text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
                         isSaved 
                           ? "bg-green-100 text-green-800 border border-green-300" 
                           : "border border-[#D8D2C6] text-[#1C1C1C]/65 hover:border-[#8B5A44]"
@@ -551,7 +487,7 @@ export default function AudioExperiencesView({
                     {/* Play action */}
                     <button 
                       onClick={() => togglePlay(track.id)}
-                      className={`font-display text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-sm transition-colors flex items-center gap-1.5 cursor-pointer ${
+                      className={`font-display text-[11px] font-bold uppercase tracking-wider px-4 py-2 rounded-sm transition-colors flex items-center gap-1.5 cursor-pointer ${
                         isCurrentPlaying 
                           ? "bg-[#8B5A44] text-[#F4F1EB]" 
                           : "bg-[#1A2F24] hover:bg-[#8B5A44] text-white"
@@ -576,10 +512,10 @@ export default function AudioExperiencesView({
                   {showTranscriptId === track.id && track.id !== "featured-audio" && (
                     <div className="w-full basis-full mt-4 bg-white/70 border border-[#D8D2C6] p-5 rounded-sm text-xs font-serif text-[#1C1C1C]/85 leading-relaxed animate-fadeIn">
                       <div className="flex justify-between items-center pb-2 border-b border-[#D8D2C6]/40 mb-3">
-                        <span className="font-mono text-[8px] text-[#8B5A44] font-bold">TRANSCRIPT AUDIO / 双语原文对照</span>
+                        <span className="font-mono text-[11px] text-[#8B5A44] font-bold">TRANSCRIPT AUDIO / 双语原文对照</span>
                         <button 
                           onClick={() => setShowTranscriptId(null)}
-                          className="text-[#1C1C1C]/40 hover:text-[#8B5A44] font-mono text-[9px]"
+                          className="text-[#1C1C1C]/70 hover:text-[#8B5A44] font-mono text-[11px]"
                         >
                           [CLOSE]
                         </button>
@@ -616,7 +552,7 @@ export default function AudioExperiencesView({
           <h2 className="font-serif text-3xl font-normal text-[#1A2F24] mb-4 ink-text">
             {lang === "en" ? "Listen with Clarity" : "在纯净中倾听智识"}
           </h2>
-          <p className="font-serif text-sm text-[#1C1C1C]/60 leading-relaxed mb-8">
+          <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
             {lang === "en"
               ? "Reclaim passive attention periods. Build a routine of low-stimulation, high-signal knowledge intake today."
               : "接管您的被动碎片时间，远离充满各种尖锐刺耳警报与刺激性噱头的网络播客，回到寂静常态。"}

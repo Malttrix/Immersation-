@@ -4,9 +4,8 @@ import { hydrateArticle, articleIsPublic } from "./lib/article-studio";
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState, useMemo, FormEvent } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Compass,
   Layers,
@@ -39,20 +38,20 @@ import {
 } from "lucide-react";
 import {
   navigationLinks,
-  heroContent,
-  brandEssenceContent,
   productBooks,
-  threePillarsContent,
-  whatWeCreateContent,
-  journalArticles,
-  advantageContent,
-  newsletterContent,
   footerContent
 } from "./data";
-import { supabase, isSupabaseConfigured } from "./lib/supabase";
+import { supabase, isSupabaseConfigured, isNexoraAuth, NEXORA_REDIRECT } from "./lib/supabase";
 import { defaultArticles } from "./articlesData";
 import { subscribeToSendfox } from "./lib/sendfox";
-import { trackPageView, trackCartAddition, trackCheckoutInitiation } from "./lib/analytics";
+import { track } from "./lib/track";
+import { View, resolvePath, pathForView, browserShouldHandle } from "./lib/routes";
+import HomeView from "./components/HomeView";
+import SupportView from "./components/SupportView";
+import PageHero, { NextPage, hasNextPage } from "./components/fx/PageHero";
+import Ridge from "./components/fx/Ridge";
+import { useScrollFX } from "./components/fx/useScrollFX";
+import { reducedMotion } from "./components/fx/InkLandscape";
 import AboutView from "./components/AboutView";
 import PrivacyView from "./components/PrivacyView";
 import TermsView from "./components/TermsView";
@@ -71,8 +70,9 @@ import WealthFrameworksView from "./components/WealthFrameworksView";
 import PillarsView from "./components/PillarsView";
 import { secureFetch, loadLibrary } from "./lib/security-api";
 import { adminAccessFromResponse, requiresAdminRecheckReset, type AdminAccessState } from "./lib/admin-access";
-import AdminDashboard from "./components/AdminDashboard";
 import SEOHead from "./components/SEOHead";
+
+const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 
 class AmbientAudioEngine {
   private ctx: AudioContext | null = null;
@@ -210,90 +210,12 @@ class AmbientAudioEngine {
   }
 }
 
-const getPathForView = (view: string, slug?: string | null): string => {
-  switch (view) {
-    case "about": return "/about-us";
-    case "privacy": return "/privacy-policy";
-    case "terms": return "/terms-of-use";
-    case "newsletter": return "/newsletter";
-    case "articles": return slug ? `/articles/${slug}` : "/articles";
-    case "pillars": return "/pillars";
-    case "pillar-mindfulness": return "/pillars/mindfulness-health-longevity";
-    case "pillar-ai": return "/pillars/ai-automation";
-    case "pillar-wealth": return "/pillars/wealth-cognition";
-    case "digital-publishing": return "/products/digital-publishing";
-    case "ai-toolkits": return "/products/ai-toolkits";
-    case "audio-experiences": return "/products/audio-experiences";
-    case "wealth-frameworks": return "/products/wealth-frameworks";
-    case "editorial-intelligence": return "/editorial-intelligence";
-    case "reading-room": return "/reading-room";
-    case "listening-room": return "/listening-room";
-    case "admin": return "/admin";
-    case "home":
-    default: return "/";
-  }
-};
+const initialLocation = resolvePath(typeof window === "undefined" ? "/" : window.location.pathname);
 
-const getViewForPath = (pathWithHash: string): { view: "home" | "about" | "privacy" | "terms" | "newsletter" | "pillar-mindfulness" | "pillar-ai" | "pillar-wealth" | "articles" | "reading-room" | "listening-room" | "digital-publishing" | "editorial-intelligence" | "ai-toolkits" | "audio-experiences" | "wealth-frameworks" | "pillars" | "admin"; slug: string | null } => {
-  const rawPath = pathWithHash.toLowerCase().split('?')[0].split('#')[0];
-  const cleanPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
-  
-  if (cleanPath === "/admin") return { view: "admin", slug: null };
-  if (cleanPath === "/articles") return { view: "articles", slug: null };
-  if (cleanPath.startsWith("/articles/")) {
-    return { view: "articles", slug: cleanPath.slice("/articles/".length) };
-  }
-
-  if (cleanPath === "/about-us" || cleanPath.includes("about")) {
-    return { view: "about", slug: null };
-  }
-  if (cleanPath === "/privacy-policy" || cleanPath.includes("privacy")) {
-    return { view: "privacy", slug: null };
-  }
-  if (cleanPath === "/terms-of-use" || cleanPath === "/terms" || cleanPath.includes("terms")) {
-    return { view: "terms", slug: null };
-  }
-  if (cleanPath === "/newsletter" || cleanPath.includes("newsletter")) {
-    return { view: "newsletter", slug: null };
-  }
-  if (cleanPath.includes("articles")) {
-    return { view: "articles", slug: null };
-  }
-  if (cleanPath === "/pillars" || cleanPath.includes("pillars")) {
-    return { view: "pillars", slug: null };
-  }
-  if (cleanPath.includes("mindfulness-health-longevity")) {
-    return { view: "pillar-mindfulness", slug: null };
-  }
-  if (cleanPath.includes("ai-automation")) {
-    return { view: "pillar-ai", slug: null };
-  }
-  if (cleanPath.includes("wealth-cognition")) {
-    return { view: "pillar-wealth", slug: null };
-  }
-  if (cleanPath.includes("digital-publishing")) {
-    return { view: "digital-publishing", slug: null };
-  }
-  if (cleanPath.includes("ai-toolkits")) {
-    return { view: "ai-toolkits", slug: null };
-  }
-  if (cleanPath.includes("audio-experiences")) {
-    return { view: "audio-experiences", slug: null };
-  }
-  if (cleanPath.includes("wealth-frameworks")) {
-    return { view: "wealth-frameworks", slug: null };
-  }
-  if (cleanPath.includes("editorial-intelligence") || cleanPath.includes("editorial")) {
-    return { view: "editorial-intelligence", slug: null };
-  }
-  if (cleanPath.includes("reading-room")) {
-    return { view: "reading-room", slug: null };
-  }
-  if (cleanPath.includes("listening-room")) {
-    return { view: "listening-room", slug: null };
-  }
-  
-  return { view: "home", slug: null };
+/** The local, reviewed wording wins over older product text still stored in the database. */
+const mergeProduct = (p: any) => {
+  const local: any = productBooks.find(b => b.id === p.id);
+  return { ...local, ...p, ...(local ? { description: local.description, tagline: local.tagline } : {}) };
 };
 
 const ensureBilingualHelper = (field: any, defaultEn = "", defaultZh = "") => {
@@ -381,8 +303,8 @@ const sanitizeArticles = (items: any[]): any[] => {
         excerpt: ensureBilingualHelper(a.excerpt || a.description, "", ""),
         description: ensureBilingualHelper(a.description || a.excerpt, "", ""),
         content: ensureBilingualHelper(a.content, "", ""),
-        date: ensureBilingualHelper(a.date, "JUL 2026", "2026年7月"),
-        readTime: ensureBilingualHelper(a.readTime, "5 MIN READ", "阅读时间 5 分钟"),
+        date: ensureBilingualHelper(a.date, "", ""),
+        readTime: ensureBilingualHelper(a.readTime, "", ""),
         category: ensureBilingualHelper(a.category, "General", "常规"),
       });
     }
@@ -414,16 +336,13 @@ const sanitizeNewsletters = (items: any[]): any[] => {
 
 export default function App() {
   const [lang, setLang] = useState<"en" | "zh">("en");
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const [subInterests, setSubInterests] = useState<string[]>(["body", "tool", "capital"]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [ambientOn, setAmbientOn] = useState(false);
   const [books, setBooks] = useState<any[]>(() => sanitizeBooks([...productBooks]));
 
   useEffect(() => {
     secureFetch('/api/products').then(r => r.ok ? r.json() : null).then(data => {
-      if (data?.products) setBooks(sanitizeBooks(data.products.map((p: any) => ({ ...productBooks.find(b => b.id === p.id), ...p }))));
+      if (data?.products) setBooks(sanitizeBooks(data.products.map(mergeProduct)));
     }).catch(() => {});
   }, []);
   const [articles, setArticles] = useState<any[]>(() => {
@@ -540,16 +459,10 @@ export default function App() {
     }
   }, []);
 
-  const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(() => {
-    const initialPath = window.location.pathname;
-    const { slug } = getViewForPath(initialPath);
-    return slug;
-  });
-  const [activeView, setActiveView] = useState<"home" | "about" | "privacy" | "terms" | "newsletter" | "pillar-mindfulness" | "pillar-ai" | "pillar-wealth" | "articles" | "reading-room" | "listening-room" | "digital-publishing" | "editorial-intelligence" | "ai-toolkits" | "audio-experiences" | "wealth-frameworks" | "pillars" | "admin">(() => {
-    const initialPath = window.location.pathname;
-    const { view } = getViewForPath(initialPath);
-    return view as any;
-  });
+  const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(initialLocation.slug);
+  const [activeView, setActiveView] = useState<View>(initialLocation.view);
+  /** Set for addresses such as /refund-policy that open one section of a longer page. */
+  const [activeSection, setActiveSection] = useState<string | null>(initialLocation.section);
   const [lastNonRoomView, setLastNonRoomView] = useState<any>("home");
 
   useEffect(() => {
@@ -558,14 +471,22 @@ export default function App() {
     }
   }, [activeView]);
   const [selectedReadingBookId, setSelectedReadingBookId] = useState<string | null>(null);
-  const [journalProgress, setJournalProgress] = useState(0);
-  const [showProgress, setShowProgress] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   // Cart & Account States
   const [accountOpen, setAccountOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<any[]>([]);
+  // Only the server can put a product on sale (SALES_OPEN_PRODUCTS). Nothing else opens the cart.
+  const salesOpen = books.some(b => b.on_sale === true);
+  const buyBook = (bookId: string) => {
+    const book = books.find(b => b.id === bookId && b.on_sale === true);
+    if (!book) return;
+    setCartItems(prev => prev.some(i => i.id === book.id) ? prev : [...prev, book]);
+    setCheckoutStep("cart");
+    setCartOpen(true);
+    audioEngineRef.current?.playChime();
+  };
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminAccessState, setAdminAccessState] = useState<AdminAccessState>("checking");
@@ -656,8 +577,8 @@ export default function App() {
         const { data } = await supabase.from('products').select('*').not('id','like','\\_\\_%');
         if (current === generation && data) setBooks(sanitizeBooks(data));
       } else {
-        const catalog = await secureFetch('/api/products').then(r => r.ok ? r.json() : null);
-        if (current === generation && catalog?.products) setBooks(sanitizeBooks(catalog.products.map((p: any) => ({ ...productBooks.find(b => b.id === p.id), ...p }))));
+        const catalog = await secureFetch('/api/products').then(r => r.ok ? r.json() : null).catch(() => null);
+        if (current === generation && catalog?.products) setBooks(sanitizeBooks(catalog.products.map(mergeProduct)));
       }
       if (adminResponse?.ok) {
         const response = await secureFetch('/api/admin/orders');
@@ -694,6 +615,27 @@ export default function App() {
       if (session) { window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS' }, window.location.origin); window.close(); }
     });
     return () => subscription.unsubscribe();
+  }, []);
+
+  // Nexora desktop opens Google sign-in in Chrome and hands the one-time code back to this window.
+  useEffect(() => {
+    if (!isNexoraAuth || !supabase) return;
+    let mounted = true, busy = false;
+    const onAuth = async (event: Event) => {
+      const code = (event as CustomEvent).detail?.code ?? (event as CustomEvent).detail;
+      if (busy || typeof code !== "string" || !/^[A-Za-z0-9_-]{16,160}$/.test(code)) return;
+      busy = true;
+      try {
+        const { error } = await supabase!.auth.exchangeCodeForSession(code);
+        if (error && mounted) setGoogleAuthError("Sign-in could not be completed. Start again from this Nexora window.");
+      } catch {
+        if (mounted) setGoogleAuthError("Sign-in could not be completed. Start again from this Nexora window.");
+      } finally { busy = false; if (mounted) setIsSigningIn(false); }
+    };
+    const onUnavailable = () => { setIsSigningIn(false); setGoogleAuthError("Could not open Chrome. Check that Google Chrome is installed, then try again."); };
+    window.addEventListener("nexora:immersation-auth", onAuth);
+    window.addEventListener("nexora:immersation-auth-unavailable", onUnavailable);
+    return () => { mounted = false; window.removeEventListener("nexora:immersation-auth", onAuth); window.removeEventListener("nexora:immersation-auth-unavailable", onUnavailable); };
   }, []);
 
   // Check for OAuth error in URL on mount
@@ -777,6 +719,7 @@ export default function App() {
     if (!checkoutAttempt.current || checkoutAttempt.current.signature !== signature) {
       checkoutAttempt.current = { signature, key: crypto.randomUUID() };
     }
+    track("checkout_start", { item: cartItems.map(i => i.id).join("_") });
     setIsRedirectingToStripe(true);
     setCheckoutStep("processing");
     if (audioEngineRef.current) audioEngineRef.current.playChime();
@@ -840,401 +783,105 @@ export default function App() {
     }
   }, [cartOpen]);
 
-  // Track page views in real-time
   useEffect(() => {
-    trackPageView();
+    track("page_view");
+    if (activeView === "digital-publishing" || activeView === "ai-toolkits" || activeView === "wealth-frameworks" || activeView === "audio-experiences") track("product_view", { item: activeView });
+    if (activeView === "reading-room") track("sample_open", { item: selectedReadingBookId || "library" });
   }, [activeView, activeArticleSlug]);
 
-  // Track cart additions in real-time
-  const lastCartLengthRef = useRef(0);
+  // An essay counts as read when the reader has passed its midpoint and stayed at least 20 seconds.
   useEffect(() => {
-    if (cartItems.length > lastCartLengthRef.current) {
-      trackCartAddition();
-    }
-    lastCartLengthRef.current = cartItems.length;
-  }, [cartItems]);
-
-  // Track checkout initiations in real-time
-  useEffect(() => {
-    if (checkoutStep === "processing") {
-      trackCheckoutInitiation();
-    }
-  }, [checkoutStep]);
+    if (activeView !== "articles" || !activeArticleSlug) return;
+    track("essay_open", { item: activeArticleSlug });
+    const opened = Date.now();
+    const check = () => {
+      const body = document.querySelector(".prose-immersation, .journal-reading-main");
+      if (!body || Date.now() - opened < 20000) return;
+      const box = body.getBoundingClientRect();
+      if (box.top + box.height / 2 > window.innerHeight * 0.6) return;
+      track("essay_read", { item: activeArticleSlug });
+      stop();
+    };
+    const timer = window.setInterval(check, 2000);
+    const stop = () => window.clearInterval(timer);
+    return stop;
+  }, [activeView, activeArticleSlug]);
 
   const audioEngineRef = useRef<AmbientAudioEngine | null>(null);
 
-  // Generate deterministic jagged path coordinates to simulate a physical torn paper edge
-  const { tornPaths, tornPathsSecondary } = useMemo(() => {
-    const width = 1440;
-    const segments = 120;
-    const segmentWidth = width / segments;
-    const points1 = [];
-    const points2 = [];
-    
-    let seed1 = 123;
-    const random1 = () => {
-      const x = Math.sin(seed1++) * 10000;
-      return x - Math.floor(x);
-    };
-
-    let seed2 = 456;
-    const random2 = () => {
-      const x = Math.sin(seed2++) * 10000;
-      return x - Math.floor(x);
-    };
-
-    for (let i = 0; i <= segments; i++) {
-      const x = i * segmentWidth;
-      
-      // Smooth wave harmonics combined with micro-noise to replicate realistic paper grain rips
-      const wave1 = Math.sin(i * 0.15) * 5;
-      const wave2 = Math.cos(i * 0.35) * 2;
-      const wave3 = Math.sin(i * 0.7) * 1;
-      const noise = (random1() - 0.5) * 1.5;
-      const y1 = 20 + wave1 + wave2 + wave3 + noise;
-      points1.push(`${x.toFixed(1)},${y1.toFixed(1)}`);
-
-      const wave1b = Math.sin(i * 0.13) * 4.5;
-      const wave2b = Math.cos(i * 0.29) * 2.5;
-      const noiseb = (random2() - 0.5) * 1.2;
-      const y2 = 14 + wave1b + wave2b + noiseb;
-      points2.push(`${x.toFixed(1)},${y2.toFixed(1)}`);
-    }
-
-    return {
-      tornPaths: `M 0,56 L 0,20 ${points1.map(p => `L ${p}`).join(' ')} L 1440,56 Z`,
-      tornPathsSecondary: `M 0,56 L 0,14 ${points2.map(p => `L ${p}`).join(' ')} L 1440,56 Z`
-    };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Generate deterministic closed 4-sided jagged path for What We Create image (objectBoundingBox coords: 0 to 1)
-  const tornClipPathD = useMemo(() => {
-    const segmentsTop = 36;
-    const segmentsRight = 28;
-    const segmentsBottom = 42;
-    const segmentsLeft = 34;
-
-    const pad = 0.008;
-    const micro = 0.0045;
-    const macro = 0.018;
-
-    let seed = 24681;
-    const random = () => {
-      const x = Math.sin(seed++) * 10000;
-      return x - Math.floor(x);
+  /** Every in-app move goes through here. It accepts an address or a view name. */
+  const handleNavigation = (target: string) => {
+    const [address, hash] = target.replace(/^#(?=.)/, "/").split("#");
+    const next = resolvePath(address || window.location.pathname);
+    const apply = () => {
+      setMobileMenuOpen(false);
+      setActiveView(next.view);
+      setActiveArticleSlug(next.slug);
+      setActiveSection(next.section || hash || null);
+      if (next.view === "reading-room") setSelectedReadingBookId(null);
     };
-
-    const pts: string[] = [];
-    const clampPoint = (n: number) => Math.min(0.995, Math.max(0.005, n));
-    const pushPoint = (x: number, y: number) => {
-      pts.push(`${clampPoint(x).toFixed(5)},${clampPoint(y).toFixed(5)}`);
+    const same = next.view === activeView && next.slug === activeArticleSlug;
+    if (window.location.pathname !== next.path) window.history.pushState({}, "", next.path + (hash ? `#${hash}` : ""));
+    if (same) {
+      apply();
+      if (!next.section && !hash) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+      return;
+    }
+    const swap = () => {
+      flushSync(apply);
+      const section = (next.section || hash) && document.getElementById(next.section || hash);
+      if (section) section.scrollIntoView({ behavior: "instant" as ScrollBehavior }); else window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     };
+    const doc = document as any;
+    if (doc.startViewTransition && !reducedMotion() && next.view !== "admin") doc.startViewTransition(swap); else swap();
+  };
 
-    for (let i = 0; i <= segmentsTop; i++) {
-      const t = i / segmentsTop;
-      const x = pad + t * (1 - pad * 2);
-      const wave =
-        Math.sin(t * Math.PI * 2.2) * 0.25 +
-        Math.sin(t * Math.PI * 5.7) * 0.1;
-      const noise = (random() - 0.5) * micro;
-      const y = pad + wave * micro + noise;
-      pushPoint(x, y);
-    }
-
-    for (let i = 1; i <= segmentsRight; i++) {
-      const t = i / segmentsRight;
-      const y = pad + t * (1 - pad * 2);
-      const inwardPull = Math.sin(t * Math.PI * 1.2) * 0.35;
-      const noise = (random() - 0.5) * micro;
-      const x = 1 - pad - inwardPull * micro + noise;
-      pushPoint(x, y);
-    }
-
-    for (let i = 1; i <= segmentsBottom; i++) {
-      const t = i / segmentsBottom;
-      const x = 1 - pad - t * (1 - pad * 2);
-      const centerTear =
-        Math.exp(-Math.pow((t - 0.42) / 0.18, 2)) * macro * 0.75;
-      const sideBreak =
-        Math.exp(-Math.pow((t - 0.82) / 0.09, 2)) * macro * 0.42;
-      const wave =
-        Math.sin(t * Math.PI * 4.5) * micro * 0.7 +
-        Math.cos(t * Math.PI * 10.5) * micro * 0.28;
-      const noise = (random() - 0.5) * micro * 1.15;
-      const y = 1 - pad - wave - noise - centerTear - sideBreak;
-      pushPoint(x, y);
-    }
-
-    for (let i = 1; i <= segmentsLeft; i++) {
-      const t = i / segmentsLeft;
-      const y = 1 - pad - t * (1 - pad * 2);
-      const upperRip =
-        Math.exp(-Math.pow((t - 0.22) / 0.12, 2)) * macro * 0.55;
-      const lowerRip =
-        Math.exp(-Math.pow((t - 0.78) / 0.16, 2)) * macro * 0.9;
-      const wave =
-        Math.sin(t * Math.PI * 3.6) * micro * 0.8 +
-        Math.cos(t * Math.PI * 8.4) * micro * 0.24;
-      const noise = (random() - 0.5) * micro * 1.2;
-      const x = pad + wave + noise + upperRip + lowerRip;
-      pushPoint(x, y);
-    }
-
-    return `M ${pts.join(" L ")} Z`;
+  // One listener serves every link on the site. Links keep real addresses, so keyboard use,
+  // new tabs and copied links work, and a plain click changes page without a reload.
+  const navigateRef = useRef(handleNavigation);
+  navigateRef.current = handleNavigation;
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || browserShouldHandle(event) || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || /\.[a-z0-9]{2,5}$/i.test(url.pathname)) return;
+      if (url.pathname === window.location.pathname && url.hash) return; // in-page anchor
+      event.preventDefault();
+      navigateRef.current(url.pathname + url.hash);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // Reading progress bar specifically for the journal/editorial section
+  // Views changed from inside a component still get the right address.
   useEffect(() => {
-    const handleScroll = () => {
-      // Header scroll state tracker
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-
-      if (activeView !== "home") {
-        setShowProgress(false);
-        return;
-      }
-      const element = document.getElementById("editorial");
-      if (!element) {
-        setShowProgress(false);
-        return;
-      }
-      
-      const rect = element.getBoundingClientRect();
-      const sectionHeight = rect.height;
-      const windowHeight = window.innerHeight;
-      
-      // Determine if the section is at least partially in the viewport
-      const isInViewport = rect.top < windowHeight && rect.bottom > 0;
-      
-      if (isInViewport) {
-        // Calculate progress through the section
-        const totalDistance = sectionHeight + windowHeight;
-        const scrolledDistance = windowHeight - rect.top;
-        const progress = Math.min(100, Math.max(0, (scrolledDistance / totalDistance) * 100));
-        setJournalProgress(progress);
-        setShowProgress(true);
-      } else {
-        setShowProgress(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    window.addEventListener("resize", handleScroll);
-    // Initial check
-    handleScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
-  }, [activeView]);
-
-  const handleNavigation = (target: string, e?: React.MouseEvent) => {
-    if (e) {
-      e.preventDefault();
-    }
-    if (target === "#about" || target === "about") {
-      setActiveView("about");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "#home" || target === "home" || target === "#") {
-      setActiveView("home");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "/privacy-policy" || target === "#privacy-policy" || target === "privacy-policy") {
-      setActiveView("privacy");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "/terms" || target === "#terms" || target === "terms" || target === "/terms-of-use" || target === "#terms-of-use" || target === "terms-of-use") {
-      setActiveView("terms");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "/newsletter" || target === "#newsletter" || target === "newsletter") {
-      setActiveView("newsletter");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "articles" || target === "#articles" || target === "/articles"
-    ) {
-      setActiveView("articles");
-      setActiveArticleSlug(null);
-      window.history.pushState({}, "", "/articles");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target.startsWith("articles/") || target.startsWith("#articles/") || target.startsWith("/articles/")
-    ) {
-      const slug = target.replace(/^(\/)?(#)?articles\//, "");
-      setActiveView("articles");
-      setActiveArticleSlug(slug);
-      window.history.pushState({}, "", `/articles/${slug}`);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (target === "/contact" || target === "#contact" || target === "contact") {
-      setActiveView("terms");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => {
-        const el = document.getElementById("term-26");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 300);
-    } else if (target === "/refund-policy" || target === "#refund-policy" || target === "refund-policy") {
-      setActiveView("terms");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => {
-        const el = document.getElementById("term-10");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 300);
-    } else if (target === "/disclaimer" || target === "#disclaimer" || target === "disclaimer") {
-      setActiveView("terms");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => {
-        const el = document.getElementById("term-4");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 300);
-    } else if (
-      target === "/pillars" ||
-      target === "#pillars" ||
-      target === "pillars"
-    ) {
-      setActiveView("pillars");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/pillars/mindfulness-health-longevity" || 
-      target === "#pillars/mindfulness-health-longevity" || 
-      target === "pillars/mindfulness-health-longevity" ||
-      target === "#mindfulness-health-longevity"
-    ) {
-      setActiveView("pillar-mindfulness");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/pillars/ai-automation" || 
-      target === "#pillars/ai-automation" || 
-      target === "pillars/ai-automation" ||
-      target === "#ai-automation"
-    ) {
-      setActiveView("pillar-ai");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/pillars/wealth-cognition" || 
-      target === "#pillars/wealth-cognition" || 
-      target === "pillars/wealth-cognition" ||
-      target === "#wealth-cognition"
-    ) {
-      setActiveView("pillar-wealth");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/products/digital-publishing" ||
-      target === "#products/digital-publishing" ||
-      target === "products/digital-publishing" ||
-      target === "digital-publishing" ||
-      target === "#digital-publishing" ||
-      target === "/digital-publishing"
-    ) {
-      setActiveView("digital-publishing");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/products/ai-toolkits" ||
-      target === "#products/ai-toolkits" ||
-      target === "products/ai-toolkits" ||
-      target === "ai-toolkits" ||
-      target === "#ai-toolkits" ||
-      target === "/ai-toolkits"
-    ) {
-      setActiveView("ai-toolkits");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/products/audio-experiences" ||
-      target === "#products/audio-experiences" ||
-      target === "products/audio-experiences" ||
-      target === "audio-experiences" ||
-      target === "#audio-experiences" ||
-      target === "/audio-experiences"
-    ) {
-      setActiveView("audio-experiences");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/products/wealth-frameworks" ||
-      target === "#products/wealth-frameworks" ||
-      target === "products/wealth-frameworks" ||
-      target === "wealth-frameworks" ||
-      target === "#wealth-frameworks" ||
-      target === "/wealth-frameworks"
-    ) {
-      setActiveView("wealth-frameworks");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/editorial-intelligence" ||
-      target === "#editorial-intelligence" ||
-      target === "editorial-intelligence" ||
-      target === "#editorial" ||
-      target === "editorial"
-    ) {
-      setActiveView("editorial-intelligence");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/reading-room" ||
-      target === "#reading-room" ||
-      target === "reading-room"
-    ) {
-      setActiveView("reading-room");
-      setSelectedReadingBookId(null);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (
-      target === "/listening-room" ||
-      target === "#listening-room" ||
-      target === "listening-room"
-    ) {
-      setActiveView("listening-room");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setActiveView("home");
-      setTimeout(() => {
-        try {
-          const element = document.querySelector(target);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
-          }
-        } catch (err) {
-          console.error(err);
-        }
-      }, 80);
-    }
-  };
-
-  const handleArticlesMenuLink = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    setMobileMenuOpen(false);
-    handleNavigation("/articles", event);
-  };
-
-  // Centralized URL state sync
-  useEffect(() => {
-    const currentPath = window.location.pathname;
-    const targetPath = getPathForView(activeView, activeArticleSlug);
-    
-    if (currentPath !== targetPath) {
-      window.history.pushState({ view: activeView, slug: activeArticleSlug }, "", targetPath);
-    }
+    if (resolvePath(window.location.pathname).view === activeView && resolvePath(window.location.pathname).slug === activeArticleSlug) return;
+    window.history.pushState({}, "", pathForView(activeView, activeArticleSlug));
   }, [activeView, activeArticleSlug]);
+
+  useEffect(() => {
+    if (!activeSection) return;
+    const timer = window.setTimeout(() => document.getElementById(activeSection)?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" }), 120);
+    return () => window.clearTimeout(timer);
+  }, [activeSection, activeView]);
+
+  useEffect(() => { document.documentElement.lang = lang === "en" ? "en" : "zh-Hans"; }, [lang]);
 
   // Listen to browser Back/Forward navigation (popstate)
   useEffect(() => {
     const handlePopState = () => {
-      const { view, slug } = getViewForPath(window.location.pathname);
-      setActiveView(view);
-      setActiveArticleSlug(slug);
+      const next = resolvePath(window.location.pathname);
+      setActiveView(next.view);
+      setActiveArticleSlug(next.slug);
+      setActiveSection(next.section);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -1243,40 +890,6 @@ export default function App() {
 
   useEffect(() => {
     audioEngineRef.current = new AmbientAudioEngine();
-    
-    // Smooth scrolling to terms sub-sections if initialized on deep anchor links
-    const path = (window.location.pathname).toLowerCase();
-    if (path.includes("contact")) {
-      setTimeout(() => {
-        const el = document.getElementById("term-26");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 500);
-    } else if (path.includes("refund-policy")) {
-      setTimeout(() => {
-        const el = document.getElementById("term-10");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 500);
-    } else if (path.includes("disclaimer")) {
-      setTimeout(() => {
-        const el = document.getElementById("term-4");
-        if (el) {
-          const headerOffset = 100;
-          const elementPosition = el.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }, 500);
-    }
 
     return () => {
       audioEngineRef.current?.toggleAmbient(false);
@@ -1291,508 +904,20 @@ export default function App() {
     audioEngineRef.current.playChime();
   };
 
-  const handleJourneyClick = () => {
-    // Silent journey indicator click
-  };
-
-  // GSAP animation references
   const mainContainerRef = useRef<HTMLDivElement>(null);
-  const svgPathRef = useRef<SVGPathElement>(null);
-  const svgContainerRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const booksRef = useRef<HTMLDivElement>(null);
-  const pillarsContainerRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  useScrollFX(mainContainerRef, activeView + (activeArticleSlug || ""));
 
-  // Register ScrollTrigger plugin
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      // 1. TYPOGRAPHY ANIMATION (Main Headline & Titles)
-      const animatedHeaders = document.querySelectorAll(".animate-reveal-text");
-      animatedHeaders.forEach((header) => {
-        gsap.fromTo(
-          header,
-          { y: 50, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.2,
-            ease: "power3.out", // Close equivalent to cubic-bezier(0.22, 1, 0.36, 1)
-            scrollTrigger: {
-              trigger: header,
-              start: "top 85%",
-              toggleActions: "play none none none"
-            }
-          }
-        );
-      });
-
-      // 2. PARALLAX ANNOTATION CARDS
-      const parallaxItems = document.querySelectorAll(".parallax-annotation");
-      parallaxItems.forEach((item, index) => {
-        const speed = index % 2 === 0 ? 30 : -30;
-        gsap.fromTo(
-          item,
-          { y: speed },
-          {
-            y: -speed,
-            ease: "none",
-            scrollTrigger: {
-              trigger: item,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true
-            }
-          }
-        );
-      });
-
-      // 3. ESSENCE BOOK REVEAL
-      if (booksRef.current) {
-        const books = booksRef.current.querySelectorAll(".book-cover-wrapper");
-        gsap.fromTo(
-          books,
-          { y: 80, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.2,
-            stagger: 0.25,
-            ease: "power4.out",
-            scrollTrigger: {
-              trigger: booksRef.current,
-              start: "top 80%"
-            }
-          }
-        );
-      }
-
-      // 4. ANIMATED SVG WINDING PATH (Three Pillars Section)
-      if (svgPathRef.current && svgContainerRef.current) {
-        const path = svgPathRef.current;
-        const length = path.getTotalLength();
-        
-        // Setup initial dashed dasharray & dashoffset
-        gsap.set(path, {
-          strokeDasharray: length,
-          strokeDashoffset: length
-        });
-
-        // ScrollTrigger to scrub path drawing
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: svgContainerRef.current,
-            start: "top 45%",
-            end: "bottom 55%",
-            scrub: 1
-          }
-        });
-      }
-
-      // 5. PILLAR GLASS CARDS REVEAL & ANCHOR NODES
-      const pillarCards = document.querySelectorAll(".pillar-glass-card");
-      pillarCards.forEach((card, idx) => {
-        gsap.fromTo(
-          card,
-          { y: 80, opacity: 0 },
-          {
-            y: 0,
-            opacity: 0.92,
-            duration: 1.4,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%"
-            }
-          }
-        );
-
-        // Light up the specific path node when card crosses 70% of screen
-        const node = nodeRefs.current[idx];
-        if (node) {
-          gsap.fromTo(
-            node,
-            { scale: 1, backgroundColor: "#D8D2C6", borderColor: "#D8D2C6" },
-            {
-              scale: 1.5,
-              backgroundColor: "#8B5A44",
-              borderColor: "#F4F1EB",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 70%",
-                end: "bottom 30%",
-                toggleActions: "play reverse play reverse"
-              }
-            }
-          );
-        }
-      });
-
-      // 5b. SCROLLING PARALLAX EFFECT FOR THE THREE PILLARS (CORE METRIC)
-      const parallaxWrappers = document.querySelectorAll(".pillar-parallax-wrapper");
-      parallaxWrappers.forEach((wrapper, idx) => {
-        const isEven = idx % 2 === 0;
-        // Alternating floating speeds: even cards move slightly faster (offset decreases), odd cards slightly slower (offset increases)
-        gsap.fromTo(
-          wrapper,
-          { y: isEven ? 50 : -50 },
-          {
-            y: isEven ? -50 : 50,
-            ease: "none",
-            scrollTrigger: {
-              trigger: wrapper,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.2,
-              invalidateOnRefresh: true,
-            }
-          }
-        );
-      });
-
-      // 6. WHAT WE CREATE SECTION - LEFT BANNER PARALLAX
-      const createLeftImage = document.querySelector(".create-parallax-img");
-      if (createLeftImage) {
-        gsap.fromTo(
-          createLeftImage,
-          { yPercent: -10 },
-          {
-            yPercent: 10,
-            ease: "none",
-            scrollTrigger: {
-              trigger: createLeftImage,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true
-            }
-          }
-        );
-      }
-
-      // 7. LIST ITEMS FADE STAGGER
-      const createItems = document.querySelectorAll(".create-list-item");
-      gsap.fromTo(
-        createItems,
-        { opacity: 0, x: -30 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".create-list-container",
-            start: "top 80%"
-          }
-        }
-      );
-
-      // 8. WHAT WE CREATE - RIGHT CARD SLIDE
-      const createRightCard = document.querySelector(".create-right-card");
-      if (createRightCard) {
-        gsap.fromTo(
-          createRightCard,
-          { y: 80, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: createRightCard,
-              start: "top 80%"
-            }
-          }
-        );
-      }
-
-      // 9. JOURNAL GRID STAGGER REVEAL
-      const journalCards = document.querySelectorAll(".journal-card-wrapper");
-      gsap.fromTo(
-        journalCards,
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.0,
-          stagger: 0.15,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".journal-grid-container",
-            start: "top 80%"
-          }
-        }
-      );
-
-      // 10. NEWSLETTER BOX ENTRANCE
-      const newsletterBox = document.querySelector(".newsletter-container-box");
-      if (newsletterBox) {
-        gsap.fromTo(
-          newsletterBox,
-          { scale: 0.96, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 1.5,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: newsletterBox,
-              start: "top 85%"
-            }
-          }
-        );
-      }
-
-      // 11. MAGNETIC HOVER FOR PILLAR CARDS WITH GSAP (Enhanced with scale-up and fade-in)
-      const pillarCols = document.querySelectorAll("[id^='pillar-col-']");
-      pillarCols.forEach((col) => {
-        const parent = col as HTMLElement;
-        const card = parent.querySelector(".pillar-glass-card") as HTMLElement;
-        if (!card) return;
-
-        const onMouseEnter = () => {
-          gsap.to(card, {
-            scale: 1.03,
-            opacity: 1,
-            backgroundColor: "rgba(244, 241, 235, 0.95)",
-            boxShadow: "0 20px 25px -5px rgba(26, 47, 36, 0.12), 0 10px 10px -5px rgba(26, 47, 36, 0.06)",
-            borderColor: "#8B5A44",
-            duration: 0.5,
-            ease: "power3.out",
-            overwrite: "auto"
-          });
-        };
-
-        const onMouseMove = (e: MouseEvent) => {
-          const rect = parent.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const centerY = rect.top + rect.height / 2;
-          
-          const deltaX = e.clientX - centerX;
-          const deltaY = e.clientY - centerY;
-          
-          const maxNudge = 4;
-          const nudgeX = Math.max(-maxNudge, Math.min(maxNudge, deltaX * 0.02));
-          const nudgeY = Math.max(-maxNudge, Math.min(maxNudge, deltaY * 0.02)) - 1; // Incorporates subtle hover lift
-          
-          gsap.to(card, {
-            x: nudgeX,
-            y: nudgeY,
-            duration: 0.35,
-            ease: "power2.out",
-            overwrite: "auto"
-          });
-        };
-
-        const onMouseLeave = () => {
-          gsap.to(card, {
-            x: 0,
-            y: 0,
-            scale: 1,
-            opacity: 0.92,
-            backgroundColor: "rgba(244, 241, 235, 0.85)",
-            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-            borderColor: "#D8D2C6",
-            duration: 0.8,
-            ease: "power3.out",
-            overwrite: "auto"
-          });
-        };
-
-        parent.addEventListener("mouseenter", onMouseEnter);
-        parent.addEventListener("mousemove", onMouseMove);
-        parent.addEventListener("mouseleave", onMouseLeave);
-      });
-
-      // 12. GENTLE BREATHING PULSE FOR HERO SCENIC FRAME & PREMIUM CLICK RIPPLE
-      const scenicFrame = document.querySelector("#organic-scenic-frame");
-      if (scenicFrame) {
-        // Continuous gentle breathe
-        gsap.fromTo(
-          scenicFrame,
-          { scale: 0.99 },
-          {
-            scale: 1.02,
-            duration: 8,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true
-          }
-        );
-
-        // Tactile ripple click handler
-        const onClickFrame = (e: MouseEvent) => {
-          const rect = scenicFrame.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-
-          // Create custom ripple element
-          const ripple = document.createElement("div");
-          ripple.className = "absolute rounded-full pointer-events-none bg-[#8B5A44]/20 z-10";
-          ripple.style.left = `${x}px`;
-          ripple.style.top = `${y}px`;
-          ripple.style.width = "12px";
-          ripple.style.height = "12px";
-          ripple.style.transform = "translate(-50%, -50%)";
-          
-          scenicFrame.appendChild(ripple);
-
-          // Animate expanding ripple (reduced scale for calmness)
-          gsap.fromTo(
-            ripple,
-            { scale: 0, opacity: 0.6 },
-            {
-              scale: 15,
-              opacity: 0,
-              duration: 1.0,
-              ease: "power2.out",
-              onComplete: () => {
-                ripple.remove();
-              }
-            }
-          );
-
-          // Subtle spring/squeeze on frame to enhance material depth (calmer ease)
-          gsap.fromTo(
-            scenicFrame,
-            { scale: 0.99 },
-            {
-              scale: 1.01,
-              duration: 0.4,
-              ease: "power2.out"
-            }
-          );
-        };
-
-        scenicFrame.addEventListener("click", onClickFrame as any);
-      }
-
-      // 13. SCROLL-DRIVEN VIDEO BACKGROUND PLAYBACK CONTROL (Play more / faster with responsive scrubbing)
-      const videoElement = heroVideoRef.current;
-      if (videoElement) {
-        const initVideoScroll = () => {
-          if (!videoElement.duration) return;
-          gsap.fromTo(
-            videoElement,
-            { currentTime: 0 },
-            {
-              currentTime: videoElement.duration,
-              ease: "none",
-              scrollTrigger: {
-                trigger: "#hero",
-                start: "top top",
-                end: "bottom 30%", // Complete playback sooner (by bottom 30% of scroll trigger), making it play faster
-                scrub: 0.6,        // Shorter lag for more immediate feedback and active scroll-tracking speed
-                invalidateOnRefresh: true,
-              }
-            }
-          );
-        };
-
-        if (videoElement.readyState >= 1) {
-          initVideoScroll();
-        } else {
-          videoElement.addEventListener("loadedmetadata", initVideoScroll);
-        }
-      }
-
-      // 14. VIDEO CONTAINER PARALLAX DEPTH EFFECT
-      const videoContainer = document.querySelector("#hero-video-bg-container");
-      if (videoContainer) {
-        gsap.fromTo(
-          videoContainer,
-          { y: 0 },
-          {
-            y: 120,
-            ease: "none",
-            scrollTrigger: {
-              trigger: "#hero",
-              start: "top top",
-              end: "bottom top",
-              scrub: true
-            }
-          }
-        );
-      }
-
-    }, mainContainerRef);
-
-    return () => ctx.revert(); // Cleanup GSAP animations to avoid memory leaks
-  }, [activeView]);
-
-  // Staggered fade-up animation for H1 hero title lines triggered on page load & view/language changes
-  useEffect(() => {
-    if (activeView === "home") {
-      // Ensure initial hidden offset state is set
-      gsap.set(".hero-title-line", { y: 40, opacity: 0 });
-      
-      gsap.to(".hero-title-line", {
-        y: 0,
-        opacity: 1,
-        duration: 1.2,
-        stagger: 0.15,
-        ease: "power4.out",
-        delay: 0.2
-      });
-    }
-  }, [lang, activeView]);
-
-  const handleSubscribe = async (e: FormEvent) => {
-    e.preventDefault();
-    if (email.trim()) {
-      const emailToSubscribe = email.trim();
-      setSubscribed(true);
-      setEmail("");
-      setTimeout(() => setSubscribed(false), 8000);
-      
-      // Subscribe to Sendfox via our proxy API
-      await subscribeToSendfox(emailToSubscribe, { tags: subInterests });
-
-      if (supabase) {
-        try {
-          await supabase
-            .from("newsletter_subscriptions")
-            .insert([{ email: emailToSubscribe, tags: subInterests, subscribed_at: new Date().toISOString() }]);
-        } catch (err) {
-          console.warn("Supabase newsletter sync skipped/table missing:", err);
-        }
-      }
-    }
-  };
+  const handleSubscribe = (email: string, tags: string[]) => subscribeToSendfox(email, { tags }, true);
 
   return (
-    <div id="immersation-app" ref={mainContainerRef} className="relative bg-[#F4F1EB] min-h-screen overflow-x-hidden selection:bg-[#1A2F24] selection:text-[#F4F1EB] antialiased">
+    <div id="immersation-app" ref={mainContainerRef} className="relative bg-[#F4F1EB] min-h-screen overflow-x-clip selection:bg-[#1A2F24] selection:text-[#F4F1EB] antialiased">
       {/* Dynamic SEO Head Manager */}
       <SEOHead activeView={activeView} activeArticleSlug={activeArticleSlug} articles={visibleArticles} lang={lang} />
 
       {/* Paper Grain Pattern Overlay - Establishes brand texture */}
       <div className="paper-grain" id="bg-grain"></div>
 
-      {/* SVG ClipPath Definition for What We Create torn image */}
-      <svg width="0" height="0" className="absolute pointer-events-none" style={{ position: "absolute", width: 0, height: 0 }}>
-        <defs>
-          <clipPath id="torn-paper-image-clip" clipPathUnits="objectBoundingBox">
-            <path d={tornClipPathD} />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* Reading Progress Bar specifically for Journal Articles */}
-      <div 
-        id="journal-progress-bar-container"
-        className={`fixed top-0 left-0 w-full h-[3.5px] bg-transparent z-[60] pointer-events-none transition-opacity duration-500 ${showProgress ? "opacity-100" : "opacity-0"}`}
-      >
-        <div 
-          id="journal-progress-bar-fill"
-          className="h-full bg-[#8B5A44] transition-all duration-75 ease-out" 
-          style={{ width: `${journalProgress}%` }}
-        ></div>
-      </div>
+      <a href="#main-content" className="skip-link">{lang === "en" ? "Skip to content" : "跳到正文"}</a>
 
       {/* Slide-over Cart Drawer */}
       {cartOpen && (
@@ -2380,16 +1505,7 @@ export default function App() {
                                       setSelectedReadingBookId(book.id);
                                       setActiveView("reading-room");
                                       window.scrollTo({ top: 0, behavior: "smooth" });
-                                    } else {
-                                      setCartItems((prev) => {
-                                        if (prev.some((item) => item.id === book.id)) return prev;
-                                        return [...prev, book];
-                                      });
-                                      setCheckoutStep("cart");
-                                      setAccountOpen(false);
-                                      setCartOpen(true);
-                                      if (audioEngineRef.current) audioEngineRef.current.playChime();
-                                    }
+                                    } else buyBook(book.id);
                                   }}
                                   className={`flex items-center gap-4 p-3 border rounded-sm cursor-pointer transition-all group ${
                                     isUnlocked 
@@ -2463,1441 +1579,52 @@ export default function App() {
 
       {/* Floating Minimalist Header (Seamlessly overlaps with transparent background at scroll top) */}
       {activeView !== "reading-room" && activeView !== "listening-room" && activeView !== "admin" && (
-        <header 
-          id="main-header" 
-          className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-            scrolled 
-              ? "bg-[#F4F1EB]/80 backdrop-blur-lg border-b border-[#D8D2C6]/30 shadow-[0_2px_20px_-4px_rgba(28,28,28,0.04)]" 
-              : "bg-transparent backdrop-blur-none border-b border-transparent"
-          }`}
-        >
-          <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-16 h-20 flex items-center justify-between">
-            {/* Logo & Brand Wordmark */}
-            <a href="#" onClick={(e) => handleNavigation("#home", e)} className="flex items-center group" id="logo-anchor">
-              <img 
-                src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-scaled.png" 
-                alt="Immersation Logo" 
-                className="h-11 sm:h-12 w-auto object-contain transition-all duration-500 group-hover:scale-[1.03]" 
-                referrerPolicy="no-referrer"
-              />
+        <header id="main-header" className={`site-header ${scrolled || mobileMenuOpen ? "is-solid" : ""}`}>
+          <div className="site-header-inner">
+            <a href="/" className="site-logo" id="logo-anchor">
+              <img src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-scaled.png" alt="Immersation" width="190" height="48" referrerPolicy="no-referrer" onError={e => e.currentTarget.parentElement?.classList.add("no-img")} />
+              <span aria-hidden="true">Immersation</span>
             </a>
-
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-10" id="desktop-nav">
-              {navigationLinks.map((link) => {
-                if (link.href === "#pillars") {
-                  return (
-                    <div key={link.href} className="relative group">
-                      <a
-                        href={link.href}
-                        onClick={(e) => handleNavigation(link.href, e)}
-                        className={`font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 flex items-center gap-1 ${
-                          activeView.startsWith("pillar-") || activeView === "pillars"
-                            ? "text-[#8B5A44] font-bold" 
-                            : "text-[#1C1C1C]/75 hover:text-[#8B5A44]"
-                        }`}
-                      >
-                        {link.label[lang]}
-                        <ChevronDown className="w-3 h-3 transition-transform duration-300 group-hover:rotate-180" />
-                      </a>
-                      <div className="absolute top-full left-0 pt-4 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-50">
-                        <div className="bg-[#F4F1EB] border border-[#D8D2C6] rounded-sm shadow-xl py-2 flex flex-col">
-                          <a 
-                            href="#pillars/mindfulness-health-longevity"
-                            onClick={(e) => handleNavigation("#pillars/mindfulness-health-longevity", e)}
-                            className="px-6 py-3 font-display text-[10px] font-semibold uppercase tracking-widest text-[#1C1C1C]/75 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/50 transition-colors"
-                          >
-                            {lang === "en" ? "Mindfulness & Health" : "正念与健康"}
-                          </a>
-                          <a 
-                            href="#pillars/ai-automation"
-                            onClick={(e) => handleNavigation("#pillars/ai-automation", e)}
-                            className="px-6 py-3 font-display text-[10px] font-semibold uppercase tracking-widest text-[#1C1C1C]/75 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/50 transition-colors"
-                          >
-                            {lang === "en" ? "AI Automation" : "AI 自动化"}
-                          </a>
-                          <a 
-                            href="#pillars/wealth-cognition"
-                            onClick={(e) => handleNavigation("#pillars/wealth-cognition", e)}
-                            className="px-6 py-3 font-display text-[10px] font-semibold uppercase tracking-widest text-[#1C1C1C]/75 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/50 transition-colors"
-                          >
-                            {lang === "en" ? "Wealth Cognition" : "财富认知"}
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-                if (link.href === "editorial-intelligence") {
-                  return (
-                    <div key={link.href} className="relative group">
-                      <a
-                        href="/editorial-intelligence"
-                        onClick={(e) => handleNavigation(link.href, e)}
-                        className={`font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 flex items-center gap-1 ${
-                          activeView === "editorial-intelligence" || activeView === "articles" || activeView === "newsletter"
-                            ? "text-[#8B5A44] font-bold" 
-                            : "text-[#1C1C1C]/75 hover:text-[#8B5A44]"
-                        }`}
-                      >
-                        {link.label[lang]}
-                        <ChevronDown className="w-3 h-3 transition-transform duration-300 group-hover:rotate-180" />
-                      </a>
-                      <div className="absolute top-full left-0 pt-4 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity duration-300 z-50">
-                        <div className="bg-[#F4F1EB] border border-[#D8D2C6] rounded-sm shadow-xl py-2 flex flex-col">
-                          <a 
-                            href="/articles"
-                            onClick={handleArticlesMenuLink}
-                            className="px-6 py-3 font-display text-[10px] font-semibold uppercase tracking-widest text-[#1C1C1C]/75 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/50 transition-colors"
-                          >
-                            {lang === "en" ? "Articles" : "专栏文章"}
-                          </a>
-                          <a 
-                            href="newsletter"
-                            onClick={(e) => handleNavigation("newsletter", e)}
-                            className="px-6 py-3 font-display text-[10px] font-semibold uppercase tracking-widest text-[#1C1C1C]/75 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/50 transition-colors"
-                          >
-                            {lang === "en" ? "Newsletter" : "数字简报"}
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
+            <nav className="site-nav" id="desktop-nav" aria-label={lang === "en" ? "Main" : "主导航"}>
+              {navigationLinks.map(link => {
+                const current = pathForView(activeView).startsWith(link.href) || link.children?.some(c => c.href === pathForView(activeView));
                 return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => handleNavigation(link.href, e)}
-                    className={`font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 ${
-                      (link.href === "about" && activeView === "about") || 
-                      (link.href === "editorial-intelligence" && activeView === "editorial-intelligence")
-                        ? "text-[#8B5A44] font-bold" 
-                        : "text-[#1C1C1C]/75 hover:text-[#8B5A44]"
-                    }`}
-                  >
-                    {link.label[lang]}
-                  </a>
+                  <div key={link.href} className="site-nav-item">
+                    <a href={link.href} aria-current={pathForView(activeView, activeArticleSlug) === link.href ? "page" : undefined} className={current ? "is-current" : ""}>
+                      {link.label[lang]}{link.children && <ChevronDown aria-hidden="true" />}
+                    </a>
+                    {link.children && <div className="site-nav-menu"><div>{link.children.map(c => <a key={c.href} href={c.href}>{c.label[lang]}</a>)}</div></div>}
+                  </div>
                 );
               })}
             </nav>
-
-            {/* Desktop Utilities (Right side) */}
-            <div className="hidden lg:flex items-center gap-6" id="desktop-utilities">
-              {/* Language Switcher */}
-              <div className="flex items-center border border-[#D8D2C6] rounded-full px-4 py-1.5 bg-white/10" id="lang-switcher-container">
-                <button
-                  onClick={() => setLang("en")}
-                  className={`text-[10px] font-display font-bold tracking-[0.2em] uppercase transition-colors duration-300 ${
-                    lang === "en" ? "text-[#8B5A44]" : "text-[#1C1C1C]/50 hover:text-[#1C1C1C]"
-                  }`}
-                  id="btn-lang-en"
-                >
-                  EN
-                </button>
-                <span className="text-[#D8D2C6] text-xs px-2 select-none">/</span>
-                <button
-                  onClick={() => setLang("zh")}
-                  className={`text-[10px] font-display font-bold tracking-[0.2em] uppercase transition-colors duration-300 ${
-                    lang === "zh" ? "text-[#8B5A44] font-semibold" : "text-[#1C1C1C]/50 hover:text-[#1C1C1C]"
-                  }`}
-                  id="btn-lang-zh"
-                >
-                  中文
-                </button>
-              </div>
-
-              {/* My Account */}
-              <button
-                onClick={() => {
-                  setAccountOpen(true);
-                  if (audioEngineRef.current) audioEngineRef.current.playChime();
-                }}
-                className="flex items-center gap-2 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-[#1C1C1C]/75 hover:text-[#8B5A44] transition-colors cursor-pointer"
-                id="btn-my-account"
-              >
-                <User className="w-4 h-4 text-[#8B5A44]" />
-                <span>
-                  {userEmail 
-                    ? (lang === "en" ? "Account" : "我的账户") 
-                    : (lang === "en" ? "Sign In" : "登录")}
-                </span>
-              </button>
-
-              {/* Cart */}
-              <button
-                onClick={() => {
-                  setCheckoutStep("cart");
-                  setCartOpen(true);
-                  if (audioEngineRef.current) audioEngineRef.current.playChime();
-                }}
-                className="flex items-center gap-2 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-[#1C1C1C]/75 hover:text-[#8B5A44] transition-colors relative cursor-pointer"
-                id="btn-cart"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#8B5A44]" />
-                <span>{lang === "en" ? "Cart" : "购物车"}</span>
-                <span className="text-[9px] bg-[#8B5A44] text-[#F4F1EB] rounded-full w-4.5 h-4.5 flex items-center justify-center font-mono font-bold leading-none">
-                  {cartItems.length}
-                </span>
-              </button>
-            </div>
-
-            {/* Mobile Menu Icon */}
-            <div className="flex items-center gap-3 lg:hidden">
-              <button
-                onClick={() => setLang(lang === "en" ? "zh" : "en")}
-                className="text-[10px] font-display font-bold tracking-[0.2em] uppercase border border-[#D8D2C6] px-3 py-1.5 rounded-full text-[#1C1C1C]/75 hover:text-[#8B5A44]"
-                id="btn-lang-mobile"
-              >
-                {lang === "en" ? "中文" : "EN"}
-              </button>
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-[#1C1C1C] p-1.5 hover:text-[#8B5A44] transition-colors"
-                aria-label="Toggle Menu"
-                id="btn-mobile-menu"
-              >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
+            <div className="site-tools" id="desktop-utilities">
+              <button type="button" className="site-lang" onClick={() => setLang(lang === "en" ? "zh" : "en")} lang={lang === "en" ? "zh-Hans" : "en"} id="btn-lang">{lang === "en" ? "中文" : "English"}</button>
+              <button type="button" onClick={() => { setAccountOpen(true); audioEngineRef.current?.playChime(); }} id="btn-my-account"><User aria-hidden="true" /><span>{userEmail ? (lang === "en" ? "Account" : "账户") : (lang === "en" ? "Sign in" : "登录")}</span></button>
+              {(salesOpen || cartItems.length > 0) && <button type="button" onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }} id="btn-cart"><ShoppingBag aria-hidden="true" /><span>{lang === "en" ? "Cart" : "购物车"} ({cartItems.length})</span></button>}
+              <button type="button" className="site-menu-button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-expanded={mobileMenuOpen} aria-controls="mobile-menu-drawer" aria-label={lang === "en" ? "Menu" : "菜单"} id="btn-mobile-menu">{mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
             </div>
           </div>
-
-          {/* Mobile Navigation Panel */}
           {mobileMenuOpen && (
-            <div className="lg:hidden border-b border-[#D8D2C6] bg-[#F4F1EB] px-6 py-6 flex flex-col gap-5 animate-fade-in" id="mobile-menu-drawer">
-              {/* Navigation Links */}
-              <div className="flex flex-col gap-4 border-b border-[#D8D2C6]/30 pb-4">
-                {navigationLinks.map((link) => {
-                  if (link.href === "editorial-intelligence") {
-                    return (
-                      <div key={link.href} className="flex flex-col gap-2">
-                        <a
-                          href={link.href}
-                          onClick={(e) => {
-                            setMobileMenuOpen(false);
-                            handleNavigation(link.href, e);
-                          }}
-                          className={`font-display text-sm font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                            activeView === "editorial-intelligence" || activeView === "articles" || activeView === "newsletter"
-                              ? "text-[#8B5A44]"
-                              : "text-[#1C1C1C] hover:text-[#8B5A44]"
-                          }`}
-                        >
-                          {link.label[lang]}
-                        </a>
-                        <div className="pl-4 flex flex-col gap-2 border-l border-[#D8D2C6]/60">
-                          <a
-                            href="/articles"
-                            onClick={handleArticlesMenuLink}
-                            className={`font-display text-xs font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                              activeView === "articles" ? "text-[#8B5A44]" : "text-[#1C1C1C]/70 hover:text-[#8B5A44]"
-                            }`}
-                          >
-                            {lang === "en" ? "Articles" : "专栏文章"}
-                          </a>
-                          <a
-                            href="newsletter"
-                            onClick={(e) => {
-                              setMobileMenuOpen(false);
-                              handleNavigation("newsletter", e);
-                            }}
-                            className={`font-display text-xs font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                              activeView === "newsletter" ? "text-[#8B5A44]" : "text-[#1C1C1C]/70 hover:text-[#8B5A44]"
-                            }`}
-                          >
-                            {lang === "en" ? "Newsletter" : "数字简报"}
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  }
-                  if (link.href === "#pillars") {
-                    return (
-                      <div key={link.href} className="flex flex-col gap-2">
-                        <a
-                          href={link.href}
-                          onClick={(e) => {
-                            setMobileMenuOpen(false);
-                            handleNavigation(link.href, e);
-                          }}
-                          className={`font-display text-sm font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                            activeView.startsWith("pillar-") || activeView === "pillars"
-                              ? "text-[#8B5A44]"
-                              : "text-[#1C1C1C] hover:text-[#8B5A44]"
-                          }`}
-                        >
-                          {link.label[lang]}
-                        </a>
-                        <div className="pl-4 flex flex-col gap-2 border-l border-[#D8D2C6]/60">
-                          <a
-                            href="#pillars/mindfulness-health-longevity"
-                            onClick={(e) => {
-                              setMobileMenuOpen(false);
-                              handleNavigation("#pillars/mindfulness-health-longevity", e);
-                            }}
-                            className={`font-display text-xs font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                              activeView === "pillar-mindfulness" ? "text-[#8B5A44]" : "text-[#1C1C1C]/70 hover:text-[#8B5A44]"
-                            }`}
-                          >
-                            {lang === "en" ? "Mindfulness & Health" : "正念与健康"}
-                          </a>
-                          <a
-                            href="#pillars/ai-automation"
-                            onClick={(e) => {
-                              setMobileMenuOpen(false);
-                              handleNavigation("#pillars/ai-automation", e);
-                            }}
-                            className={`font-display text-xs font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                              activeView === "pillar-ai" ? "text-[#8B5A44]" : "text-[#1C1C1C]/70 hover:text-[#8B5A44]"
-                            }`}
-                          >
-                            {lang === "en" ? "AI Automation" : "AI 自动化"}
-                          </a>
-                          <a
-                            href="#pillars/wealth-cognition"
-                            onClick={(e) => {
-                              setMobileMenuOpen(false);
-                              handleNavigation("#pillars/wealth-cognition", e);
-                            }}
-                            className={`font-display text-xs font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                              activeView === "pillar-wealth" ? "text-[#8B5A44]" : "text-[#1C1C1C]/70 hover:text-[#8B5A44]"
-                            }`}
-                          >
-                            {lang === "en" ? "Wealth Cognition" : "财富认知"}
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  }
-                  return (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={(e) => {
-                        setMobileMenuOpen(false);
-                        handleNavigation(link.href, e);
-                      }}
-                      className={`font-display text-sm font-semibold uppercase tracking-[0.2em] py-1 transition-colors ${
-                        (link.href === "about" && activeView === "about") || 
-                        (link.href === "digital-publishing" && activeView === "digital-publishing")
-                          ? "text-[#8B5A44]"
-                          : "text-[#1C1C1C] hover:text-[#8B5A44]"
-                      }`}
-                    >
-                      {link.label[lang]}
-                    </a>
-                  );
-                })}
-              </div>
-
-              {/* Mobile Utilities */}
-              <div className="flex flex-col gap-4">
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setAccountOpen(true);
-                  }}
-                  className="flex items-center gap-2.5 font-display text-[11px] font-bold uppercase tracking-[0.2em] text-[#1C1C1C]/80 hover:text-[#8B5A44] text-left py-1"
-                >
-                  <User className="w-4 h-4 text-[#8B5A44]" />
-                  <span>
-                    {userEmail 
-                      ? (lang === "en" ? "Account" : "我的账户") 
-                      : (lang === "en" ? "Sign In" : "登录")}
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setCheckoutStep("cart");
-                    setMobileMenuOpen(false);
-                    setCartOpen(true);
-                  }}
-                  className="flex items-center gap-2.5 font-display text-[11px] font-bold uppercase tracking-[0.2em] text-[#1C1C1C]/80 hover:text-[#8B5A44] text-left py-1"
-                >
-                  <ShoppingBag className="w-4 h-4 text-[#8B5A44]" />
-                  <span>{lang === "en" ? "Cart" : "购物车"}</span>
-                  <span className="text-[9px] bg-[#8B5A44] text-[#F4F1EB] rounded-full w-4 h-4 flex items-center justify-center font-mono font-bold leading-none">
-                    {cartItems.length}
-                  </span>
-                </button>
-              </div>
-            </div>
+            <nav className="site-mobile" id="mobile-menu-drawer" aria-label={lang === "en" ? "Menu" : "菜单"}>
+              {navigationLinks.map(link => (
+                <div key={link.href}>
+                  <a href={link.href}>{link.label[lang]}</a>
+                  {link.children && <div>{link.children.map(c => <a key={c.href} href={c.href}>{c.label[lang]}</a>)}</div>}
+                </div>
+              ))}
+              <div><a href="/support">{lang === "en" ? "Support" : "支持"}</a></div>
+            </nav>
           )}
         </header>
+
       )}
 
+      <div id="main-content" tabIndex={-1} className={activeView === "home" || activeView === "admin" || activeView.endsWith("-room") ? "" : "inner-page"}>
+      {!(activeView === "articles" && activeArticleSlug) && <PageHero key={activeView} view={activeView} lang={lang} />}
       {activeView === "home" ? (
         <>
-          {/* Hero Section (100vh) */}
-          <section
-            id="hero"
-            ref={heroRef}
-            className="relative min-h-[100vh] pt-32 pb-40 lg:pb-32 flex flex-col justify-center w-full overflow-hidden"
-          >
-            {/* Background Video controlled by GSAP scroll scrubbing */}
-            <div className="absolute inset-0 w-full h-[120%] -top-[10%] z-0 pointer-events-none overflow-hidden" id="hero-video-bg-container">
-              <video
-                ref={heroVideoRef}
-                src="https://cms.immersation.com/wp-content/uploads/2026/07/Immersation-header-loop.mp4"
-                playsInline
-                muted
-                preload="auto"
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ opacity: 0.40 }} // Increased opacity for richer background details
-              />
-              {/* Overlay for brand styling, paper texture blend, and reading safety */}
-              <div className="absolute inset-0 bg-[#F4F1EB] mix-blend-color-burn" style={{ opacity: 0.45 }} />
-            </div>
-            {/* Vertical Side Label - "PERSONAL INTELLIGENCE MEDIA" */}
-            <div 
-              className="hidden lg:flex absolute left-3 lg:left-4 xl:left-6 top-[50%] select-none z-30 whitespace-nowrap" 
-              id="vertical-side-label"
-              style={{
-                transform: "translate(-50%, -50%) rotate(-90deg)",
-                transformOrigin: "center center"
-              }}
-            >
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.35em] text-[#8B5A44] flex items-center">
-                {lang === "zh" ? "个人智能媒体" : "Personal Intelligence Media"}
-              </span>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-6 md:px-12 w-full relative z-10" id="hero-layout-grid">
-          {/* Left Hero Content block */}
-          <div className="max-w-3xl flex flex-col justify-center" id="hero-left-col">
-            {/* Small parent brand locator */}
-            <div className="flex items-center gap-2 mb-6" id="hero-parent-brand">
-              <span className="h-[1px] w-6 bg-[#8B5A44]"></span>
-              <p className="font-display text-[10px] uppercase font-semibold tracking-[0.25em] text-[#8B5A44]">
-                {lang === "en" ? "A Knowledge Brand by Malttrix ｜ 梦萃" : "Malttrix ｜ 梦萃 旗下精品智识媒介"}
-              </p>
-            </div>
-
-            {/* Giant Title (Editorial Typography Combination) */}
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] leading-[1.1] font-normal text-[#1C1C1C] tracking-tight mb-8 overflow-hidden" id="hero-title">
-              {lang === "en" ? (
-                <>
-                  <span className="hero-title-line inline-block opacity-0">Build Your</span> <br />
-                  <span className="hero-title-line inline-block font-serif italic font-normal text-[#1A2F24] relative inline-block opacity-0">
-                    Personal Intelligence
-                    <span className="absolute left-0 bottom-1 w-full h-[2px] bg-[#8B5A44]/30"></span>
-                  </span>{" "}
-                  <br />
-                  <span className="hero-title-line inline-block opacity-0">System.</span>
-                </>
-              ) : (
-                <>
-                  <span className="hero-title-line inline-block opacity-0">构建属于你的</span> <br />
-                  <span className="hero-title-line inline-block font-serif italic font-medium text-[#1A2F24] bg-[#8B5A44]/10 px-3 py-1 rounded-sm opacity-0">
-                    个人智能系统
-                  </span>
-                </>
-              )}
-            </h1>
-
-            {/* Subheadline (Lora Serif Body Text) */}
-            <p className="font-serif text-lg md:text-xl text-[#1C1C1C]/85 max-w-xl leading-relaxed mb-10 ink-text" id="hero-subheadline">
-              {heroContent.subheadline[lang]}
-            </p>
-
-            {/* Core Slogan Slabs (Quiet Luxury Minimalist Border Box) */}
-            <div className="border-l-2 border-[#8B5A44] pl-6 py-4 mb-10 max-w-lg bg-[#E8DDCF]/20 animate-fade-in" id="hero-slogan-slab">
-              <p className="font-serif text-lg font-medium italic text-[#8B5A44] tracking-wide mb-3" id="hero-primary-slogan">
-                “{heroContent.primarySlogan[lang]}”
-              </p>
-              <div className="h-[1px] w-1/3 bg-[#D8D2C6]/50 my-3"></div>
-              <p className="font-serif text-xs font-semibold text-[#1C1C1C]/75 tracking-wide">
-                {heroContent.sloganBlock[lang]}
-              </p>
-            </div>
-
-            {/* Call to Actions */}
-            <div className="flex flex-wrap items-center gap-5" id="hero-ctas">
-              <a
-                href="#editorial"
-                onClick={(e) => handleNavigation("#editorial", e)}
-                className="bg-[#1A2F24] text-[#F4F1EB] text-xs font-display font-medium uppercase tracking-[0.2em] px-8 py-4 rounded-sm hover:bg-[#8B5A44] transition-brand shadow-md hover:shadow-lg flex items-center gap-2"
-                id="hero-read-cta"
-              >
-                {heroContent.ctaRead[lang]}
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="#products"
-                onClick={(e) => handleNavigation("#products", e)}
-                className="border border-[#1A2F24] text-[#1A2F24] hover:bg-[#1A2F24] hover:text-[#F4F1EB] text-xs font-display font-medium uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand flex items-center gap-2"
-                id="hero-explore-cta"
-              >
-                {heroContent.ctaProducts[lang]}
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom indicator scroll anchor */}
-        <div className="absolute bottom-8 sm:bottom-12 md:bottom-16 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity duration-300 cursor-pointer z-30" id="scroll-indicator" onClick={handleJourneyClick}>
-          <span className="font-display text-[9px] uppercase font-bold tracking-[0.3em] text-[#1C1C1C]">
-            {lang === "en" ? "Scroll to immerse" : "向下滚动 开启沉浸"}
-          </span>
-          <div className="w-[1px] h-10 bg-gradient-to-b from-[#1C1C1C] to-transparent animate-pulse"></div>
-        </div>
-
-        {/* Torn Paper Mask Effect bottom overlay */}
-        <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden z-20 pointer-events-none select-none" style={{ height: '56px', marginBottom: '-1px' }} id="torn-paper-mask-hero">
-          <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="w-full h-full drop-shadow-[0_-5px_5px_rgba(139,90,68,0.06)]">
-            {/* Background fibers/edge layer */}
-            <path d={tornPathsSecondary} fill="#E1D9C9" opacity="0.8" />
-            {/* Foreground main layer matching next section's bg [#F4F1EB] */}
-            <path d={tornPaths} fill="#F4F1EB" />
-          </svg>
-        </div>
-      </section>
-
-      {/* Segment 2: Brand Essence Section (Overlap Transition via Torn Paper) */}
-      <section id="brand-essence" className="py-24 bg-[#F4F1EB] relative z-20">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          {/* Header Split layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-4" id="essence-header-grid">
-            <div className="lg:col-span-6" id="essence-title-col">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-                {brandEssenceContent.trusted[lang]}
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-[1.15] text-[#1A2F24] tracking-tight animate-reveal-text" id="essence-title">
-                {brandEssenceContent.title[lang]}
-              </h2>
-            </div>
-            <div className="lg:col-span-6" id="essence-desc-col">
-              <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/80 leading-relaxed mb-4 ink-text">
-                {brandEssenceContent.description[lang]}
-              </p>
-              <a
-                href="#pillars"
-                onClick={(e) => handleNavigation("#pillars", e)}
-                className="font-display text-[11px] font-bold tracking-[0.25em] text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300 flex items-center gap-1.5 uppercase"
-                id="link-explore-solutions"
-              >
-                {brandEssenceContent.explore[lang]}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-
-          {/* Brand core values block (Depth Over Noise / Systems Over Hacks / Long-Term Assets) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 pt-12 border-t border-[#D8D2C6]/40" id="essence-values-grid">
-            <div className="flex flex-col gap-3" id="essence-val-1">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">01 / ARCHITECTURE</span>
-              <h3 className="font-serif text-base font-semibold text-[#1A2F24]">{lang === "en" ? "Depth Over Noise" : "深度沉浸 ｜ 拒斥噪音"}</h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed">
-                {lang === "en" 
-                  ? "We favor quiet, continuous reading over fragmented notifications. Clear signals only."
-                  : "摒弃低级、碎裂的信息噪音。在高度自洽的专注闭环中，完全唤醒心智深度潜能。"}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3" id="essence-val-2">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">02 / LEVERAGE</span>
-              <h3 className="font-serif text-base font-semibold text-[#1A2F24]">{lang === "en" ? "Systems Over Hacks" : "系统建构 ｜ 拒绝套路"}</h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed">
-                {lang === "en"
-                  ? "Stop memorizing hacks. Build deterministic pipelines and playbooks that run on autopilot."
-                  : "停止对短效奇招与技巧的盲目追逐。致力于去建立可复用、自主运转的个人生产力飞轮。"}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3" id="essence-val-3">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">03 / COMPOUNDING</span>
-              <h3 className="font-serif text-base font-semibold text-[#1A2F24]">{lang === "en" ? "Long-Term Assets" : "长线资产 ｜ 穿越周期"}</h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed">
-                {lang === "en"
-                  ? "We invest in timeless assets: body longevity, custom AI software, and patient capital."
-                  : "将有限的生命心能与时间，尽数配置在随时间沉淀而不断复利增值的确定性长期资产上。"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Segment 3: The Three Pillars Section (Continuous Winding Path SVG - Replicating image_7c5c07.jpg & Mont-Fort) */}
-      <section id="pillars" ref={pillarsContainerRef} className="py-24 border-t border-[#D8D2C6] bg-[#F4F1EB] relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 relative">
-          
-          {/* Section Heading Description Block */}
-          <div className="max-w-3xl mx-auto text-center mb-28" id="pillars-header">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-              03 / CORE METRIC
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight mb-8" id="pillars-main-title">
-              {lang === "en" ? "The Three Pillars" : "三大核心智识支柱"}
-            </h2>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/80 leading-relaxed ink-text" id="pillars-introduction">
-              {threePillarsContent.introduction[lang]}
-            </p>
-          </div>
-
-          {/* Absolute Background SVG Canvas containing organic winding dashed path line */}
-          <div ref={svgContainerRef} className="absolute inset-0 top-60 bottom-0 pointer-events-none z-0" id="winding-path-canvas-container">
-            <svg
-              className="w-full h-full"
-              preserveAspectRatio="none"
-              viewBox="0 0 1000 1200"
-              xmlns="http://www.w3.org/2000/svg"
-              id="winding-path-svg"
-            >
-              <defs>
-                {/* Soft gradient along the path to simulate ink dissipation */}
-                <linearGradient id="windingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#8B5A44" />
-                  <stop offset="50%" stopColor="#1A2F24" />
-                  <stop offset="100%" stopColor="#8B5A44" />
-                </linearGradient>
-              </defs>
-              {/* The organic, curvy path line running down the entire section */}
-              <path
-                ref={svgPathRef}
-                d="M 500,0 C 200,200 800,400 500,600 C 200,800 800,1000 500,1200"
-                fill="none"
-                stroke="url(#windingGrad)"
-                strokeWidth="2"
-                strokeDasharray="8,8"
-                className="opacity-80"
-                id="winding-dash-path"
-              />
-            </svg>
-          </div>
-
-          {/* Alternating Content Glassmorphism Cards positioned along the path */}
-          <div className="relative z-10 space-y-36 md:space-y-48" id="pillars-cards-flow">
-            
-            {threePillarsContent.pillars.map((pillar, idx) => {
-              // Left / Right alignments based on index
-              const isEven = idx % 2 === 0;
-              const flexClass = isEven ? "justify-start md:pl-12" : "justify-end md:pr-12";
-              const colOffset = isEven ? "lg:col-start-1 lg:col-span-6" : "lg:col-start-7 lg:col-span-6";
-
-              return (
-                <div key={pillar.id} className={`grid grid-cols-1 lg:grid-cols-12 w-full relative`} id={`pillar-wrapper-${pillar.id}`}>
-                  
-                  {/* Central Winding Path Intersecting Node (Placed at 50% horizontally in SVG space) */}
-                  <div
-                    ref={(el) => { nodeRefs.current[idx] = el; }}
-                    className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-[3px] border-[#D8D2C6] bg-[#F4F1EB] z-20 flex items-center justify-center shadow-md transition-all duration-300 hidden lg:flex"
-                    id={`pillar-node-${pillar.id}`}
-                  >
-                    <div className="w-1.5 h-1.5 rounded-full bg-white"></div>
-                  </div>
-
-                  {/* Card container with alternate bento column grids */}
-                  <div 
-                    className={`${colOffset} cursor-pointer`} 
-                    id={`pillar-col-${pillar.id}`}
-                    onClick={() => handleNavigation(pillar.id === "body" ? "/pillars/mindfulness-health-longevity" : pillar.id === "tool" ? "/pillars/ai-automation" : "/pillars/wealth-cognition")}
-                  >
-                    <div className="pillar-parallax-wrapper w-full" id={`pillar-parallax-${pillar.id}`}>
-                      <div className="pillar-glass-card glass-card rounded-md p-8 md:p-12 shadow-sm border border-[#D8D2C6] relative overflow-hidden group hover:border-[#8B5A44] transition-all duration-500">
-                        
-                        {/* Quiet luxury absolute background emblem */}
-                        <span className="absolute right-6 top-4 font-display text-[4rem] font-bold text-[#8B5A44]/5 select-none leading-none">
-                          0{idx + 1}
-                        </span>
-
-                        {/* Pillar Title */}
-                        <div className="flex items-center gap-3 mb-6">
-                          <div className="p-2.5 rounded-sm bg-[#1A2F24]/10 text-[#8B5A44] transition-all duration-500 group-hover:bg-[#8B5A44]/10 group-hover:text-[#1A2F24] flex items-center justify-center">
-                            {pillar.id === "body" ? (
-                              <Activity className="w-5 h-5 stroke-[1.5] transition-all duration-500 ease-out group-hover:scale-125 group-hover:animate-pulse" />
-                            ) : pillar.id === "tool" ? (
-                              <Cpu className="w-5 h-5 stroke-[1.5] transition-all duration-500 ease-out group-hover:scale-125 group-hover:animate-pulse" />
-                            ) : (
-                              <Coins className="w-5 h-5 stroke-[1.5] transition-all duration-500 ease-out group-hover:scale-125 group-hover:animate-pulse" />
-                            )}
-                          </div>
-                          <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44]">
-                            {pillar.pillarName[lang]}
-                          </span>
-                        </div>
-
-                        <h3 className="font-serif text-2xl md:text-3xl font-normal text-[#1A2F24] mb-6 leading-tight">
-                          {pillar.title[lang]}
-                        </h3>
-
-                        <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed mb-8">
-                          {pillar.description[lang]}
-                        </p>
-
-                        {/* Editorial Tag Line */}
-                        <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-6">
-                          <div className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5A44]"></span>
-                            <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#1C1C1C]/60">
-                              {pillar.id === "body" ? "LONG-TERM VITALITY" : pillar.id === "tool" ? "AI LEVERAGE PLATFORM" : "COMPOUND WEALTH"}
-                            </span>
-                          </div>
-                          <span className="font-display text-[9px] font-bold uppercase tracking-[0.25em] text-[#8B5A44] group-hover:text-[#1A2F24] transition-colors duration-300 flex items-center gap-1.5">
-                            {lang === "en" ? "EXPLORE PILLAR" : "探索主册"} →
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-          </div>
-        </div>
-      </section>
-
-      {/* Segment 4: What We Create Section (Splits, list, right stone card - Replicating image_7c5c07.jpg) */}
-      <section id="products" className="py-24 border-t border-[#D8D2C6] bg-[#F4F1EB] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          
-          {/* Header block */}
-          <div className="border-b border-[#D8D2C6] pb-12 mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6" id="create-header">
-            <div>
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-                04 / OUR ECOSYSTEM
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight" id="create-section-title">
-                {whatWeCreateContent.title[lang]}
-              </h2>
-            </div>
-            <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/60 max-w-md leading-relaxed">
-              {lang === "en" ? "Every piece of knowledge is connected. We formulate structure from chaos so you can learn and act immediately." : "打破孤立。智枢阁为你淬炼知识链条，让底层逻辑在深度实操中产生闭环效能。"}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start" id="create-grid-layout">
-            
-            {/* Left side: Premium Image with real-time generated 4-sided torn paper edge mask and dual-layer backing effect */}
-            <div
-              className="lg:col-span-4 relative h-[450px] lg:h-[600px] hidden lg:block group"
-              id="create-left-col"
-            >
-              <div className="what-create-ecosystem-wrap h-full">
-                <div className="what-create-paper-board" aria-hidden="true" />
-                <div className="what-create-tear-shadow" aria-hidden="true" />
-
-                <div
-                  className="what-create-ecosystem-image absolute inset-0 h-full"
-                  style={{ clipPath: "url(#torn-paper-image-clip)" }}
-                >
-                  <div className="absolute inset-0 bg-[#8B5A44]/[0.035] pointer-events-none z-[1]" />
-
-                  <div className="create-parallax-img absolute inset-0 w-full h-[120%] -top-[10%]">
-                    <img
-                      src="https://cms.immersation.com/wp-content/uploads/2026/07/WHAT-WE-CREATE-01.png"
-                      alt="Immersation ecosystem"
-                      className="what-create-ecosystem-img-el w-full h-full object-cover object-center"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Middle Side: Dynamic Interactive List of Products */}
-            <div className="lg:col-span-5 flex flex-col justify-center create-list-container" id="create-middle-col">
-              <div className="space-y-6">
-                {whatWeCreateContent.items.map((item) => {
-                  const isComingSoon = item.num !== "01" && item.num !== "02";
-                  return (
-                    <div
-                      key={item.num}
-                      onClick={(e) => {
-                        if (!isComingSoon) {
-                          if (item.num === "01") handleNavigation("editorial-intelligence", e);
-                          if (item.num === "02") handleNavigation("digital-publishing", e);
-                        }
-                      }}
-                      className={`create-list-item flex gap-6 items-start p-5 border-b border-[#D8D2C6]/40 rounded-sm transition-all duration-300 group ${isComingSoon ? "cursor-default opacity-80" : "hover:bg-[#E8DDCF]/30 cursor-pointer"}`}
-                      id={`create-item-${item.num}`}
-                    >
-                      <span className={`font-display text-xs font-bold text-[#8B5A44] ${!isComingSoon ? "group-hover:scale-110 transition-transform" : ""}`}>
-                        {item.num}
-                      </span>
-                      <div className="flex-1 relative">
-                        <div className="flex justify-between items-center mb-2">
-                          <h3 className={`font-display text-sm font-semibold uppercase tracking-wider text-[#1A2F24] ${!isComingSoon ? "group-hover:text-[#8B5A44] transition-colors" : ""}`}>
-                            {item.title[lang]}
-                          </h3>
-                          {isComingSoon && (
-                            <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-sm">
-                              {lang === "en" ? "Coming Soon" : "敬请期待"}
-                            </span>
-                          )}
-                        </div>
-                        <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                          {item.description[lang]}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right Side: Tall visual card "Curated. Connected. Continuously Evolving." */}
-            <div className="lg:col-span-3 lg:h-[600px] flex flex-col justify-between" id="create-right-col">
-              <div className="create-right-card glass-card rounded-md border border-[#D8D2C6] p-8 flex flex-col justify-between h-full bg-[#E8DDCF]/15 relative" id="curated-evolving-card">
-                
-                {/* Visual of Stacked Zen balancing pebbles drawn in SVG */}
-                <div className="w-full flex justify-center py-6" id="zen-stones-container">
-                  <svg viewBox="0 0 200 240" className="w-40 h-48" id="zen-stones-svg">
-                    {/* Sand Ground floor line */}
-                    <line x1="20" y1="210" x2="180" y2="210" stroke="#D8D2C6" strokeWidth="2" strokeLinecap="round" />
-                    
-                    {/* Shadow base ellipse */}
-                    <ellipse cx="100" cy="210" rx="55" ry="10" fill="#1C1C1C" opacity="0.08" />
-
-                    {/* Bottom stone 01 */}
-                    <ellipse cx="100" cy="180" rx="52" ry="24" fill="#757065" />
-                    <ellipse cx="98" cy="177" rx="49" ry="21" fill="none" stroke="#D8D2C6" strokeWidth="1" opacity="0.3" />
-                    
-                    {/* Middle stone 02 */}
-                    <ellipse cx="102" cy="140" rx="40" ry="18" fill="#4B564E" />
-                    <ellipse cx="100" cy="138" rx="37" ry="15" fill="none" stroke="#F4F1EB" strokeWidth="1" opacity="0.2" />
-
-                    {/* Mid-top stone 03 */}
-                    <ellipse cx="97" cy="108" rx="28" ry="14" fill="#8B5A44" />
-                    <ellipse cx="96" cy="106" rx="25" ry="11" fill="none" stroke="#F4F1EB" strokeWidth="1" opacity="0.3" />
-
-                    {/* Top stone 04 */}
-                    <ellipse cx="101" cy="84" rx="18" ry="10" fill="#B69A6B" />
-                    
-                    {/* Micro Accent ring surrounding top stone (representing intelligence gravity) */}
-                    <circle cx="101" cy="84" r="28" fill="none" stroke="#8B5A44" strokeWidth="1" strokeDasharray="3,3" opacity="0.6" />
-                    <circle cx="121" cy="65" r="3" fill="#8B5A44" />
-                  </svg>
-                </div>
-
-                <div className="pt-6 border-t border-[#D8D2C6]/50 mt-4">
-                  <h3 className="font-serif text-xl font-semibold text-[#1A2F24] leading-tight mb-4">
-                    {whatWeCreateContent.rightCard.title[lang]}
-                  </h3>
-                  <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                    {whatWeCreateContent.rightCard.description[lang]}
-                  </p>
-                </div>
-
-                {/* Footnote Badge */}
-                <div className="mt-8 flex items-center justify-between" id="curated-evolving-footnote">
-                  <span className="text-[8px] font-display font-bold text-[#8B5A44] tracking-[0.2em] uppercase">
-                    IMMERSATION 智枢阁
-                  </span>
-                  <span className="text-[10px] font-mono text-[#1C1C1C]/50">
-                    EST. 2026
-                  </span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Segment 5: From The Journal (Bento Grid of Cards - Replicating image_7c5c07.jpg) */}
-      <section id="editorial" className="py-24 border-t border-[#D8D2C6] bg-[#F4F1EB] relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-[#D8D2C6]/50 pb-12 mb-16 gap-6" id="journal-header">
-            <div>
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-                05 / PERIODICAL FEEDS
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight" id="journal-section-title">
-                {lang === "en" ? "From the Journal" : "智枢内参专栏"}
-              </h2>
-            </div>
-            <a
-              href="#about"
-              className="font-display text-xs font-bold tracking-widest text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300 uppercase flex items-center gap-1.5"
-              id="cta-all-articles"
-            >
-              {lang === "en" ? "VIEW ALL ARTICLES" : "查阅所有智识内参"}
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-
-          {/* Premium Bento Grid of 5 Cards */}
-          <div className="journal-grid-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 md:gap-8" id="journal-grid">
-            
-            {visibleArticles.slice(0, 5).map((article, idx) => {
-              // Create custom grid sizing for bento effect
-              // Card 1: Span 5 columns on desktop
-              // Card 2: Span 7 columns on desktop
-              // Card 3: Span 4 columns
-              // Card 4: Span 4 columns
-              // Card 5: Span 4 columns
-              let gridColClass = "lg:col-span-4";
-              if (idx === 0) gridColClass = "lg:col-span-5";
-              if (idx === 1) gridColClass = "lg:col-span-7";
-
-              return (
-                <div
-                  key={article.id}
-                  className={`journal-card-wrapper ${gridColClass} border border-[#D8D2C6] hover:border-[#8B5A44] rounded-sm bg-white/40 p-8 flex flex-col justify-between transition-all duration-500 group cursor-pointer hover:bg-white/80 hover:shadow-lg`}
-                  id={`journal-card-${article.id}`}
-                >
-                  <div>
-                    {/* Header: Category & Date Indicator */}
-                    <div className="flex justify-between items-center mb-8" id={`journal-card-header-${article.id}`}>
-                      <span className="font-display text-[9px] font-bold tracking-[0.2em] text-[#8B5A44] uppercase bg-[#8B5A44]/5 px-3 py-1 rounded-sm">
-                        {typeof article?.category === "object" && article?.category !== null ? (article.category[lang] || article.category.en) : (article?.category || "ARTICLE")}
-                      </span>
-                      <span className="text-[10px] font-mono text-[#1C1C1C]/40">
-                        {idx === 0 ? "JUL 2026" : idx === 1 ? "JUN 2026" : "MAY 2026"}
-                      </span>
-                    </div>
-
-                    {/* Slogan title */}
-                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#1A2F24] leading-snug mb-4 group-hover:text-[#8B5A44] transition-colors">
-                      {typeof article?.title === "object" && article?.title !== null ? (article.title[lang] || article.title.en || article.title.zh) : (article?.title || "")}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="font-serif text-sm text-[#1C1C1C]/75 leading-relaxed mb-8 ink-text">
-                      {typeof article?.description === "object" && article?.description !== null ? (article.description[lang] || article.description.en || article.description.zh) : (article?.description || "")}
-                    </p>
-                  </div>
-
-                  {/* Footer: Read Time & Action Arrow */}
-                  <div className="border-t border-[#D8D2C6]/30 pt-6 flex justify-between items-center" id={`journal-card-footer-${article.id}`}>
-                    <span className="font-display text-[9px] font-bold tracking-widest text-[#1C1C1C]/50 uppercase">
-                      {typeof article?.readTime === "object" && article?.readTime !== null ? (article.readTime[lang] || article.readTime.en) : (article?.readTime || "5 MIN")}
-                    </span>
-                    <div className="flex items-center gap-1.5 text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors">
-                      <span className="font-display text-[10px] font-bold tracking-wider uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        {lang === "en" ? "READ" : "阅读"}
-                      </span>
-                      <ArrowRight className="w-4 h-4 transform group-hover:translate-x-2 transition-transform duration-300" />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-          </div>
-        </div>
-      </section>
-
-      {/* Segment 5.5: Digital Publishing / Products (4 realistic 3D book slabs catalog) */}
-      <section id="digital-publishing" className="py-24 border-t border-[#D8D2C6] bg-[#F4F1EB] relative z-20">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          
-          <div className="text-center max-w-3xl mx-auto mb-20" id="digital-publishing-header">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-              06 / DIGITAL STANDARDS
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight" id="publishing-main-title">
-              {lang === "en" ? "Digital Publishing & Products" : "数字出版与高阶资产"}
-            </h2>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/80 mt-6 leading-relaxed ink-text">
-              {lang === "en" 
-                ? "Premium structured knowledge blueprints designed to offload cognitive strain and establish actionable daily systems."
-                : "高密度、系统化的智识蓝图。旨在卸载大脑认知过载，助你一步步落地坚不可摧的个人智能操作系统。"}
-            </p>
-          </div>
-
-          {/* Four Product Book Notebook Slabs Grid */}
-          {books.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 opacity-60">
-              <span className="font-display text-xs uppercase font-bold tracking-[0.3em] text-[#8B5A44] mb-3">
-                {lang === "en" ? "Coming Soon" : "敬请期待"}
-              </span>
-              <p className="font-serif text-[#1C1C1C]/60 text-sm max-w-sm text-center">
-                {lang === "en" 
-                  ? "Digital products are currently under development. Check back later for structured knowledge blueprints."
-                  : "数字产品正在加紧研发中，敬请期待高密度智识蓝图的发布。"}
-              </p>
-            </div>
-          ) : (
-          <div
-            ref={booksRef}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pt-8"
-            id="books-container"
-          >
-            {books.map((book) => {
-              const bgClass = book.coverColor || "bg-[#1A2F24]";
-              const borderClass = book.borderColor || "border-[#1A2F24]";
-              const textClass = book.textColor || "text-[#F4F1EB]";
-              const coverImg = book.cover || book.coverImageUrl || "";
-              const hasCustomImage = typeof coverImg === "string" && coverImg.trim().length > 0 && !coverImg.includes("IMMERSATION-LOGO-Light-scaled.png");
-              const priceVal = Number(book?.price || 0);
-              const isFree = priceVal === 0;
-              const isUnlocked = unlockedBookIds.includes(book.id) || isFree;
-
-              return (
-                <div
-                  key={book.id}
-                  className="book-cover-wrapper flex flex-col items-center group"
-                  id={`book-item-${book.id}`}
-                >
-                  {/* 3D Realistic Book-Slab with cover texture and leather shadow */}
-                  <div
-                    onClick={() => {
-                      setSelectedReadingBookId(book.id);
-                      setActiveView("reading-room");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className={`w-full max-w-[280px] aspect-[3/4.2] ${bgClass} border ${borderClass} rounded-sm shadow-lg hover:shadow-2xl transition-all duration-500 relative transform group-hover:-translate-y-4 group-hover:rotate-1 flex flex-col justify-between p-8 overflow-hidden cursor-pointer`}
-                    id={`book-slab-${book.id}`}
-                  >
-                    {/* Cover Image display if image URL is supplied */}
-                    {hasCustomImage ? (
-                      <>
-                        <div className="absolute inset-0 z-0 overflow-hidden rounded-sm">
-                          <img 
-                            src={coverImg || undefined} 
-                            referrerPolicy="no-referrer"
-                            alt={typeof book?.title === "object" && book?.title !== null ? (book.title[lang] || book.title.en) : (book?.title || "Book Cover")}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                        </div>
-                        {/* Tactile Book Spine shadow/ridge effect on the left */}
-                        <div className="absolute top-0 left-0 w-4 h-full bg-gradient-to-r from-black/25 to-transparent border-r border-white/10 rounded-l-sm z-10 pointer-events-none"></div>
-                        {/* Subtle paper edges visible on the right */}
-                        <div className="absolute top-1.5 right-[-3px] w-[3px] h-[98%] bg-[#E8DDCF] border border-l-0 border-[#D8D2C6]/60 rounded-r-xs shadow-xs z-[-1]"></div>
-                      </>
-                    ) : (
-                      <>
-                        {/* Tactile Book Spine shadow/ridge effect on the left */}
-                        <div className="absolute top-0 left-0 w-4 h-full bg-gradient-to-r from-black/25 to-transparent border-r border-white/10 rounded-l-sm z-10 pointer-events-none"></div>
-                        {/* Subtle paper edges visible on the right */}
-                        <div className="absolute top-1.5 right-[-3px] w-[3px] h-[98%] bg-[#E8DDCF] border border-l-0 border-[#D8D2C6]/60 rounded-r-xs shadow-xs z-[-1]"></div>
-
-                        {/* Top content: Category emblem and micro lines */}
-                        <div className="flex justify-between items-start relative z-10">
-                          <span className={`text-[9px] font-display font-semibold tracking-widest uppercase ${textClass}/70`}>
-                            {book.id === "starter-kit" ? "SYSTEM CORE" : book.id === "workflow-playbook" ? "AI LEVERAGE" : book.id === "longevity-reset" ? "BODY & MIND" : "CAPITAL"}
-                          </span>
-                          {/* Tiny system nodes emblem */}
-                          <div className="flex gap-1">
-                            <span className={`w-1 h-1 rounded-full ${book.id === "starter-kit" ? "bg-[#B69A6B]" : "bg-[#8B5A44]"}`}></span>
-                            <span className={`w-1 h-1 rounded-full ${book.id === "starter-kit" ? "bg-[#B69A6B]" : "bg-[#8B5A44]"} opacity-50`}></span>
-                          </div>
-                        </div>
-
-                        {/* Center Content: Giant Debossed Title & Slogan */}
-                        <div className="my-auto flex flex-col items-center text-center relative z-10">
-                          {/* Pillar label AT THE TOP of the ebook title */}
-                          <span className="text-[9px] font-display font-bold uppercase tracking-widest text-[#B69A6B] mb-2">
-                            {(typeof book.pillar === "object" && book.pillar !== null ? (book.pillar[lang] || book.pillar.en || book.pillar.zh) : book.pillar) || 
-                             (typeof book.category === "object" && book.category !== null ? (book.category[lang] || book.category.en || book.category.zh) : book.category) || 
-                             (book.id === "starter-kit" ? "Mindfulness & Systems" : book.id === "workflow-playbook" ? "AI & Automation" : book.id === "longevity-reset" ? "Mindfulness & Health" : "Wealth & Frameworks")}
-                          </span>
-
-                          {/* Vector Icon/Seals specific to each volume */}
-                          <div className="mb-4">
-                            {book.id === "starter-kit" ? (
-                              <Compass className="w-10 h-10 stroke-[1.25] text-[#B69A6B]" />
-                            ) : book.id === "workflow-playbook" ? (
-                              <Sparkles className="w-10 h-10 stroke-[1.25] text-[#8B5A44]" />
-                            ) : book.id === "longevity-reset" ? (
-                              <Activity className="w-10 h-10 stroke-[1.25] text-[#E8DDCF]" />
-                            ) : (
-                              <Coins className="w-10 h-10 stroke-[1.25] text-[#B69A6B]" />
-                            )}
-                          </div>
-                          
-                          <h3 className={`font-serif text-lg tracking-wider font-semibold mb-2 ${textClass} leading-snug drop-shadow-sm`}>
-                            {typeof book?.title === "object" && book?.title !== null ? (book.title[lang] || book.title.en || book.title.zh) : (book?.title || "")}
-                          </h3>
-                          <p className={`font-serif italic text-[11px] px-1 ${textClass}/80 leading-normal`}>
-                            {typeof book?.tagline === "object" && book?.tagline !== null ? (book.tagline[lang] || book.tagline.en) : (typeof book?.description === "object" && book?.description !== null ? (book.description[lang] || book.description.en) : (book?.tagline || book?.description || ""))}
-                          </p>
-                        </div>
-
-                        {/* Bottom: Publishing credit & details */}
-                        <div className="border-t border-white/20 pt-4 flex justify-between items-end relative z-10">
-                          <div className="text-left">
-                            <span className={`text-[7px] font-display uppercase tracking-[0.2em] block ${textClass}/50`}>
-                              PUBLISHER
-                            </span>
-                            <span className={`text-[9px] font-sans font-medium tracking-wide ${textClass}`}>
-                              IMMERSATION
-                            </span>
-                          </div>
-                          <span className={`text-[9px] font-mono ${textClass}/70`}>
-                            VOL. {book.id === "starter-kit" ? "01" : book.id === "workflow-playbook" ? "02" : book.id === "longevity-reset" ? "03" : "04"}
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                {/* Companion description text on page (aligned under the book cover) */}
-                <div className="mt-6 text-center max-w-[260px] flex flex-col items-center">
-                  {/* Price / Access Status Badge */}
-                  <div className="mb-2">
-                    {isFree ? (
-                      <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded border border-emerald-300/70 uppercase tracking-wider inline-flex items-center gap-1 shadow-2xs">
-                        <Sparkles className="w-3 h-3 text-emerald-600" />
-                        {lang === "en" ? "Free Access • $0.00" : "免费畅读 • $0.00"}
-                      </span>
-                    ) : isUnlocked ? (
-                      <span className="text-[10px] font-mono font-bold text-stone-700 bg-stone-200/90 px-2.5 py-0.5 rounded border border-stone-300 uppercase tracking-wider inline-flex items-center gap-1 shadow-2xs">
-                        <Check className="w-3 h-3 text-emerald-600" />
-                        {lang === "en" ? `Unlocked • $${priceVal.toFixed(2)}` : `已解锁 • $${priceVal.toFixed(2)}`}
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-mono font-bold text-[#8B5A44] bg-[#8B5A44]/10 px-2.5 py-0.5 rounded border border-[#8B5A44]/25 uppercase tracking-wider inline-flex items-center gap-1 shadow-2xs">
-                        <Lock className="w-3 h-3 text-[#8B5A44]" />
-                        {lang === "en" ? `Paid Volume • $${priceVal.toFixed(2)}` : `付费选卷 • $${priceVal.toFixed(2)}`}
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#8B5A44] mb-1">
-                    {(typeof book.pillar === "object" && book.pillar !== null ? (book.pillar[lang] || book.pillar.en || book.pillar.zh) : book.pillar) || 
-                     (typeof book.category === "object" && book.category !== null ? (book.category[lang] || book.category.en || book.category.zh) : book.category) || 
-                     (book.id === "starter-kit" ? "Mindfulness & Systems" : book.id === "workflow-playbook" ? "AI & Automation" : book.id === "longevity-reset" ? "Mindfulness & Longevity" : "Wealth & Frameworks")}
-                  </span>
-                  <h4 className="font-display text-xs font-semibold uppercase tracking-widest text-[#1A2F24] mb-2 group-hover:text-[#8B5A44] transition-colors">
-                    {typeof book?.title === "object" && book?.title !== null ? (book.title[lang] || book.title.en || book.title.zh) : (book?.title || "")}
-                  </h4>
-                  <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                    {typeof book?.description === "object" && book?.description !== null ? (book.description[lang] || book.description.en || book.description.zh) : (book?.description || "")}
-                  </p>
-                  
-                  {/* Premium Reading & Purchase Actions */}
-                  <div className="mt-4 flex items-center justify-center gap-2 border-t border-[#D8D2C6]/30 pt-3 w-full">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedReadingBookId(book.id);
-                        setActiveView("reading-room");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="text-[10px] font-display font-bold uppercase tracking-wider text-[#8B5A44] hover:text-[#1A2F24] transition-colors flex items-center gap-1 cursor-pointer"
-                    >
-                      <BookOpen className="w-3 h-3" />
-                      <span>{isFree ? (lang === "en" ? "Read Free" : "免费阅读") : (lang === "en" ? "Read Online" : "在线阅读")}</span>
-                    </button>
-
-                    {!isUnlocked && (
-                      <>
-                        <span className="text-[10px] text-[#1C1C1C]/30">•</span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCartItems((prev) => {
-                              if (prev.some((item) => item.id === book.id)) return prev;
-                              return [...prev, book];
-                            });
-                            setCartOpen(true);
-                            if (audioEngineRef.current) audioEngineRef.current.playChime();
-                          }}
-                          className="text-[10px] font-display font-bold uppercase tracking-wider text-[#1A2F24] bg-[#8B5A44]/15 hover:bg-[#8B5A44] hover:text-[#F4F1EB] px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer"
-                        >
-                          <ShoppingBag className="w-3 h-3" />
-                          <span>{lang === "en" ? `Buy $${priceVal.toFixed(2)}` : `购买 $${priceVal.toFixed(2)}`}</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          </div>
-          )}
-        </div>
-      </section>
-
-      {/* Segment 5.6: Future Individual Journey */}
-      <section id="journey" className="py-24 border-t border-[#D8D2C6] bg-[#F4F1EB] relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          
-          <div className="max-w-3xl mx-auto text-center mb-16" id="journey-header">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-              07 / RECONSTRUCT THE SELF
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#1A2F24] tracking-tight" id="journey-title">
-              {lang === "en" ? "Future Individual Journey" : "未来个体成长旅程"}
-            </h2>
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/80 mt-6 leading-relaxed ink-text">
-              {lang === "en"
-                ? "A quiet, highly deterministic system for personal expansion across three consecutive life horizons."
-                : "一套连贯且高确定性的心智操作系统，由浅入深层层递进，重构你的未来秩序。"}
-            </p>
-          </div>
-
-          {/* Timeline Horizontal Steps Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative" id="journey-steps-grid">
-            {/* Decorative Connecting Line for Desktop */}
-            <div className="hidden md:block absolute top-[2.25rem] left-[10%] right-[10%] h-[1px] bg-[#D8D2C6]/60 z-0"></div>
-            
-            {/* Step 1 */}
-            <div className="bg-[#E8DDCF]/20 border border-[#D8D2C6]/60 rounded-sm p-8 flex flex-col items-center text-center relative z-10 hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-full bg-[#1A2F24] text-[#F4F1EB] flex items-center justify-center font-display text-xs font-bold tracking-[0.2em] mb-6">
-                01
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-[#1A2F24] mb-4">
-                {lang === "en" ? "Reclaim Time" : "收回时间"}
-              </h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                {lang === "en"
-                  ? "Solve productivity bottlenecks, repetitive tasks, and efficiency anxiety through AI automation and leverage."
-                  : "通过 AI 自动化与智能化工具消除低效机械劳动，卸载身心重负，率先夺回时间主权。"}
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-[#E8DDCF]/20 border border-[#D8D2C6]/60 rounded-sm p-8 flex flex-col items-center text-center relative z-10 hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-full bg-[#8B5A44] text-[#F4F1EB] flex items-center justify-center font-display text-xs font-bold tracking-[0.2em] mb-6">
-                02
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-[#1A2F24] mb-4">
-                {lang === "en" ? "Restore Energy" : "恢复精力"}
-              </h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                {lang === "en"
-                  ? "Reset your biology. Optimize physical recovery, deep sleep, and neuro-focus for sustained performance."
-                  : "回归身体底层操作系统。改善深度睡眠、舒缓长期压力、训练底层专注力，彻底激活生命力容器。"}
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-[#E8DDCF]/20 border border-[#D8D2C6]/60 rounded-sm p-8 flex flex-col items-center text-center relative z-10 hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-full bg-[#1C1C1C] text-[#F4F1EB] flex items-center justify-center font-display text-xs font-bold tracking-[0.2em] mb-6">
-                03
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-[#1A2F24] mb-4">
-                {lang === "en" ? "Build Long-Term Value" : "建立长期价值"}
-              </h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                {lang === "en"
-                  ? "Develop calm judgment around capital, risk management, and compound systematic wealth building."
-                  : "建立清醒、极度耐心的资产配置直觉，掌控长线风险，构筑起穿越周期的硬核数字价值体。"}
-              </p>
-            </div>
-          </div>
-
-          {/* Micro horizontal step-by-step indicator */}
-          <div className="mt-12 text-center">
-            <span className="font-serif italic text-xs text-[#8B5A44] tracking-wide">
-              {lang === "en" 
-                ? "Reclaim Time → Restore Energy → Build Long-Term Value."
-                : "收回时间 → 恢复精力 → 建立长期价值。"}
-            </span>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Segment 5.7: By Malttrix ｜ 梦萃 */}
-      <section id="malttrix" className="py-16 border-t border-[#D8D2C6] bg-[#1A2F24]/5 relative">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <span className="font-display text-[9px] uppercase font-bold tracking-[0.3em] text-[#8B5A44] block mb-4">
-            AFFILIATION
-          </span>
-          <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed max-w-2xl mx-auto italic">
-            {lang === "en"
-              ? "“Immersation｜智枢阁 is a knowledge brand by Malttrix｜梦萃, focused on personal intelligence, digital publishing, mindful longevity, AI automation, and wealth cognition.”"
-              : "“Immersation｜智枢阁 是 Malttrix｜梦萃 旗下的知识品牌，专注于个人智能、数字出版、正念长寿、AI 自动化与财富认知。”"}
-          </p>
-          <div className="w-12 h-[1px] bg-[#8B5A44]/30 mx-auto mt-6"></div>
-        </div>
-      </section>
-
-      {/* Segment 6: The Immersation Advantage (6 core point row values) */}
-      <section id="advantage" className="py-24 border-t border-[#D8D2C6] bg-[#1A2F24] text-[#F4F1EB] relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          
-          <div className="text-center max-w-2xl mx-auto mb-20" id="advantage-header">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#B69A6B] block mb-3">
-              THE SYSTEM CORE
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-[#F4F1EB]" id="advantage-title">
-              {advantageContent.title[lang]}
-            </h2>
-            <div className="w-12 h-[1px] bg-[#B69A6B] mx-auto mt-6"></div>
-          </div>
-
-          {/* Grid structure */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12" id="advantage-grid">
-            {advantageContent.items.map((item, idx) => (
-              <div
-                key={idx}
-                className="border-b border-[#F4F1EB]/10 pb-8 flex flex-col justify-between group cursor-pointer hover:border-[#B69A6B] transition-colors duration-300"
-                id={`advantage-item-${idx}`}
-              >
-                <div>
-                  {/* Subtle index */}
-                  <span className="font-mono text-[10px] text-[#B69A6B] block mb-4">
-                    [ 0{idx + 1} ]
-                  </span>
-                  <h3 className="font-serif text-lg font-semibold text-[#F4F1EB] mb-3 group-hover:text-[#B69A6B] transition-colors">
-                    {item.title[lang]}
-                  </h3>
-                  <p className="font-sans text-xs text-[#F4F1EB]/70 leading-relaxed">
-                    {item.description[lang]}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Segment 7: Stay In The Loop Section (Split Newsletter - Replicating image_7c5c07.jpg) */}
-      <section id="newsletter" className="pt-24 pb-0 bg-[#F4F1EB] relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="newsletter-container-box rounded-md overflow-hidden glass-card shadow-lg p-8 md:p-16 relative z-20 -mb-24 md:-mb-28" id="newsletter-bento-card">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center" id="newsletter-grid">
-              
-              {/* Left Column: Vector Still Life (Ceramic Vase still-life) */}
-              <div className="lg:col-span-5 flex justify-center items-center" id="newsletter-left-col">
-                <div className="w-full max-w-[280px] aspect-[1/1] bg-[#E8DDCF] rounded-sm border border-[#D8D2C6] relative overflow-hidden flex justify-center items-center shadow-md" id="vase-bg">
-                  {/* Beautiful Clean vector Still Life of black vase with thin branches */}
-                  <svg viewBox="0 0 200 200" className="w-full h-full" id="vase-stilllife-svg">
-                    {/* Background soft ambient grid */}
-                    <line x1="10" y1="170" x2="190" y2="170" stroke="#D8D2C6" strokeWidth="1.5" />
-                    <line x1="50" y1="20" x2="50" y2="170" stroke="#D8D2C6" strokeWidth="0.5" strokeDasharray="2,2" />
-                    <line x1="150" y1="20" x2="150" y2="170" stroke="#D8D2C6" strokeWidth="0.5" strokeDasharray="2,2" />
-
-                    {/* Branch (Spanning gracefully) */}
-                    <path
-                      d="M 125,140 Q 140,90 110,60 Q 85,35 110,10 Q 75,50 120,80"
-                      fill="none"
-                      stroke="#1C1C1C"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M 118,65 Q 90,60 70,50"
-                      fill="none"
-                      stroke="#1C1C1C"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                    />
-                    
-                    {/* Micro green leaves */}
-                    <path d="M 110,10 Q 105,5 100,8 Q 105,12 110,10 Z" fill="#1A2F24" />
-                    <path d="M 118,65 Q 110,60 112,56 Q 116,60 118,65 Z" fill="#1A2F24" />
-                    <path d="M 70,50 Q 65,45 60,48 Q 65,52 70,50 Z" fill="#1A2F24" />
-
-                    {/* Elegant Dark Textured Ceramic Vase */}
-                    <path
-                      d="M 85,170 C 80,135 75,125 100,125 C 125,125 120,135 115,170 Z"
-                      fill="#1A2F24"
-                    />
-                    {/* Vase rim */}
-                    <ellipse cx="100" cy="125" rx="10" ry="3" fill="#1C1C1C" />
-
-                    {/* Small rustic tea bowl next to the vase */}
-                    <path d="M 130,170 C 130,162 135,158 145,158 C 155,158 160,162 160,170 Z" fill="#8B5A44" />
-                    <ellipse cx="145" cy="158" rx="7" ry="2" fill="#E8DDCF" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Right Column: Copywriting & Dynamic Subscribe Input Box */}
-              <div className="lg:col-span-7" id="newsletter-right-col">
-                <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-                  {newsletterContent.title[lang]}
-                </span>
-                
-                <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] leading-tight mb-4">
-                  {newsletterContent.heading[lang]}
-                </h3>
-
-                <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/75 leading-relaxed mb-8 ink-text">
-                  {newsletterContent.subheading[lang]}
-                </p>
-
-                {subscribed ? (
-                  <div className="flex items-center gap-3 bg-[#1A2F24]/5 border border-[#1A2F24]/20 rounded-sm p-4 animate-fade-in" id="subscribe-success-message">
-                    <CheckCircle className="w-5 h-5 text-[#1A2F24]" />
-                    <p className="font-serif text-sm font-semibold text-[#1A2F24]">
-                      {newsletterContent.successMsg[lang]}
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubscribe} className="flex flex-col gap-4 max-w-lg" id="subscribe-form">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                      <div className="relative flex-1">
-                        <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#1C1C1C]/40" />
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder={newsletterContent.inputPlaceholder[lang]}
-                          className="w-full bg-[#F4F1EB] border border-[#D8D2C6] focus:border-[#8B5A44] focus:outline-none rounded-sm py-4 pl-12 pr-4 font-sans text-xs text-[#1C1C1C] transition-brand placeholder:text-[#1C1C1C]/40"
-                          id="newsletter-email-input"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand cursor-pointer whitespace-nowrap shadow-sm hover:shadow"
-                      >
-                        {newsletterContent.buttonText[lang]}
-                      </button>
-                    </div>
-                    
-                    <div className="flex flex-col gap-2 mt-2">
-                      <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50">
-                        {lang === "en" ? "Select your interests (Optional):" : "选择您感兴趣的领域 (可选):"}
-                      </span>
-                      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                        <label className="flex items-start gap-2 cursor-pointer group">
-                          <input 
-                            type="checkbox" 
-                            checked={subInterests.includes("body")}
-                            onChange={(e) => {
-                              if (e.target.checked) setSubInterests([...subInterests, "body"]);
-                              else setSubInterests(subInterests.filter(i => i !== "body"));
-                            }}
-                            className="mt-0.5 rounded-sm border-[#D8D2C6] text-[#8B5A44] focus:ring-[#8B5A44] transition-colors"
-                          />
-                          <div className="flex flex-col">
-                            <span className="font-serif text-xs text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors">Body</span>
-                            <span className="font-sans text-[9px] text-stone-500">{lang === "en" ? "Mindfulness, health, longevity" : "正念，健康，长寿"}</span>
-                          </div>
-                        </label>
-                        <label className="flex items-start gap-2 cursor-pointer group">
-                          <input 
-                            type="checkbox" 
-                            checked={subInterests.includes("tool")}
-                            onChange={(e) => {
-                              if (e.target.checked) setSubInterests([...subInterests, "tool"]);
-                              else setSubInterests(subInterests.filter(i => i !== "tool"));
-                            }}
-                            className="mt-0.5 rounded-sm border-[#D8D2C6] text-[#8B5A44] focus:ring-[#8B5A44] transition-colors"
-                          />
-                          <div className="flex flex-col">
-                            <span className="font-serif text-xs text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors">Tool</span>
-                            <span className="font-sans text-[9px] text-stone-500">{lang === "en" ? "AI, prompts, workflows" : "AI，提示词，工作流"}</span>
-                          </div>
-                        </label>
-                        <label className="flex items-start gap-2 cursor-pointer group">
-                          <input 
-                            type="checkbox" 
-                            checked={subInterests.includes("capital")}
-                            onChange={(e) => {
-                              if (e.target.checked) setSubInterests([...subInterests, "capital"]);
-                              else setSubInterests(subInterests.filter(i => i !== "capital"));
-                            }}
-                            className="mt-0.5 rounded-sm border-[#D8D2C6] text-[#8B5A44] focus:ring-[#8B5A44] transition-colors"
-                          />
-                          <div className="flex flex-col">
-                            <span className="font-serif text-xs text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors">Capital</span>
-                            <span className="font-sans text-[9px] text-stone-500">{lang === "en" ? "Wealth cognition, long-term thinking" : "财富认知，长期主义"}</span>
-                          </div>
-                        </label>
-                      </div>
-                    </div>
-                  </form>
-                )}
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
+          <HomeView lang={lang} articles={visibleArticles} onSubscribe={handleSubscribe} />
         </>
       ) : activeView === "about" ? (
         <AboutView 
@@ -3911,6 +1638,8 @@ export default function App() {
           onBackToHome={() => setActiveView("home")} 
           onPlayChime={() => audioEngineRef.current?.playChime()} 
         />
+      ) : activeView === "support" ? (
+        <SupportView lang={lang} />
       ) : activeView === "newsletter" ? (
         <NewsletterView 
           lang={lang} 
@@ -3928,16 +1657,7 @@ export default function App() {
             setActiveView("newsletter");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          onNavigateToArticle={(slug) => handleNavigation(slug ? "articles/" + slug : "articles")}
-          onAddToCart={(item) => {
-            setCartItems((prev) => {
-              if (prev.some((i) => i.id === item.id)) return prev;
-              return [...prev, item];
-            });
-            setCheckoutStep("cart");
-            setCartOpen(true);
-            if (audioEngineRef.current) audioEngineRef.current.playChime();
-          }}
+          onNavigateToArticle={(slug) => handleNavigation(pathForView("articles", slug))}
         />
       ) : activeView === "pillar-ai" ? (
         <AIPillarView 
@@ -3949,16 +1669,7 @@ export default function App() {
             setActiveView("newsletter");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          onNavigateToArticle={(slug) => handleNavigation(slug ? "articles/" + slug : "articles")}
-          onAddToCart={(item) => {
-            setCartItems((prev) => {
-              if (prev.some((i) => i.id === item.id)) return prev;
-              return [...prev, item];
-            });
-            setCheckoutStep("cart");
-            setCartOpen(true);
-            if (audioEngineRef.current) audioEngineRef.current.playChime();
-          }}
+          onNavigateToArticle={(slug) => handleNavigation(pathForView("articles", slug))}
         />
       ) : activeView === "pillar-wealth" ? (
         <WealthPillarView 
@@ -3970,16 +1681,7 @@ export default function App() {
             setActiveView("newsletter");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          onNavigateToArticle={(slug) => handleNavigation(slug ? "articles/" + slug : "articles")}
-          onAddToCart={(item) => {
-            setCartItems((prev) => {
-              if (prev.some((i) => i.id === item.id)) return prev;
-              return [...prev, item];
-            });
-            setCheckoutStep("cart");
-            setCartOpen(true);
-            if (audioEngineRef.current) audioEngineRef.current.playChime();
-          }}
+          onNavigateToArticle={(slug) => handleNavigation(pathForView("articles", slug))}
         />
       ) : activeView === "pillars" ? (
         <PillarsView
@@ -4014,7 +1716,7 @@ export default function App() {
           }}
           onPlayChime={() => audioEngineRef.current?.playChime()}
           activeArticleSlug={activeArticleSlug}
-          onNavigateToArticle={(slug) => handleNavigation(getPathForView("articles", slug))}
+          onNavigateToArticle={(slug) => handleNavigation(pathForView("articles", slug))}
           articles={visibleArticles}
         />
       ) : activeView === "reading-room" ? (
@@ -4023,18 +1725,7 @@ export default function App() {
           selectedBookId={selectedReadingBookId}
           unlockedBookIds={unlockedBookIds}
           booksData={books}
-          onUnlockBook={(bookId) => {
-            const bookToUnlock = books.find(b => b.id === bookId);
-            if (bookToUnlock) {
-              setCartItems((prev) => {
-                if (prev.some(item => item.id === bookToUnlock.id)) return prev;
-                return [...prev, bookToUnlock];
-              });
-              setCheckoutStep("cart");
-              setCartOpen(true);
-              if (audioEngineRef.current) audioEngineRef.current.playChime();
-            }
-          }}
+          onUnlockBook={buyBook}
           onBackToHome={() => {
             setActiveView(lastNonRoomView);
             setSelectedReadingBookId(null);
@@ -4060,14 +1751,8 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           onPlayChime={() => audioEngineRef.current?.playChime()}
-          onAddToCart={(item) => {
-            setCartItems(prev => {
-              if (prev.some(i => i.id === item.id)) return prev;
-              return [...prev, { ...item, title: typeof item.title === "string" ? { en: item.title, zh: item.title } : item.title }];
-            });
-            setCartOpen(true);
-          }}
           onNavigateToReadingRoom={(bookId) => {
+            track("book_card_click", { item: bookId, source: "digital_publishing" });
             setActiveView("reading-room");
             setSelectedReadingBookId(bookId);
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4089,9 +1774,9 @@ export default function App() {
           }}
           onNavigateToArticles={(slug) => {
             if (slug) {
-              handleNavigation("articles/" + slug);
+              handleNavigation(pathForView("articles", slug));
             } else {
-              handleNavigation("articles");
+              handleNavigation("/articles");
             }
           }}
         />
@@ -4103,20 +1788,6 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           onPlayChime={() => audioEngineRef.current?.playChime()}
-          onAddToCart={(item) => {
-            setCartItems(prev => {
-              if (prev.some(i => i.id === item.id)) return prev;
-              // Format structure for the cart
-              return [...prev, {
-                id: item.id,
-                title: typeof item.title === 'string' ? { en: item.title, zh: item.title } : item.title,
-                price: item.id === "calm-ai-playbook" ? 29.00 : 19.00,
-                format: "Digital Toolkit",
-                cover: "https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png"
-              }];
-            });
-            setCartOpen(true);
-          }}
         />
       ) : activeView === "audio-experiences" ? (
         <AudioExperiencesView
@@ -4130,19 +1801,6 @@ export default function App() {
             setActiveView("listening-room");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          onAddToCart={(item) => {
-            setCartItems(prev => {
-              if (prev.some(i => i.id === item.id)) return prev;
-              return [...prev, {
-                id: item.id,
-                title: typeof item.title === 'string' ? { en: item.title, zh: item.title } : item.title,
-                price: 19.00,
-                format: "Audio Publication",
-                cover: "https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png"
-              }];
-            });
-            setCartOpen(true);
-          }}
         />
       ) : activeView === "wealth-frameworks" ? (
         <WealthFrameworksView
@@ -4152,23 +1810,10 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           onPlayChime={() => audioEngineRef.current?.playChime()}
-          onAddToCart={(item) => {
-            setCartItems(prev => {
-              if (prev.some(i => i.id === item.id)) return prev;
-              return [...prev, {
-                id: item.id,
-                title: typeof item.title === 'string' ? { en: item.title, zh: item.title } : item.title,
-                price: 39.00,
-                format: "Wealth Framework",
-                cover: "https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png"
-              }];
-            });
-            setCartOpen(true);
-          }}
         />
       ) : activeView === "admin" ? (
         isAdmin ? (
-          <AdminDashboard
+          <Suspense fallback={<p className="min-h-screen grid place-items-center">Loading…</p>}><AdminDashboard
             lang={lang}
             userEmail={userEmail}
             systemMembers={systemMembers}
@@ -4185,7 +1830,7 @@ export default function App() {
               setActiveView("home");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-          />
+          /></Suspense>
         ) : adminAccessState === "checking" || adminAccessState === "unavailable" ? (
           <div className="min-h-screen bg-[#F4F1EB] flex flex-col items-center justify-center p-6 text-center" role="status" aria-live="polite">
             <p className="text-sm text-stone-600">{adminAccessState === "checking"
@@ -4194,7 +1839,7 @@ export default function App() {
           </div>
         ) : (
           <div className="min-h-screen bg-[#F4F1EB] flex flex-col items-center justify-center p-6 text-center">
-            <Lock className="w-16 h-16 text-[#8B5A44] mb-4 animate-bounce" />
+            <Lock className="w-16 h-16 text-[#8B5A44] mb-4" />
             <h1 className="font-serif text-3xl font-semibold text-[#1A2F24] mb-2">
               {lang === "en" ? "Access Denied" : "访问受限"}
             </h1>
@@ -4222,117 +1867,32 @@ export default function App() {
         />
       )}
 
+      {hasNextPage(activeView, activeArticleSlug) && <NextPage view={activeView} lang={lang} />}
+      </div>
+
       {/* Footer (Replicating Deep Cypress block layout from image_7c5c07.jpg) */}
       {activeView !== "admin" && activeView !== "reading-room" && activeView !== "listening-room" && (
-        <footer id="main-footer" className="bg-[#1A2F24] text-[#F4F1EB]/95 border-t border-[#D8D2C6]/10 pt-36 md:pt-40 lg:pt-44 pb-12 relative overflow-hidden">
-        {/* Faint Concentric Circles Background (as seen in Screenshot 1) */}
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] pointer-events-none overflow-hidden opacity-[0.08] select-none z-0 animate-fade-in" id="footer-radial-circles">
-          <div className="absolute -top-10 -right-10 w-full h-full rounded-full border-[1.5px] border-[#F4F1EB]"></div>
-          <div className="absolute top-10 right-10 w-[80%] h-[80%] rounded-full border-[1.5px] border-[#F4F1EB]"></div>
-          <div className="absolute top-28 right-28 w-[60%] h-[60%] rounded-full border-[1.5px] border-[#F4F1EB]"></div>
-          <div className="absolute top-44 right-44 w-[40%] h-[40%] rounded-full border-[1.5px] border-[#F4F1EB]"></div>
-          <div className="absolute top-60 right-60 w-[20%] h-[20%] rounded-full border-[1.5px] border-[#F4F1EB]"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-          
-          {/* Top segment: Large Slogan & Branding columns */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-[#F4F1EB]/10" id="footer-top-grid">
-            
-            {/* Slogan and Brand Column */}
-            <div className="lg:col-span-4" id="footer-brand-summary">
-              <h3 className="font-serif text-xl sm:text-2xl font-normal leading-tight text-[#F4F1EB] mb-4">
-                {footerContent.slogan[lang]}
-              </h3>
-              <p className={`font-serif text-xs text-[#F4F1EB]/70 max-w-sm leading-relaxed mb-6 ${lang === "en" ? "italic" : ""}`}>
-                {footerContent.subSlogan[lang]}
-              </p>
-
-              {/* Sub brand affiliation */}
-              <div className="inline-block border border-[#F4F1EB]/10 rounded-sm px-4 py-2 bg-[#F4F1EB]/5" id="footer-affiliation-box">
-                <span className="font-display text-[9px] uppercase tracking-[0.2em] text-[#B69A6B] block">
-                  BRAND AFFILIATION
-                </span>
-                <span className="font-sans text-[10px] text-[#F4F1EB] font-medium">
-                  {footerContent.affiliation[lang]}
-                </span>
-              </div>
+        <footer id="main-footer" className={`site-footer ${activeView === "home" || hasNextPage(activeView, activeArticleSlug) ? "over-night" : ""}`}>
+          <Ridge seed={83} color="#1A2F24" className="site-footer-ridge" />
+          <div className="ix-wrap site-footer-grid">
+            <div>
+              <img src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png" alt="Immersation｜智枢阁" width="190" height="48" loading="lazy" referrerPolicy="no-referrer" />
+              <p>{footerContent.subSlogan[lang]}</p>
+              <small>{footerContent.affiliation[lang]}</small>
             </div>
-
-            {/* Links Columns */}
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 gap-8" id="footer-links-grid">
-              {footerContent.columns.map((column, colIdx) => (
-                <div key={colIdx} className="flex flex-col gap-5" id={`footer-col-${colIdx}`}>
-                  <h4 className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#F4F1EB]/45 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B69A6B] inline-block flex-shrink-0"></span>
-                    {column.title[lang]}
-                  </h4>
-                  <ul className="flex flex-col gap-3">
-                    {column.links.map((link, linkIdx) => (
-                      <li key={linkIdx}>
-                        <a
-                          href={link.href}
-                          onClick={(e) => handleNavigation(link.href, e)}
-                          className="font-display text-xs text-[#F4F1EB]/70 hover:text-[#B69A6B] transition-colors duration-300"
-                        >
-                          {link.label[lang]}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
+            {footerContent.columns.map(column => (
+              <nav key={column.title.en} aria-label={column.title[lang]}>
+                <h2>{column.title[lang]}</h2>
+                <ul>{column.links.map(link => <li key={link.href}><a href={link.href}>{link.label[lang]}</a></li>)}</ul>
+              </nav>
+            ))}
           </div>
-
-          {/* Bottom segment: Highly polished brand signature */}
-          <div className="pt-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6" id="footer-bottom">
-            {/* Logo and sub-brand details on Left */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
-                <img 
-                  src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png" 
-                  alt="Immersation Logo" 
-                  className="h-10 w-auto object-contain" 
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <p className="text-[#F4F1EB]/40 font-sans text-[10px] tracking-[0.1em] uppercase">
-                {lang === "en" ? "Stable Body. Intelligent Leverage. Long-Term Capital." : "稳定身心 ｜ 智能放大 ｜ 长期资本"}
-              </p>
-            </div>
-
-            {/* Language Selection */}
-            <div className="flex items-center gap-2 text-[11px] font-display font-medium tracking-widest text-[#F4F1EB]/50">
-              <button 
-                onClick={() => setLang("en")} 
-                className={`hover:text-[#B69A6B] transition-colors uppercase ${lang === "en" ? "text-[#B69A6B] font-bold" : ""}`}
-                id="footer-lang-en"
-              >
-                EN
-              </button>
-              <span className="text-white/10">/</span>
-              <button 
-                onClick={() => setLang("zh")} 
-                className={`hover:text-[#B69A6B] transition-colors ${lang === "zh" ? "text-[#B69A6B] font-bold" : ""}`}
-                id="footer-lang-zh"
-              >
-                中文
-              </button>
-            </div>
-
-            {/* Copyright & Core Affiliation Credit on Right */}
-            <div className="flex flex-col items-start md:items-end text-[11px] text-[#F4F1EB]/50 font-sans gap-1" id="footer-copyright-and-affiliation">
-              <span>© 2026 Immersation｜智枢阁. All rights reserved.</span>
-              <span className="text-[#F4F1EB]/35 text-[10px] italic">
-                {lang === "en" ? "A knowledge brand by Malttrix｜梦萃." : "Malttrix｜梦萃 旗下智识出版品牌。"}
-              </span>
-            </div>
+          <div className="ix-wrap site-footer-end">
+            <span>© 2026 Immersation｜智枢阁</span>
+            <button type="button" onClick={() => setLang(lang === "en" ? "zh" : "en")} lang={lang === "en" ? "zh-Hans" : "en"}>{lang === "en" ? "中文" : "English"}</button>
           </div>
+        </footer>
 
-        </div>
-      </footer>
       )}
 
       {showGoogleModal && (
@@ -4382,6 +1942,14 @@ export default function App() {
                     if (supabase) {
                       setIsSigningIn(true);
                       setGoogleAuthError("");
+                      if (isNexoraAuth) {
+                        try {
+                          const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: NEXORA_REDIRECT, skipBrowserRedirect: true } });
+                          if (error || !data?.url) setGoogleAuthError("Could not start Google sign-in. Try again from this Nexora window.");
+                          else { const url = new URL(data.url); url.searchParams.delete("skip_http_redirect"); setGoogleAuthError(""); window.location.assign(url.href); }
+                        } finally { setIsSigningIn(false); }
+                        return;
+                      }
                       const inIframe = window.self !== window.top;
                       
                       if (inIframe) {
@@ -4431,9 +1999,10 @@ export default function App() {
                     <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
                     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
                   </svg>
-                  <span className="text-[#1a73e8]">{lang === "en" ? "Continue with Google (Real Auth)" : "通过 Google 账号登录 (真实认证)"}</span>
+                  <span className="text-[#1a73e8]">{isNexoraAuth ? (lang === "en" ? "Sign in with Google in Chrome" : "在 Chrome 中使用 Google 登录") : (lang === "en" ? "Continue with Google" : "使用 Google 继续")}</span>
                 </button>
               ) : <p>Secure sign-in is temporarily unavailable.</p>}
+              {isNexoraAuth ? <p className="font-sans text-xs text-stone-600 mt-3">{lang === "en" ? "Finish sign-in in Chrome and allow it to reopen Nexora. Immersation will check your admin access there." : "在 Chrome 完成登录并允许返回 Nexora，Immersation 将核验你的管理员权限。"}</p> : <>
               <input type="email" value={googleEmailInput} onChange={e => setGoogleEmailInput(e.target.value)} placeholder="Email for a secure sign-in link" className="w-full border p-3" />
               <button disabled={!supabase || isSigningIn} onClick={async () => {
                 if (!supabase) return;
@@ -4442,6 +2011,7 @@ export default function App() {
                 setGoogleAuthError(error ? 'Unable to send sign-in link. Please try again.' : 'Check your email for your secure sign-in link.');
                 setIsSigningIn(false);
               }} className="w-full border p-3">Send secure sign-in link</button>
+              </>}
             </div>
           </div>
         </div>

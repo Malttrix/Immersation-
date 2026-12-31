@@ -6,7 +6,7 @@ import {
   ArrowLeft, 
   ArrowRight, 
   Mail, 
-  Activity, 
+  CircleDot, 
   Cpu, 
   Coins, 
   BookOpen, 
@@ -150,7 +150,7 @@ const renderMarkdownContent = (contentStr: string) => {
         return (
           <figure key={index} className="my-6 space-y-2 text-center">
             <img src={src || undefined} alt={alt} referrerPolicy="no-referrer" className="mx-auto rounded-sm border border-[#D8D2C6]/60 shadow-sm max-h-[400px] object-cover" />
-            {alt && <figcaption className="font-sans text-[10px] text-stone-400 uppercase tracking-widest">{alt}</figcaption>}
+            {alt && <figcaption className="font-sans text-[11px] text-stone-400 uppercase tracking-widest">{alt}</figcaption>}
           </figure>
         );
       }
@@ -165,7 +165,7 @@ const renderMarkdownContent = (contentStr: string) => {
           <div key={index} className="bg-[#1A2F24]/5 border border-[#8B5A44]/30 rounded-sm p-4 my-6 flex items-center gap-4">
             <Music className="w-6 h-6 text-[#8B5A44] shrink-0" />
             <div className="flex-1 min-w-0">
-              <span className="font-display text-[9px] font-bold text-[#8B5A44] uppercase tracking-widest block mb-1">Embedded Media Player</span>
+              <span className="font-display text-[11px] font-bold text-[#8B5A44] uppercase tracking-widest block mb-1">Embedded Media Player</span>
               <audio src={url || undefined} controls className="w-full h-8 accent-[#8B5A44]" />
             </div>
           </div>
@@ -696,88 +696,24 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
   return (
     <div className="bg-[#F4F1EB] min-h-screen relative overflow-hidden" id="newsletter-view-layout">
       {/* Video Background for Hero */}
-      <div className="absolute top-0 left-0 w-full h-[650px] z-0">
-        {!videoError && (
-          <video
-            ref={videoRef}
-            src="https://cms.immersation.com/wp-content/uploads/2026/07/Newsletter-Hero-Background.mp4"
-            className="w-full h-full object-cover absolute inset-0 z-10"
-            muted
-            playsInline
-            preload="auto"
-            onError={() => setVideoError(true)}
-          />
-        )}
-        <img 
-          src="https://cms.immersation.com/wp-content/uploads/2026/07/Newsletter-Hero-Background.png"
-          className="w-full h-full object-cover absolute inset-0 z-0"
-          alt="Background Fallback"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#E8DDCF]/40 to-[#8B5A44]/10 -z-10"></div>
-        {/* Overlay to ensure wording is still visible */}
-        <div className="absolute inset-0 bg-[#F4F1EB]/40 mix-blend-normal z-20"></div>
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#F4F1EB] z-20"></div>
-      </div>
+
 
       {/* Background Decorative Paper Elements */}
       <div className="absolute top-[15%] right-[-5%] w-[400px] h-[400px] bg-[#E8DDCF]/15 rounded-full blur-3xl pointer-events-none z-0"></div>
       <div className="absolute bottom-[20%] left-[-5%] w-[400px] h-[400px] bg-[#8B5A44]/5 rounded-full blur-3xl pointer-events-none z-0"></div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 py-24 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 pt-14 pb-24 relative z-10">
         
         {/* Navigation Breadcrumb */}
-        <div className="mb-12" id="newsletter-breadcrumb">
-          <button 
-            onClick={onBackToHome}
-            className="group inline-flex items-center gap-2.5 font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-            {lang === "en" ? "Back to System Core" : "返回核心系统"}
-          </button>
-        </div>
+
 
         {/* SECTION 1: HERO / MASTHEAD */}
-        <div className="border-b border-[#D8D2C6]/50 pb-16 mb-20 relative z-10" id="newsletter-hero">
-          
-          {/* Hero Copwriting */}
-          <div className="max-w-3xl" id="newsletter-hero-left">
-            <span className="font-display text-[11px] uppercase font-bold tracking-[0.3em] text-[#8B5A44] block mb-4">
-              NEWSLETTER
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6">
-              {lang === "en" 
-                ? "Clearer Signals for the Future Individual" 
-                : "给未来个体的清晰信号"}
-            </h1>
-            
-            <p className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed mb-8 max-w-xl">
-              {lang === "en" 
-                ? "Immersation｜智枢阁 publishes calm, structured, and high-signal notes for future-ready individuals who want to live with clarity, work with intelligent systems, and build long-term value."
-                : "Immersation｜智枢阁 持续发布安静、结构化、高信号的 Newsletter 内容，服务于希望更清醒地生活、更聪明地工作、更长期地创造价值的未来个体。"}
-            </p>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <a 
-                href="#subscribe-cta-section"
-                className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand shadow-sm hover:shadow-md cursor-pointer"
-              >
-                {lang === "en" ? "Subscribe Now" : "立即订阅"}
-              </a>
-              <a 
-                href="#latest-archive-section"
-                className="border border-[#D8D2C6] hover:border-[#1A2F24] text-[#1C1C1C] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand bg-white/40"
-              >
-                {lang === "en" ? "Browse Issues" : "浏览历史存档"}
-              </a>
-            </div>
-          </div>
-        </div>
 
         {/* SECTION 2: NEWSLETTER PHILOSOPHY */}
         <div className="border-b border-[#D8D2C6]/50 pb-16 mb-20" id="newsletter-philosophy">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
             <div className="md:col-span-5">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">01 / BRAND MANDATE</span>
               <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2F24] leading-tight">
                 {lang === "en" ? "Not More Information. A Better System." : "不是更多信息。而是更好的系统。"}
               </h2>
@@ -802,11 +738,10 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
         {/* SECTION 3: EXPLORE BY PILLAR */}
         <div className="mb-20" id="explore-by-pillar-section">
           <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">02 / CORE ANCHORS</span>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
               {lang === "en" ? "Explore by Pillar" : "按三大核心支柱探索"}
             </h2>
-            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 mt-2">
               {lang === "en" 
                 ? "Calm, structured knowledge written to integrate seamlessly into your life." 
                 : "安静、结构化的内容配置，助你将知识内化为习惯与资产"}
@@ -825,12 +760,12 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "BODY" : "身"}
                   </span>
-                  <Activity className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
+                  <CircleDot className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
                     selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]/70"
                   }`} />
                 </div>
@@ -840,7 +775,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "body" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "body" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Notes on sleep, recovery, stress regulation, focus, nervous system balance, and sustainable human performance."
@@ -848,7 +783,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "View Body Notes" : "查看身心笔记"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -865,7 +800,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "tool" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "TOOL" : "器"}
@@ -880,7 +815,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "tool" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "tool" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Briefings on AI workflows, prompt systems, automation templates, personal operating systems, and intelligent leverage."
@@ -888,7 +823,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "View AI Automation Notes" : "查看 AI 自动化笔记"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -905,7 +840,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             >
               <div>
                 <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[10px] uppercase font-bold tracking-[0.25em] ${
+                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
                     selectedPillar === "capital" ? "text-[#B69A6B]" : "text-[#8B5A44]"
                   }`}>
                     {lang === "en" ? "CAPITAL" : "财"}
@@ -920,7 +855,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </h3>
                 
                 <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "capital" ? "text-white/70" : "text-[#1C1C1C]/60"
+                  selectedPillar === "capital" ? "text-white/70" : "text-[#1C1C1C]/70"
                 }`}>
                   {lang === "en"
                     ? "Articles and frameworks on long-term wealth thinking, risk awareness, market cycles, capital judgment, and disciplined decision-making."
@@ -928,7 +863,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 </p>
               </div>
 
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[9px] uppercase font-bold tracking-widest mt-4">
+              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
                 <span>{lang === "en" ? "View Wealth Cognition Notes" : "查看财富认知笔记"}</span>
                 <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
               </div>
@@ -940,20 +875,17 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
         {featuredIssue && (
         <motion.div 
           className="mb-24" id="featured-issue"
-          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { y: 20 }}
           whileInView={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-4">
-            03 / EDITORIAL FEATURE
-          </span>
           <div className="bg-[#E8DDCF]/40 border border-[#D8D2C6] rounded-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative overflow-hidden">
             {/* Soft decorative visual indicator */}
             <div className="absolute top-0 right-0 w-24 h-24 bg-[#8B5A44]/5 rounded-bl-full pointer-events-none"></div>
 
             <div className="lg:col-span-8 relative z-10">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] inline-block bg-white/60 px-3 py-1 rounded-full mb-4">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] inline-block bg-white/60 px-3 py-1 rounded-full mb-4">
                 {lang === "en" ? "FEATURED ISSUE" : "重点推介期刊"}
               </span>
               
@@ -965,7 +897,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 {featuredIssue.excerpt[lang]}
               </p>
 
-              <div className="flex flex-wrap items-center gap-6 text-xs text-[#1C1C1C]/50 font-display mb-8">
+              <div className="flex flex-wrap items-center gap-6 text-xs text-[#1C1C1C]/70 font-display mb-8">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#8B5A44]" />
                   {featuredIssue.date}
@@ -995,7 +927,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
               <div className="w-64 h-64 border border-[#D8D2C6] rounded-sm bg-white p-6 shadow-sm flex flex-col justify-between hover:rotate-1 transition-transform duration-500">
                 <div className="flex justify-between items-start">
                   <div className="w-2.5 h-2.5 rounded-full bg-[#8B5A44]"></div>
-                  <span className="font-mono text-[8px] text-[#1C1C1C]/40">SYS_OS_01</span>
+                  <span className="font-mono text-[11px] text-[#1C1C1C]/70">SYS_OS_01</span>
                 </div>
                 
                 <div className="my-auto flex flex-col items-center">
@@ -1008,7 +940,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                   <span className="font-serif italic text-xs text-[#1C1C1C]/80">The Core Framework</span>
                 </div>
 
-                <span className="font-display text-[8px] uppercase tracking-widest text-[#8B5A44] text-center border-t border-[#D8D2C6]/50 pt-2 block">
+                <span className="font-display text-[11px] uppercase tracking-widest text-[#8B5A44] text-center border-t border-[#D8D2C6]/50 pt-2 block">
                   IMMERSATION MANUAL
                 </span>
               </div>
@@ -1029,7 +961,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
 
             {/* Search Input */}
             <div className="relative mb-8" id="sidebar-search">
-              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#1C1C1C]/40" />
+              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#1C1C1C]/70" />
               <input 
                 type="text"
                 placeholder={lang === "en" ? "Search issues..." : "输入关键词检索..."}
@@ -1040,7 +972,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-[#1C1C1C]/40 hover:text-[#1C1C1C]"
+                  className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-[#1C1C1C]/70 hover:text-[#1C1C1C]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1083,7 +1015,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 <button
                   key={pill.id}
                   onClick={() => handlePillarClick(pill.id)}
-                  className={`font-display text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full whitespace-nowrap transition-all ${
+                  className={`font-display text-[11px] uppercase font-bold tracking-widest px-4 py-2 rounded-full whitespace-nowrap transition-all ${
                     selectedPillar === pill.id 
                       ? "bg-[#1A2F24] text-[#F4F1EB]" 
                       : "bg-white/60 border border-[#D8D2C6] text-[#1C1C1C]/70"
@@ -1098,7 +1030,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
           {/* Right column: Archive grid of issues */}
           <div className="lg:col-span-9" id="archive-grid">
             <div className="flex justify-between items-center border-b border-[#D8D2C6]/30 pb-4 mb-8">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#1C1C1C]/40">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#1C1C1C]/70">
                 {lang === "en" ? `${filteredIssues.length} issues found` : `共检索到 ${filteredIssues.length} 期内容`}
               </span>
             </div>
@@ -1109,12 +1041,12 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                 <h4 className="font-serif text-lg text-[#1A2F24] mb-1">
                   {lang === "en" ? "No issues match your filters" : "未找到匹配的期刊档案"}
                 </h4>
-                <p className="font-serif text-xs text-[#1C1C1C]/50 max-w-xs mx-auto">
+                <p className="font-serif text-xs text-[#1C1C1C]/70 max-w-xs mx-auto">
                   {lang === "en" ? "Try clearing your search query or choosing another category." : "请尝试修改搜索词或选择其他的核心支柱。"}
                 </p>
                 <button 
                   onClick={() => { setSelectedPillar("all"); setSearchQuery(""); }}
-                  className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] mt-4"
+                  className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] mt-4"
                 >
                   {lang === "en" ? "RESET FILTERS" : "重置所有过滤条件"}
                 </button>
@@ -1125,7 +1057,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                   <motion.div 
                     key={issue.id}
                     className="group bg-white/30 border border-[#D8D2C6]/60 rounded-sm p-6 md:p-8 hover:border-[#1A2F24] hover:bg-white/70 flex flex-col justify-between shadow-sm hover:shadow-xl transition-[shadow,border-color,background-color] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+                    initial={prefersReducedMotion ? false : { y: 16 }}
                     whileInView={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-20px" }}
                     transition={{ duration: 0.75, delay: Math.min(idx, 5) * 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -1144,10 +1076,10 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                         </div>
                       )}
                       <div className="flex justify-between items-center mb-3">
-                        <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
+                        <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
                           {issue.category[lang]}
                         </span>
-                        <span className="font-display text-[9px] text-[#1C1C1C]/40">
+                        <span className="font-display text-[11px] text-[#1C1C1C]/70">
                           {issue.date}
                         </span>
                       </div>
@@ -1163,12 +1095,12 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
 
                     <div className="flex flex-wrap justify-between items-center gap-4 pt-4 border-t border-[#D8D2C6]/30">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="flex items-center gap-1 font-display text-[10px] text-[#1C1C1C]/40 mr-3">
+                        <span className="flex items-center gap-1 font-display text-[11px] text-[#1C1C1C]/70 mr-3">
                           <Clock className="w-3.5 h-3.5 text-[#8B5A44]/60" />
                           {issue.readTime[lang]}
                         </span>
                         {issue.tags.map(tag => (
-                          <span key={tag} className="font-mono text-[9px] text-[#1C1C1C]/50 bg-[#E8DDCF]/30 px-2.5 py-0.5 rounded-xs">
+                          <span key={tag} className="font-mono text-[11px] text-[#1C1C1C]/70 bg-[#E8DDCF]/30 px-2.5 py-0.5 rounded-xs">
                             #{tag}
                           </span>
                         ))}
@@ -1192,13 +1124,10 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
         {/* SECTION 6: RECOMMENDED STARTING POINTS */}
         <div className="border-t border-[#D8D2C6]/50 pt-16 mb-24" id="starting-points">
           <div className="max-w-2xl mb-12">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-              04 / RECOMMENDED STARTS
-            </span>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
               {lang === "en" ? "Recommended Starting Points" : "新读者推荐入口"}
             </h2>
-            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 mt-2">
               {lang === "en"
                 ? "If you are new to Immersation, begin with these themes. Click to read their structural briefings immediately."
                 : "如果你刚接触 Immersation 智枢阁，强烈建议从以下主题切入。点击直接唤起专属的高带宽简报。"}
@@ -1220,7 +1149,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                   <h4 className="font-serif text-base sm:text-lg font-normal text-[#1A2F24] mb-1 group-hover:text-[#8B5A44] transition-colors duration-300">
                     {issue.title[lang]}
                   </h4>
-                  <p className="font-serif text-xs text-[#1C1C1C]/50 max-w-sm">
+                  <p className="font-serif text-xs text-[#1C1C1C]/70 max-w-sm">
                     {issue.excerpt[lang]}
                   </p>
                 </div>
@@ -1243,7 +1172,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             </div>
 
             <div className="max-w-2xl mx-auto text-center relative z-10">
-              <span className="font-display text-[10px] uppercase font-bold tracking-[0.3em] text-[#B69A6B] block mb-4">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-4">
                 {lang === "en" ? "SUBSCRIBE FOR CLEARER SIGNALS" : "订阅清晰心智信号"}
               </span>
               
@@ -1287,7 +1216,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                   </div>
                   
                   <div className="flex flex-col gap-2 mt-2 text-left">
-                    <span className="font-display text-[9px] uppercase tracking-wider text-white/50">
+                    <span className="font-display text-[11px] uppercase tracking-wider text-white/50">
                       {lang === "en" ? "Select your interests (Optional):" : "选择您感兴趣的领域 (可选):"}
                     </span>
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -1303,7 +1232,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Body</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Mindfulness, health, longevity" : "正念，健康，长寿"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Mindfulness, health, longevity" : "正念，健康，长寿"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -1318,7 +1247,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Tool</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "AI, prompts, workflows" : "AI，提示词，工作流"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "AI, prompts, workflows" : "AI，提示词，工作流"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -1333,7 +1262,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Capital</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Wealth cognition, long-term thinking" : "财富认知，长期主义"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Wealth cognition, long-term thinking" : "财富认知，长期主义"}</span>
                         </div>
                       </label>
                     </div>
@@ -1368,18 +1297,18 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             {/* Modal Header */}
             <div className="p-4 md:p-6 border-b border-[#D8D2C6]/50 flex justify-between items-center bg-white/40">
               <div>
-                <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
+                <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
                   {activeIssue.category[lang]}
                 </span>
                 <span className="text-[#D8D2C6] px-2">|</span>
-                <span className="font-display text-[9px] text-[#1C1C1C]/40 uppercase tracking-widest font-mono">
+                <span className="font-display text-[11px] text-[#1C1C1C]/70 uppercase tracking-widest font-mono">
                   IMMERSATION JOURNAL
                 </span>
               </div>
 
               <button 
                 onClick={handleCloseIssue}
-                className="p-1 text-[#1C1C1C]/50 hover:text-[#1C1C1C] transition-colors bg-white/80 rounded-full border border-[#D8D2C6]/40 hover:bg-white"
+                className="p-1 text-[#1C1C1C]/70 hover:text-[#1C1C1C] transition-colors bg-white/80 rounded-full border border-[#D8D2C6]/40 hover:bg-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1389,7 +1318,7 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
             <div className="flex-1 overflow-y-auto p-6 md:p-12 relative" id="modal-reading-body">
               <div className="max-w-2xl mx-auto">
                 {/* Meta details */}
-                <div className="flex items-center gap-4 text-xs text-[#1C1C1C]/40 font-display mb-6">
+                <div className="flex items-center gap-4 text-xs text-[#1C1C1C]/70 font-display mb-6">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-[#8B5A44]/60" />
                     {activeIssue.date}
@@ -1428,10 +1357,10 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
 
                 {/* Sign-off section */}
                 <div className="border-t border-[#D8D2C6]/50 pt-10 mt-16 text-center">
-                  <span className="font-serif italic text-xs text-[#1C1C1C]/50 block mb-2">
+                  <span className="font-serif italic text-xs text-[#1C1C1C]/70 block mb-2">
                     {lang === "en" ? "Thank you for reading Immersation." : "感谢你静心读完智枢阁期刊。"}
                   </span>
-                  <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44]">
+                  <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44]">
                     STABLE BODY · INTELLIGENT LEVERAGE · LONG-TERM CAPITAL
                   </span>
                 </div>
@@ -1440,12 +1369,12 @@ Any weakness in one pillar immediately drains the other two. If your body is bro
 
             {/* Sticky Modal Footer / Call to action */}
             <div className="p-4 border-t border-[#D8D2C6]/50 bg-[#E8DDCF]/20 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
-              <p className="font-serif text-xs text-[#1C1C1C]/60">
+              <p className="font-serif text-xs text-[#1C1C1C]/70">
                 {lang === "en" ? "Do you want clear signals in your inbox weekly?" : "希望每周在收件箱中收到这类清澈的信标吗？"}
               </p>
               <button 
                 onClick={() => { handleCloseIssue(); window.location.hash = "subscribe-cta-section"; }}
-                className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[10px] uppercase font-bold tracking-widest px-5 py-2.5 rounded-sm transition-colors"
+                className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[11px] uppercase font-bold tracking-widest px-5 py-2.5 rounded-sm transition-colors"
               >
                 {lang === "en" ? "SUBSCRIBE NOW" : "立即加入安静闭环"}
               </button>

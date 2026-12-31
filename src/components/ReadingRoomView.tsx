@@ -1,3 +1,4 @@
+import NotOnSale from "./NotOnSale";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -391,22 +392,22 @@ export default function ReadingRoomView({
         <div className="flex flex-wrap items-center gap-3" id="reading-toolbar">
           {/* FontSize adjustments */}
           <div className="flex items-center border border-[#D8D2C6] bg-[#FAF8F5]/30 rounded-full px-3 py-1" title="Adjust Font Size">
-            <Type className="w-3.5 h-3.5 text-[#1C1C1C]/60 mr-2" />
+            <Type className="w-3.5 h-3.5 text-[#1C1C1C]/70 mr-2" />
             <button
               onClick={() => setFontSize("normal")}
-              className={`text-[8px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "normal" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/60 hover:text-[#1C1C1C]"}`}
+              className={`text-[8px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "normal" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/70 hover:text-[#1C1C1C]"}`}
             >
               A
             </button>
             <button
               onClick={() => setFontSize("large")}
-              className={`text-[11px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "large" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/60 hover:text-[#1C1C1C]"}`}
+              className={`text-[11px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "large" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/70 hover:text-[#1C1C1C]"}`}
             >
               A+
             </button>
             <button
               onClick={() => setFontSize("extra-large")}
-              className={`text-[13px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "extra-large" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/60 hover:text-[#1C1C1C]"}`}
+              className={`text-[13px] font-display font-bold w-6 h-6 rounded-full ${fontSize === "extra-large" ? "bg-[#8B5A44] text-white" : "text-[#1C1C1C]/70 hover:text-[#1C1C1C]"}`}
             >
               A++
             </button>
@@ -414,7 +415,7 @@ export default function ReadingRoomView({
 
           {/* Theme Adjustment */}
           <div className="flex items-center border border-[#D8D2C6] bg-[#FAF8F5]/30 rounded-full px-3 py-1" title="Reading Canvas Theme">
-            <Sliders className="w-3.5 h-3.5 text-[#1C1C1C]/60 mr-2" />
+            <Sliders className="w-3.5 h-3.5 text-[#1C1C1C]/70 mr-2" />
             <button
               onClick={() => setReadingTheme("soft-paper")}
               className={`w-4 h-4 rounded-full bg-[#FAF8F5] border border-black/10 mr-1.5 ${readingTheme === "soft-paper" ? "ring-2 ring-[#8B5A44]" : ""}`}
@@ -469,8 +470,8 @@ export default function ReadingRoomView({
         {/* Left Col: Desktop Book Selection Shelf (Only for Native Reader Mode) */}
         {!html5FlipbookUrl && (
           <div className="lg:col-span-3 flex flex-col gap-4 border border-[#D8D2C6] bg-[#E8DDCF]/20 p-5 rounded-sm" id="book-selector-sidebar">
-            <span className="font-display text-[8px] font-bold uppercase tracking-[0.2em] text-[#8B5A44]">
-              {lang === "en" ? "CHOOSE BOOK VOLUME" : "精选智识藏书卷"}
+            <span className="font-display text-[15px] font-medium text-[#1A2F24]">
+              {lang === "en" ? "Choose a volume" : "选择书卷"}
             </span>
             <div className="space-y-3">
               {activeProductBooks.map((book) => {
@@ -490,13 +491,13 @@ export default function ReadingRoomView({
                   >
                     <BookCoverMock book={book} size="sm" locked={!isBookUnlocked} lang={lang} />
                     <div className="flex-1 min-w-0 pt-0.5">
-                      <h3 className="font-serif text-[11px] leading-[1.8] font-semibold leading-snug truncate">
+                      <h3 className="font-serif text-[15px] font-semibold leading-snug truncate">
                         {typeof book?.title === "object" && book?.title !== null ? (book.title[lang] || book.title.en || book.title.zh) : (book?.title || "")}
                       </h3>
-                      <p className={`font-serif italic text-[8px] mt-1 truncate ${isActive ? "text-[#FAF8F5]/70" : "text-[#1C1C1C]/50"}`}>
+                      <p className={`font-sans text-[13px] mt-1 truncate ${isActive ? "text-[#FAF8F5]/70" : "text-[#1C1C1C]/70"}`}>
                         {isBookUnlocked 
                           ? (typeof book?.tagline === "object" && book?.tagline !== null ? (book.tagline[lang] || book.tagline.en) : (book?.tagline || (lang === "en" ? "Free Public Access" : "免费公开查阅")))
-                          : (lang === "en" ? `Premium Volume • $${bookPriceVal.toFixed(2)}` : `高阶内容 • $${bookPriceVal.toFixed(2)}`)}
+                          : ((book as any).on_sale === true ? `US$${bookPriceVal.toFixed(2)}` : lang === "en" ? "Not on sale yet" : "尚未开售")}
                       </p>
                     </div>
                     {/* Subtle wood shelf shadow decoration inside the active button */}
@@ -509,7 +510,7 @@ export default function ReadingRoomView({
             </div>
 
             <div className="mt-3 pt-3 border-t border-[#D8D2C6] text-center" id="reading-room-mission">
-              <p className="font-serif text-[11px] text-[#1C1C1C]/50 italic">
+              <p className="font-serif text-[11px] text-[#1C1C1C]/70 italic">
                 {lang === "en" ? "Structured Digital Publishing. Turning knowledge into action." : "系统化数字出版：消解冗余信息，回归纯净智识。"}
               </p>
             </div>
@@ -594,16 +595,10 @@ export default function ReadingRoomView({
                       </h3>
                       <p className="text-xs text-[#FAF8F5]/80 font-serif leading-relaxed">
                         {lang === "en" 
-                          ? "Unlock full reading access to view the HTML5 Flipbook edition in high resolution with interactive page turns." 
-                          : "解锁高阶智识选卷，即可在在线阅读室中无限制查阅 HTML5 3D 沉浸式翻页书全卷。"}
+                          ? "Readers who already own this volume can sign in to open it." 
+                          : "已拥有本卷的读者登录后即可阅读。"}
                       </p>
-                      <button
-                        onClick={() => onUnlockBook && onUnlockBook(currentBook.id)}
-                        className="mt-2 bg-[#B69A6B] hover:bg-[#8B5A44] text-[#1A2F24] font-semibold px-6 py-2.5 rounded-xs text-xs tracking-wider uppercase transition-colors shadow-md cursor-pointer flex items-center justify-center gap-2 mx-auto"
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        <span>{lang === "en" ? `Unlock Volume • ${Number(currentBook?.price || 19).toFixed(2)}` : `解锁高阶选卷 • ${Number(currentBook?.price || 19).toFixed(2)}`}</span>
-                      </button>
+                      <NotOnSale lang={lang} book={currentBook} onBuy={onUnlockBook} />
                     </div>
                   </div>
                 )}
@@ -644,7 +639,7 @@ export default function ReadingRoomView({
                         <span className="font-display text-[8px] font-bold tracking-[0.15em] text-[#8B5A44]">
                           {pData.chapterLabel}
                         </span>
-                        <span className="font-serif italic text-[8px] text-[#1C1C1C]/40 truncate max-w-[150px]">
+                        <span className="font-serif italic text-[8px] text-[#1C1C1C]/70 truncate max-w-[150px]">
                           {typeof currentBook?.title === "object" && currentBook?.title !== null ? (currentBook.title[lang] || currentBook.title.en) : (currentBook?.title || "")}
                         </span>
                       </div>
@@ -658,7 +653,7 @@ export default function ReadingRoomView({
                       </div>
 
                       {/* Left Page Number footer */}
-                      <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/40 shrink-0">
+                      <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/70 shrink-0">
                         <span>VOL. {activeBookId === "starter-kit" ? "01" : activeBookId === "workflow-playbook" ? "02" : activeBookId === "longevity-reset" ? "03" : "04"}</span>
                         <span>Page {index * 2 + 1}</span>
                       </div>
@@ -668,7 +663,7 @@ export default function ReadingRoomView({
                     <Page key={`right-${index}`} className={`${themeClasses[readingTheme]} pt-4 pb-4 md:pt-6 md:pb-6 lg:pt-8 lg:pb-8 ${getPagePadding('right')} flex flex-col justify-between h-full overflow-hidden`}>
                       {/* Header info */}
                       <div className="flex items-center justify-between border-b border-[#D8D2C6]/40 pb-3 mb-4 shrink-0">
-                        <span className="font-serif italic text-[8px] text-[#1C1C1C]/40 truncate max-w-[150px]">
+                        <span className="font-serif italic text-[8px] text-[#1C1C1C]/70 truncate max-w-[150px]">
                           {pData.title}
                         </span>
                         <span className="font-display text-[8px] tracking-[0.2em] font-semibold text-[#8B5A44] uppercase">
@@ -682,7 +677,7 @@ export default function ReadingRoomView({
                       </div>
 
                       {/* Right Page Number footer */}
-                      <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/40 shrink-0">
+                      <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/70 shrink-0">
                         <span>Page {index * 2 + 2}</span>
                         <span className="text-[8px] uppercase tracking-wider font-semibold font-display">Est. 2026</span>
                       </div>
@@ -695,9 +690,9 @@ export default function ReadingRoomView({
                   <Page key="paywall-left" className={`${themeClasses[readingTheme]} pt-4 pb-4 md:pt-6 md:pb-6 lg:pt-8 lg:pb-8 ${getPagePadding('left')} border-r border-black/5 flex flex-col justify-between h-full overflow-hidden`}>
                     <div className="flex items-center justify-between border-b border-[#D8D2C6]/40 pb-3 mb-4 shrink-0">
                       <span className="font-display text-[8px] font-bold tracking-[0.15em] text-[#8B5A44]">
-                        {lang === "en" ? "VOLUME LOCKED" : "著作已锁"}
+                        {Number(currentBook?.price) === 0 ? "" : lang === "en" ? "NOT ON SALE YET" : "尚未开售"}
                       </span>
-                      <span className="font-serif italic text-[8px] text-[#1C1C1C]/40 truncate max-w-[150px]">
+                      <span className="font-serif italic text-[8px] text-[#1C1C1C]/70 truncate max-w-[150px]">
                         {typeof currentBook?.title === "object" && currentBook?.title !== null ? (currentBook.title[lang] || currentBook.title.en) : (currentBook?.title || "")}
                       </span>
                     </div>
@@ -711,16 +706,15 @@ export default function ReadingRoomView({
                       <p className="font-serif italic text-[8px] text-[#8B5A44] mb-3">
                         {typeof currentBook?.tagline === "object" && currentBook?.tagline !== null ? (currentBook.tagline[lang] || currentBook.tagline.en) : (currentBook?.tagline || "")}
                       </p>
-                      <p className="font-sans text-[#1C1C1C]/60 max-w-xs">
-                        {lang === "en" 
-                          ? "This high-density knowledge blueprint details step-by-step custom code integrations, live automation configurations, and proprietary leverage paradigms."
-                          : "本册智识蓝图包含详细的代码级整合策略、低代码自动化方案与专有的高杠杆行动指南，助力消除日常执行摩擦。"}
+                      <p className="font-sans text-[#1C1C1C]/70 max-w-xs mb-4">
+                        {(typeof currentBook?.description === "object" ? currentBook?.description?.[lang] : currentBook?.description) || ""}
                       </p>
+                      <NotOnSale lang={lang} book={currentBook} onBuy={onUnlockBook} />
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/40 shrink-0">
-                      <span>{lang === "en" ? "PROPRIETARY" : "专有学术性资产"}</span>
-                      <span>VOL. LOCKED</span>
+                    <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/70 shrink-0">
+                      <span>{lang === "en" ? "IMMERSATION" : "智枢阁"}</span>
+                      <span>{lang === "en" ? "CLOSED" : "未开放"}</span>
                     </div>
                   </Page>
 
@@ -728,8 +722,8 @@ export default function ReadingRoomView({
                   <Page key="paywall-right" className={`${themeClasses[readingTheme]} pt-4 pb-4 md:pt-6 md:pb-6 lg:pt-8 lg:pb-8 ${getPagePadding('right')} flex flex-col justify-between h-full overflow-hidden`}>
                     <div className="absolute inset-0 bg-[#1A2F24]/5 pointer-events-none -z-10" />
                     <div className="flex items-center justify-between border-b border-[#D8D2C6]/40 pb-3 mb-4 shrink-0">
-                      <span className="font-serif italic text-[8px] text-[#1C1C1C]/40 truncate max-w-[150px]">
-                        {lang === "en" ? "Key Required" : "需要授权密钥"}
+                      <span className="font-serif italic text-[8px] text-[#1C1C1C]/70 truncate max-w-[150px]">
+                        {lang === "en" ? "Closed" : "未开放"}
                       </span>
                       <span className="font-display text-[8px] tracking-[0.2em] font-semibold text-[#8B5A44] uppercase">
                         IMMERSATION 智枢
@@ -742,41 +736,17 @@ export default function ReadingRoomView({
                       </div>
                       
                       <h4 className="font-serif text-[13px] leading-[1.85] font-semibold text-[#1A2F24] mb-2">
-                        {lang === "en" ? "Authorize Digital License" : "授权数字阅读许可"}
+                        {Number(currentBook?.price) === 0 ? (lang === "en" ? "Opening this free volume" : "正在打开免费书卷") : (lang === "en" ? "This volume is closed" : "本卷暂未开放")}
                       </h4>
-                      <p className="font-sans text-[#1C1C1C]/65 max-w-xs mb-6">
-                        {lang === "en" 
-                          ? "Access is restricted to authorized thinkers. Acquire immediate lifetime reading room authorization and download links via our secure payment gateway."
-                          : "本卷内容仅限授权思想家阅读。通过安全支付通道购买即可瞬间获得永久在线阅读权与相关配套代码组件下载权。"}
+                      <p className="font-sans text-[#1C1C1C]/70 max-w-xs mb-6">
+                        {lang === "en" ? "Readers who already own it can sign in to open it." : "已拥有本卷的读者登录后即可阅读。"}
                       </p>
 
-                      <div className="mb-6 flex flex-col items-center">
-                        <span className="text-[8px] font-display font-bold uppercase tracking-widest text-[#1C1C1C]/40">
-                          {lang === "en" ? "LIFETIME VALUE LICENSE" : "终身授权许可价格"}
-                        </span>
-                        <div className="flex items-baseline gap-1 mt-1">
-                          <span className="text-[13px] leading-[1.85] font-serif text-[#1C1C1C]/60 font-semibold">$</span>
-                          <span className="text-2xl font-serif text-[#1A2F24] font-normal tracking-tight">
-                            {(Number(currentBook?.price || 0)).toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          if (onUnlockBook) {
-                            onUnlockBook(activeBookId);
-                          }
-                        }}
-                        className="w-full bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[8px] font-bold uppercase tracking-[0.2em] py-3.5 rounded-sm transition-all shadow hover:shadow-md cursor-pointer flex items-center justify-center gap-2"
-                      >
-                        <span>{lang === "en" ? "Unlock Volume Now" : "立即购买解锁此卷"}</span>
-                        <Sparkles className="w-3.5 h-3.5" />
-                      </button>
+                      <NotOnSale lang={lang} book={currentBook} onBuy={onUnlockBook} />
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/40 shrink-0">
-                      <span>{lang === "en" ? "SECURE TRANSACTION" : "安全加密支付"}</span>
+                    <div className="flex items-center justify-between border-t border-[#D8D2C6]/40 pt-3 mt-3 text-[8px] font-mono text-[#1C1C1C]/70 shrink-0">
+                      <span>IMMERSATION 智枢阁</span>
                       <span className="text-[8px] uppercase tracking-wider font-semibold font-display">Est. 2026</span>
                     </div>
                   </Page>
@@ -839,7 +809,7 @@ export default function ReadingRoomView({
 
               {/* Reading progress percentage indicator */}
               <div className="flex flex-col items-center">
-                <span className="font-mono text-[11px] leading-[1.8] text-[#1C1C1C]/50">
+                <span className="font-mono text-[11px] leading-[1.8] text-[#1C1C1C]/70">
                   {currentPageIndex + 1} / {maxPages}
                 </span>
                 <div className="w-32 h-1 bg-[#D8D2C6]/50 rounded-full mt-2 overflow-hidden">

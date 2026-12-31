@@ -1,0 +1,17 @@
+[
+  {
+    "date": "2026-12-31",
+    "page": "home + inner pages",
+    "register": "brand",
+    "axes": {
+      "A": "parchment/cypress/rust",
+      "B": "helvetica-medium + lora",
+      "C": "forest-rise, pinned track, settling paper",
+      "D": "webgl ink landscape",
+      "E": "ink-wash mountain"
+    },
+    "soul": 8,
+    "spectacle": 7,
+    "density": 4
+  }
+]

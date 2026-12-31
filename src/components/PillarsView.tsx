@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowLeft,
-  Activity,
+  CircleDot,
   Cpu,
   Compass,
   ArrowRight,
@@ -59,7 +59,7 @@ export default function PillarsView({
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: { staggerChildren: 0.1, delayChildren: 0.15 }
@@ -67,7 +67,7 @@ export default function PillarsView({
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 15 },
+    hidden: { opacity: 1, y: 15 },
     visible: {
       opacity: 1,
       y: 0,
@@ -144,215 +144,13 @@ export default function PillarsView({
       <div className="absolute inset-0 bg-[radial-gradient(#1A2F24_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.015] pointer-events-none" />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-6 sm:px-12 lg:px-16 max-w-[1600px] mx-auto border-b border-[#D8D2C6]/40">
-        <div className="flex items-center gap-2 mb-8">
-          <button
-            onClick={() => {
-              if (onPlayChime) onPlayChime();
-              onBackToHome();
-            }}
-            className="flex items-center gap-2 text-[10px] font-display font-bold uppercase tracking-[0.25em] text-[#1C1C1C]/60 hover:text-[#8B5A44] transition-all group"
-            id="pillars-back-btn"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transform group-hover:-translate-x-1 transition-transform" />
-            <span>{lang === "en" ? "Back to Chamber" : "返回主阁"}</span>
-          </button>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Hero Content */}
-          <div className="lg:col-span-7 space-y-6" id="pillars-hero-left">
-            <span className="font-display text-[10px] uppercase font-bold tracking-[0.3em] text-[#8B5A44] block">
-              {lang === "en" ? "THE THREE PILLARS" : "三大支柱"}
-            </span>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal leading-tight text-[#1A2F24] tracking-tight">
-              {lang === "en" ? "A Personal Intelligence System for the Future Individual" : "面向未来个体的个人智能系统"}
-            </h1>
-            <p className="font-serif text-sm text-[#1C1C1C]/75 leading-relaxed italic border-l-2 border-[#8B5A44]/30 pl-4 py-1">
-              {lang === "en" 
-                ? "Immersation connects Body, Tool, and Capital into one personal intelligence system for the future-ready individual."
-                : "Immersation｜智枢阁 将身、器、财连接成一套面向未来个体的个人智能系统。"}
-            </p>
-            <div className="font-sans text-xs sm:text-sm text-[#1C1C1C]/80 space-y-4 max-w-2xl leading-relaxed">
-              <p>
-                {lang === "en"
-                  ? "Immersation｜智枢阁 is built on three interconnected pillars: Mindfulness Health & Longevity, AI Automation, and Wealth Cognition."
-                  : "Immersation｜智枢阁 建立在三大核心支柱之上：Mindfulness Health & Longevity（正念健康与长寿管理）、AI Automation（AI 自动化）以及 Wealth Cognition（财富认知）。"}
-              </p>
-              <p>
-                {lang === "en"
-                  ? "These are not ordinary content categories. They form a complete personal intelligence system for the future-ready individual: a system for the body, the tools, and capital thinking."
-                  : "这三大支柱不应被理解为普通的内容分类，而是一套面向未来个体的完整个人智能系统：一套针对身体（身）、工具（器）与资本（财）的系统化思考与演进框架。"}
-              </p>
-            </div>
-
-            {/* Quick Slogan Block */}
-            <div className="pt-4 flex flex-wrap gap-4 items-center">
-              <div className="bg-[#1A2F24]/5 rounded-sm p-4 border border-[#1A2F24]/10 max-w-md">
-                <span className="block font-display text-[9px] uppercase tracking-[0.2em] text-[#8B5A44] mb-1">
-                  {lang === "en" ? "SYSTEM CORE FORMULA" : "系统核心公式"}
-                </span>
-                <span className="font-display text-xs font-bold text-[#1A2F24] tracking-wider block">
-                  {lang === "en" ? "Stable Body. Intelligent Leverage. Long-Term Capital." : "稳定身心，智能杠杆，长期资本。"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Hero Visual: Abstract three-node interactive system diagram */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center" id="pillars-hero-right">
-            <div className="relative w-full max-w-[380px] aspect-square bg-[#E8DDCF]/30 rounded-lg p-6 border border-[#D8D2C6]/50 shadow-[inset_0_4px_24px_-4px_rgba(139,90,68,0.05)] overflow-hidden">
-              
-              {/* Soft decorative background circles */}
-              <div className="absolute inset-0 pointer-events-none opacity-[0.2]">
-                <svg className="w-full h-full" viewBox="0 0 200 200">
-                  <circle cx="100" cy="100" r="85" fill="none" stroke="#8B5A44" strokeWidth="0.5" strokeDasharray="3 3" />
-                  <circle cx="100" cy="100" r="50" fill="none" stroke="#1A2F24" strokeWidth="0.5" />
-                  {/* Faint bamboo leaf vector silhouette in bg */}
-                  <path d="M 30,120 C 45,100 55,105 70,80" fill="none" stroke="#1A2F24" strokeWidth="0.5" strokeDasharray="1 3" />
-                </svg>
-              </div>
-
-              {/* Grid backdrop */}
-              <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_right,#1C1C1C_1px,transparent_1px),linear-gradient(to_bottom,#1C1C1C_1px,transparent_1px)] [background-size:24px_24px]" />
-
-              <h3 className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-[#8B5A44]/70 mb-4 text-center">
-                {lang === "en" ? "Interconnected System Overview" : "跨支柱关联交互系统"}
-              </h3>
-
-              {/* Interactive Node Graph */}
-              <div className="relative w-full h-[220px] flex items-center justify-center">
-                
-                {/* SVG Connections */}
-                <svg className="absolute inset-0 w-full h-full z-0 pointer-events-none" viewBox="0 0 300 200">
-                  {/* Connecting system lines */}
-                  <line x1="60" y1="130" x2="150" y2="50" stroke="#1A2F24" strokeWidth="1" strokeDasharray="2 2" className="opacity-60" />
-                  <line x1="150" y1="50" x2="240" y2="130" stroke="#1A2F24" strokeWidth="1" strokeDasharray="2 2" className="opacity-60" />
-                  <line x1="60" y1="130" x2="240" y2="130" stroke="#1A2F24" strokeWidth="1" strokeDasharray="2 2" className="opacity-60" />
-
-                  {/* Flow dots */}
-                  <circle cx="105" cy="90" r="2.5" fill="#8B5A44" className="animate-pulse" />
-                  <circle cx="195" cy="90" r="2.5" fill="#8B5A44" className="animate-pulse" />
-                  <circle cx="150" cy="130" r="2.5" fill="#1A2F24" className="animate-pulse" />
-                </svg>
-
-                {/* Node 1: Body (Mindfulness Health & Longevity) */}
-                <button
-                  onClick={() => {
-                    setActiveSystemNode("body");
-                    if (onPlayChime) onPlayChime();
-                  }}
-                  className={`absolute left-[5%] bottom-[15%] w-24 h-24 rounded-full flex flex-col items-center justify-center transition-all duration-500 z-10 cursor-pointer ${
-                    activeSystemNode === "body"
-                      ? "bg-[#1A2F24] text-[#F4F1EB] scale-105 shadow-md border border-[#8B5A44]/30"
-                      : "bg-[#F4F1EB] text-[#1C1C1C]/75 hover:bg-[#E8DDCF] border border-[#D8D2C6]"
-                  }`}
-                  style={{
-                    transform: activeSystemNode === "body" ? `scale(${breathScale})` : undefined
-                  }}
-                >
-                  <Activity className={`w-5 h-5 mb-1.5 ${activeSystemNode === "body" ? "text-[#B69A6B]" : "text-[#1A2F24]"}`} />
-                  <span className="font-display text-[9px] font-bold uppercase tracking-wider text-center px-1">
-                    {lang === "en" ? "Body" : "身"}
-                  </span>
-                  <span className="text-[7px] font-sans opacity-60 text-center scale-90 px-1 truncate w-full">
-                    {lang === "en" ? "Mindfulness" : "正念长寿"}
-                  </span>
-                </button>
-
-                {/* Node 2: Tool (AI Automation) */}
-                <button
-                  onClick={() => {
-                    setActiveSystemNode("tool");
-                    if (onPlayChime) onPlayChime();
-                  }}
-                  className={`absolute left-[50%] -translate-x-1/2 top-[5%] w-24 h-24 rounded-full flex flex-col items-center justify-center transition-all duration-500 z-10 cursor-pointer ${
-                    activeSystemNode === "tool"
-                      ? "bg-[#1A2F24] text-[#F4F1EB] scale-105 shadow-md border border-[#8B5A44]/30"
-                      : "bg-[#F4F1EB] text-[#1C1C1C]/75 hover:bg-[#E8DDCF] border border-[#D8D2C6]"
-                  }`}
-                >
-                  <Cpu className={`w-5 h-5 mb-1.5 ${activeSystemNode === "tool" ? "text-[#B69A6B]" : "text-[#1A2F24]"}`} />
-                  <span className="font-display text-[9px] font-bold uppercase tracking-wider text-center px-1">
-                    {lang === "en" ? "Tool" : "器"}
-                  </span>
-                  <span className="text-[7px] font-sans opacity-60 text-center scale-90 px-1 truncate w-full">
-                    {lang === "en" ? "AI Automation" : "AI 自动化"}
-                  </span>
-                </button>
-
-                {/* Node 3: Capital (Wealth Cognition) */}
-                <button
-                  onClick={() => {
-                    setActiveSystemNode("capital");
-                    if (onPlayChime) onPlayChime();
-                  }}
-                  className={`absolute right-[5%] bottom-[15%] w-24 h-24 rounded-full flex flex-col items-center justify-center transition-all duration-500 z-10 cursor-pointer ${
-                    activeSystemNode === "capital"
-                      ? "bg-[#1A2F24] text-[#F4F1EB] scale-105 shadow-md border border-[#8B5A44]/30"
-                      : "bg-[#F4F1EB] text-[#1C1C1C]/75 hover:bg-[#E8DDCF] border border-[#D8D2C6]"
-                  }`}
-                >
-                  <Compass className={`w-5 h-5 mb-1.5 ${activeSystemNode === "capital" ? "text-[#B69A6B]" : "text-[#1A2F24]"}`} />
-                  <span className="font-display text-[9px] font-bold uppercase tracking-wider text-center px-1">
-                    {lang === "en" ? "Capital" : "财"}
-                  </span>
-                  <span className="text-[7px] font-sans opacity-60 text-center scale-90 px-1 truncate w-full">
-                    {lang === "en" ? "Wealth Cognition" : "财富认知"}
-                  </span>
-                </button>
-
-              </div>
-
-              {/* Dynamic explanations */}
-              <div className="mt-4 bg-[#F4F1EB]/90 p-3 rounded-xs border border-[#D8D2C6]/50 min-h-[50px] flex flex-col justify-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeSystemNode}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-center text-[10px]"
-                  >
-                    {activeSystemNode === "body" && (
-                      <p className="font-sans text-[#1C1C1C]/80 leading-relaxed">
-                        <strong>{lang === "en" ? "Body (Mindfulness Health & Longevity):" : "身（正念健康与长寿）："}</strong>{" "}
-                        {lang === "en" 
-                          ? "Keeps the human processor stable, providing the foundation for clear thinking." 
-                          : "让人类处理器保持稳定，为清晰思考奠定持久的生理与神经基石。"}
-                      </p>
-                    )}
-                    {activeSystemNode === "tool" && (
-                      <p className="font-sans text-[#1C1C1C]/80 leading-relaxed">
-                        <strong>{lang === "en" ? "Tool (AI Automation):" : "器（AI 自动化）："}</strong>{" "}
-                        {lang === "en" 
-                          ? "Creates intelligent leverage, reducing repetitive labor and multiplying output." 
-                          : "创建智能工具杠杆，削减枯燥重复性劳动，大幅度系统化放大个人产出。"}
-                      </p>
-                    )}
-                    {activeSystemNode === "capital" && (
-                      <p className="font-sans text-[#1C1C1C]/80 leading-relaxed">
-                        <strong>{lang === "en" ? "Capital (Wealth Cognition):" : "财（财富认知）："}</strong>{" "}
-                        {lang === "en" 
-                          ? "Turns clear, disciplined judgment into compounding, long-term freedom." 
-                          : "构建不随市场喧嚣波动的长线资本认知与客观理性的配置纪律。"}
-                      </p>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Why Three Pillars Section */}
       <section className="py-24 px-6 sm:px-12 lg:px-16 max-w-[1200px] mx-auto" id="why-three-pillars">
         <div className="space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-4">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block">
               {lang === "en" ? "THE REASONING" : "系统逻辑论证"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24]">
@@ -421,7 +219,7 @@ export default function PillarsView({
       <section className="py-20 bg-[#E8DDCF]/40 border-y border-[#D8D2C6]/40 px-6 sm:px-12 lg:px-16" id="three-pillar-cards">
         <div className="max-w-[1400px] mx-auto space-y-16">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-2">
               {lang === "en" ? "EXPLORE THE MATRIX" : "探索模块矩阵"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24]">
@@ -450,13 +248,13 @@ export default function PillarsView({
               <div className="p-8 flex-1 space-y-6 relative z-10">
                 <div className="flex items-center justify-between">
                   <div className="bg-[#1A2F24]/5 w-12 h-12 rounded-full flex items-center justify-center border border-[#1A2F24]/10">
-                    <Activity className="w-6 h-6 text-[#8B5A44]" />
+                    <CircleDot className="w-6 h-6 text-[#8B5A44]" />
                   </div>
                   <span className="font-mono text-xs text-[#8B5A44] font-semibold tracking-wider">PILLAR ONE</span>
                 </div>
 
                 <div className="space-y-2">
-                  <span className="font-display text-[9px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
+                  <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
                     {lang === "en" ? "BODY" : "身"}
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24]">
@@ -474,7 +272,7 @@ export default function PillarsView({
                 </p>
 
                 <div className="space-y-3 pt-2">
-                  <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50 block">
+                  <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70 block">
                     {lang === "en" ? "WHAT THIS HELPS YOU BUILD:" : "此支柱助你构筑："}
                   </span>
                   <div className="grid grid-cols-1 gap-2">
@@ -537,7 +335,7 @@ export default function PillarsView({
                 </div>
 
                 <div className="space-y-2">
-                  <span className="font-display text-[9px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
+                  <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
                     {lang === "en" ? "TOOL" : "器"}
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24]">
@@ -555,7 +353,7 @@ export default function PillarsView({
                 </p>
 
                 <div className="space-y-3 pt-2">
-                  <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50 block">
+                  <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70 block">
                     {lang === "en" ? "WHAT THIS HELPS YOU BUILD:" : "此支柱助你构筑："}
                   </span>
                   <div className="grid grid-cols-1 gap-2">
@@ -618,7 +416,7 @@ export default function PillarsView({
                 </div>
 
                 <div className="space-y-2">
-                  <span className="font-display text-[9px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
+                  <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#8B5A44] font-bold block">
                     {lang === "en" ? "CAPITAL" : "财"}
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24]">
@@ -636,7 +434,7 @@ export default function PillarsView({
                 </p>
 
                 <div className="space-y-3 pt-2">
-                  <span className="font-display text-[9px] uppercase tracking-wider text-[#1C1C1C]/50 block">
+                  <span className="font-display text-[11px] uppercase tracking-wider text-[#1C1C1C]/70 block">
                     {lang === "en" ? "WHAT THIS HELPS YOU BUILD:" : "此支柱助你构筑："}
                   </span>
                   <div className="grid grid-cols-1 gap-2">
@@ -686,7 +484,7 @@ export default function PillarsView({
               <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full border border-[#B69A6B]/20 pointer-events-none" />
               
               <div className="space-y-2">
-                <span className="font-display text-[9px] uppercase tracking-[0.2em] text-[#B69A6B] font-bold block">
+                <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#B69A6B] font-bold block">
                   SYSTEMIC MULTIPLIER
                 </span>
                 <h4 className="font-serif text-2xl font-normal leading-tight">
@@ -718,7 +516,7 @@ export default function PillarsView({
           </div>
 
           <div className="lg:col-span-7 space-y-6" id="together-content-right">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block">
               {lang === "en" ? "INTEGRATED ENGINE" : "一体化引擎运行"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24]">
@@ -749,13 +547,13 @@ export default function PillarsView({
       <section className="py-24 px-6 sm:px-12 lg:px-16 max-w-[1200px] mx-auto border-b border-[#D8D2C6]/40" id="future-individual-journey">
         <div className="space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-4">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block">
               {lang === "en" ? "THE PATHWAY" : "个体的成长演进路径"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24]">
               {lang === "en" ? "The Future Individual Journey" : "未来个体的成长路径"}
             </h2>
-            <p className="font-sans text-xs text-[#1C1C1C]/60 leading-relaxed max-w-lg mx-auto">
+            <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed max-w-lg mx-auto">
               {lang === "en"
                 ? "Most readers enter Immersation through one urgent need. But the full system only becomes powerful when all three are connected."
                 : "大多数读者都是因为某一个迫切的需求与摩擦点进入智枢阁的，但这套心智系统的真正威力，要在三大支柱合流的那一刻，才会爆发。"}
@@ -766,7 +564,7 @@ export default function PillarsView({
             {/* Step 1 */}
             <div className="bg-[#E8DDCF]/30 p-8 rounded-sm border border-[#D8D2C6]/40 space-y-4 relative" id="journey-step-1">
               <span className="absolute right-6 top-6 font-mono text-3xl font-bold text-[#8B5A44]/10">01</span>
-              <span className="inline-block bg-[#8B5A44] text-[#F4F1EB] text-[9px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
+              <span className="inline-block bg-[#8B5A44] text-[#F4F1EB] text-[11px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
                 {lang === "en" ? "STAGE 1: LEVERAGE" : "第一步：夺回时间"}
               </span>
               <h3 className="font-serif text-lg font-normal text-[#1A2F24]">
@@ -782,7 +580,7 @@ export default function PillarsView({
             {/* Step 2 */}
             <div className="bg-[#E8DDCF]/30 p-8 rounded-sm border border-[#D8D2C6]/40 space-y-4 relative" id="journey-step-2">
               <span className="absolute right-6 top-6 font-mono text-3xl font-bold text-[#8B5A44]/10">02</span>
-              <span className="inline-block bg-[#1A2F24] text-[#F4F1EB] text-[9px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
+              <span className="inline-block bg-[#1A2F24] text-[#F4F1EB] text-[11px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
                 {lang === "en" ? "STAGE 2: RESTORE" : "第二步：恢复精力"}
               </span>
               <h3 className="font-serif text-lg font-normal text-[#1A2F24]">
@@ -798,7 +596,7 @@ export default function PillarsView({
             {/* Step 3 */}
             <div className="bg-[#E8DDCF]/30 p-8 rounded-sm border border-[#D8D2C6]/40 space-y-4 relative" id="journey-step-3">
               <span className="absolute right-6 top-6 font-mono text-3xl font-bold text-[#8B5A44]/10">03</span>
-              <span className="inline-block bg-[#8B5A44] text-[#F4F1EB] text-[9px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
+              <span className="inline-block bg-[#8B5A44] text-[#F4F1EB] text-[11px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-xs">
                 {lang === "en" ? "STAGE 3: COMPOUND" : "第三步：沉淀长期价值"}
               </span>
               <h3 className="font-serif text-lg font-normal text-[#1A2F24]">
@@ -816,7 +614,7 @@ export default function PillarsView({
 
       {/* Start with One Pillar Section */}
       <section className="py-24 px-6 sm:px-12 lg:px-16 max-w-[1000px] mx-auto text-center space-y-8" id="start-one-pillar">
-        <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block">
+        <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block">
           {lang === "en" ? "PRACTICAL GUIDANCE" : "务实的实操指南"}
         </span>
         <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24]">
@@ -889,7 +687,7 @@ export default function PillarsView({
             </div>
           </div>
           
-          <p className="text-[11px] text-[#1C1C1C]/50 pt-2 italic">
+          <p className="text-[11px] text-[#1C1C1C]/70 pt-2 italic">
             {lang === "en" ? "Then connect the system over time." : "在某一个支柱站稳脚跟后，再通过时间线的演进，逐步打通并组装出完整的心智系统。"}
           </p>
         </div>
@@ -903,7 +701,7 @@ export default function PillarsView({
 
         <div className="max-w-[800px] mx-auto text-center space-y-8 relative z-10">
           <div className="space-y-3">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.3em] text-[#B69A6B] block">
+            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block">
               {lang === "en" ? "RECEIVE CLEARER SIGNALS" : "接收清晰信号"}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#F4F1EB]">
@@ -918,7 +716,7 @@ export default function PillarsView({
 
           {isSubscribed ? (
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.98 }}
               animate={{ scale: 1, opacity: 1 }}
               className="bg-[#F4F1EB]/10 border border-[#B69A6B]/30 rounded-xs p-6 max-w-lg mx-auto"
               id="pillars-sub-success"
@@ -936,7 +734,7 @@ export default function PillarsView({
           ) : (
             <form onSubmit={handleSubscribeSubmit} className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto" id="pillars-newsletter-form">
               <div className="relative flex-1">
-                <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#F4F1EB]/40" />
+                <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#F4F1EB]/75" />
                 <input
                   type="email"
                   required
@@ -957,7 +755,7 @@ export default function PillarsView({
             </form>
           )}
 
-          <p className="font-display text-[9px] uppercase tracking-[0.25em] text-[#B69A6B]/80 font-bold">
+          <p className="font-display text-[11px] uppercase tracking-[0.12em] text-[#B69A6B]/80 font-bold">
             {lang === "en" ? "No noise. No hype. Just calm intelligence." : "没有噪音，没有夸张，只有冷静的智慧。"}
           </p>
         </div>

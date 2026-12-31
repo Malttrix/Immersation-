@@ -1,3 +1,4 @@
+import NotOnSale from "./NotOnSale";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -81,7 +82,7 @@ export default function AIPillarView({
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: { staggerChildren: 0.1, delayChildren: 0.1 }
@@ -89,7 +90,7 @@ export default function AIPillarView({
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 1, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
@@ -207,7 +208,7 @@ export default function AIPillarView({
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="bg-[#F4F1EB] min-h-screen py-24 relative overflow-hidden" 
+      className="bg-[#F4F1EB] pt-14 pb-24 relative overflow-x-clip" 
       id="ai-pillar-view"
     >
       {/* Technical Background Matrix lines (faint & sophisticated) */}
@@ -225,80 +226,14 @@ export default function AIPillarView({
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Navigation Breadcrumb */}
-        <motion.div variants={itemVariants} className="mb-12" id="ai-breadcrumb">
-          <button 
-            onClick={() => {
-              if (onPlayChime) onPlayChime();
-              onBackToHome();
-            }}
-            className="group inline-flex items-center gap-2.5 font-display text-[10px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] hover:text-[#1A2F24] transition-colors duration-300 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-            {lang === "en" ? "Back to Core Hub" : "折返智枢主系统"}
-          </button>
-        </motion.div>
+
 
         {/* HERO SECTION */}
-        <div className="border-b border-[#D8D2C6]/50 pb-16 mb-20" id="ai-hero">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-8">
-              <motion.div variants={itemVariants} className="flex items-center gap-2 mb-4" id="ai-badge">
-                <Cpu className="w-4 h-4 text-[#1A2F24]" />
-                <span className="font-display text-[11px] uppercase font-bold tracking-[0.3em] text-[#1A2F24]">
-                  {lang === "en" ? "THE TOOL PILLAR OF IMMERSATION" : "器 ｜ IMMERSATION 核心支柱之一"}
-                </span>
-              </motion.div>
 
-              <motion.h1 
-                variants={itemVariants}
-                className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[#1A2F24] tracking-tight leading-[1.1] mb-6"
-              >
-                {lang === "en" ? "AI Automation" : "AI 工作流与自动化"}
-              </motion.h1>
-
-              <motion.p 
-                variants={itemVariants}
-                className="font-serif text-base sm:text-lg text-[#1C1C1C]/75 leading-relaxed max-w-2xl"
-              >
-                {lang === "en" 
-                  ? "Design repeatable AI workflows and build structured prompt systems. Turn scattered tasks into intelligent systems to reclaim your focus and valuable time."
-                  : "通过连接不同的工具与流程，建立结构化 Prompt 系统，将琐碎重复的事务性工作转换为智能系统托管，夺回你最稀缺的时间与专注力。"}
-              </motion.p>
-            </div>
-
-            <div className="lg:col-span-4 flex justify-center lg:justify-end">
-              <motion.div 
-                variants={itemVariants}
-                className="w-full max-w-[280px] aspect-square rounded-sm border border-[#D8D2C6] bg-[#E8DDCF]/20 flex flex-col justify-between p-6 shadow-sm relative group overflow-hidden"
-              >
-                {/* Micro tech nodes */}
-                <div className="absolute top-0 right-0 w-16 h-16 bg-[#1A2F24]/5 rounded-bl-full pointer-events-none"></div>
-                
-                <div className="flex justify-between items-start">
-                  <span className="font-mono text-[9px] text-[#8B5A44] tracking-widest">[ AUTOMATION ACTIVE ]</span>
-                  <div className="w-2 h-2 rounded-full bg-[#1A2F24] animate-ping"></div>
-                </div>
-
-                <div className="my-auto flex flex-col items-center">
-                  <Workflow className="w-10 h-10 text-[#1A2F24] mb-3 stroke-[1.25] group-hover:rotate-45 transition-transform duration-700" />
-                  <span className="font-display text-[10px] font-bold tracking-widest text-[#1C1C1C]/50 uppercase mb-1">INTELLIGENT LEVERAGE</span>
-                  <span className="font-serif italic text-xs text-[#1C1C1C]/70">The Software Platform</span>
-                </div>
-
-                <div className="border-t border-[#D8D2C6] pt-2 text-center">
-                  <span className="font-mono text-[8px] text-[#1C1C1C]/40">SYS_OS_LOADED: 100%</span>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
 
         {/* SECTION 1 & 2: WHY INTELLIGENT LEVERAGE MATTERS */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-20 border-b border-[#D8D2C6]/50 mb-20" id="ai-philosophy">
           <div className="lg:col-span-5">
-            <motion.span variants={itemVariants} className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-              01 / THE AMPLITUDE OF THE INDIVIDUAL
-            </motion.span>
             <motion.h2 
               variants={itemVariants}
               className="font-serif text-2xl sm:text-3xl text-[#1A2F24] leading-tight"
@@ -327,9 +262,6 @@ export default function AIPillarView({
         {/* SECTION 3: KEY TOPICS GRID */}
         <div className="mb-24" id="ai-topics">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <motion.span variants={itemVariants} className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-              02 / TECHNICAL DOMAINS
-            </motion.span>
             <motion.h2 
               variants={itemVariants}
               className="font-serif text-2xl sm:text-3xl text-[#1A2F24]"
@@ -367,13 +299,10 @@ export default function AIPillarView({
             
             {/* Left sidebar: Tabs switcher */}
             <div className="lg:col-span-4">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-                03 / INTERACTIVE PROTOCOLS
-              </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24] mb-6">
                 {lang === "en" ? "Live Workflow Blueprints" : "系统级自动化管线示例"}
               </h2>
-              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/60 leading-relaxed mb-8">
+              <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
                 {lang === "en" 
                   ? "Explore the precise mechanical schematic of our active workflows. These are production pipelines we run daily at Immersation." 
                   : "透视我们在智枢阁日常运转的真实业务骨架。高确定性，剔除一切无意义耗损。"}
@@ -403,8 +332,8 @@ export default function AIPillarView({
             {/* Right: Steps Visualizer */}
             <div className="lg:col-span-8 bg-white/40 border border-[#D8D2C6] rounded-sm p-8 md:p-10">
               <div className="border-b border-[#D8D2C6]/40 pb-4 mb-8 flex justify-between items-center">
-                <span className="font-mono text-[9px] text-[#8B5A44] tracking-widest uppercase">PIPELINE DIAGRAM</span>
-                <span className="font-mono text-[9px] text-[#1C1C1C]/40">FLOW_ID_0{activeWorkflowExample + 1}</span>
+                <span className="font-mono text-[11px] text-[#8B5A44] tracking-widest uppercase">PIPELINE DIAGRAM</span>
+                <span className="font-mono text-[11px] text-[#1C1C1C]/70">FLOW_ID_0{activeWorkflowExample + 1}</span>
               </div>
 
               <div className="space-y-8 relative">
@@ -433,9 +362,6 @@ export default function AIPillarView({
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="ai-articles">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-2">
-                04 / INTELLECTUAL NOTES
-              </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
                 {lang === "en" ? "Featured AI Workflow Articles" : "精选工具智能论述"}
               </h2>
@@ -443,7 +369,7 @@ export default function AIPillarView({
             
             <button 
               onClick={() => onNavigateToArticle ? onNavigateToArticle("") : (onNavigateToNewsletter && onNavigateToNewsletter())}
-              className="font-display text-[10px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] flex items-center gap-1.5 transition-colors"
+              className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] hover:text-[#1A2F24] flex items-center gap-1.5 transition-colors"
             >
               {lang === "en" ? "View Archive" : "浏览全部期刊档案"}
               <ChevronRight className="w-3.5 h-3.5" />
@@ -465,11 +391,11 @@ export default function AIPillarView({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-display text-[9px] uppercase font-bold tracking-wider text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-xs">
+                      <span className="font-display text-[11px] uppercase font-bold tracking-wider text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-xs">
                         {artCategory}
                       </span>
                       {artReadTime && (
-                        <span className="font-mono text-[9px] text-[#1C1C1C]/50 flex items-center gap-1">
+                        <span className="font-mono text-[11px] text-[#1C1C1C]/70 flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#8B5A44]" />
                           {artReadTime}
                         </span>
@@ -486,13 +412,13 @@ export default function AIPillarView({
                   </div>
 
                   <div className="border-t border-[#D8D2C6]/30 pt-4 flex items-center justify-between">
-                    <span className="font-mono text-[9px] text-[#1C1C1C]/40">
+                    <span className="font-mono text-[11px] text-[#1C1C1C]/70">
                       {artDate}
                     </span>
 
                     <button 
                       onClick={() => onNavigateToArticle ? onNavigateToArticle(article.slug || article.id) : (onNavigateToNewsletter && onNavigateToNewsletter())}
-                      className="font-display text-[10px] uppercase font-bold tracking-widest text-[#1A2F24] group-hover:text-[#8B5A44] flex items-center gap-1 cursor-pointer transition-colors"
+                      className="font-display text-[11px] uppercase font-bold tracking-widest text-[#1A2F24] group-hover:text-[#8B5A44] flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       {lang === "en" ? "READ DETAILED NOTE" : "阅读整期长文"} →
                     </button>
@@ -506,13 +432,10 @@ export default function AIPillarView({
         {/* SECTION 5: TOOLKITS SHOP */}
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="ai-toolkits">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#8B5A44] block mb-3">
-              05 / DIGITAL PUBLISHING
-            </span>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1A2F24]">
               {lang === "en" ? "AI Toolkits & n8n/Make blueprints" : "高阶自动化微型装备库"}
             </h2>
-            <p className="font-serif text-xs text-[#1C1C1C]/60 mt-2">
+            <p className="font-serif text-xs text-[#1C1C1C]/70 mt-2">
               {lang === "en" 
                 ? "Immediate download access to refined automation files and configuration scripts." 
                 : "一键获取已打包的 n8n蓝图、XML 模块包，即刻打通你的智能杠杆流水线"}
@@ -527,8 +450,7 @@ export default function AIPillarView({
               >
                 <div>
                   <div className="flex justify-between items-start mb-4">
-                    <span className="font-mono text-[9px] text-[#8B5A44] tracking-widest uppercase">{kit.type}</span>
-                    <span className="font-display text-sm font-bold text-[#1A2F24] bg-white px-2.5 py-1 rounded-sm border border-[#D8D2C6]/60">{kit.price}</span>
+                    <span className="font-mono text-[11px] text-[#8B5A44] tracking-widest uppercase">{kit.type}</span>
                   </div>
 
                   <h3 className="font-serif text-xl font-normal text-[#1A2F24] mb-3">
@@ -541,28 +463,8 @@ export default function AIPillarView({
                 </div>
 
                 <div className="border-t border-[#D8D2C6]/40 pt-4 flex flex-wrap justify-between items-center gap-4">
-                  <span className="font-mono text-[8px] text-[#1C1C1C]/40 flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-[#8B5A44]" /> SECURE DIGITAL CHECKOUT
-                  </span>
                   
-                  <button 
-                    onClick={() => {
-                      if (onPlayChime) onPlayChime();
-                      if (onAddToCart) {
-                        onAddToCart({
-                          id: (kit as any).id || "ai-toolkit-" + idx,
-                          title: kit.title,
-                          price: parseFloat(kit.price.replace(/[^0-9.]/g, "")) || 19.00,
-                          format: kit.type,
-                          cover: "https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png"
-                        });
-                      }
-                    }}
-                    className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-[10px] uppercase font-bold tracking-[0.15em] px-5 py-2.5 rounded-sm transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {lang === "en" ? "Purchase & Download" : "获取下载凭证"}
-                  </button>
+                  <NotOnSale lang={lang} />
                 </div>
               </div>
             ))}
@@ -580,7 +482,7 @@ export default function AIPillarView({
             </div>
 
             <div className="relative z-10 max-w-xl">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.25em] text-[#B69A6B] block mb-3">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-3">
                 {lang === "en" ? "AUTOMATE EXCELLENCE" : "卓越交付自动化"}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight mb-3">
@@ -614,14 +516,14 @@ export default function AIPillarView({
                     />
                     <button 
                       type="submit"
-                      className="bg-[#B69A6B] hover:bg-white hover:text-[#1A2F24] text-white font-display text-[10px] font-bold uppercase tracking-[0.25em] px-8 py-4 rounded-sm transition-all cursor-pointer whitespace-nowrap w-full sm:w-auto"
+                      className="bg-[#B69A6B] hover:bg-white hover:text-[#1A2F24] text-white font-display text-[11px] font-bold uppercase tracking-[0.12em] px-8 py-4 rounded-sm transition-all cursor-pointer whitespace-nowrap w-full sm:w-auto"
                     >
                       {lang === "en" ? "SUBSCRIBE" : "加入智枢"}
                     </button>
                   </div>
                   
                   <div className="flex flex-col gap-2 text-left">
-                    <span className="font-display text-[9px] uppercase tracking-wider text-white/50">
+                    <span className="font-display text-[11px] uppercase tracking-wider text-white/50">
                       {lang === "en" ? "Also interested in? (optional)" : "还对什么感兴趣？（可选）"}
                     </span>
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -637,7 +539,7 @@ export default function AIPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Body</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Mindfulness, health" : "正念，健康"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -652,7 +554,7 @@ export default function AIPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Tool</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "AI, workflows" : "AI，工作流"}</span>
                         </div>
                       </label>
                       <label className="flex items-start gap-2 cursor-pointer group">
@@ -667,7 +569,7 @@ export default function AIPillarView({
                         />
                         <div className="flex flex-col">
                           <span className="font-serif text-xs text-white group-hover:text-[#B69A6B] transition-colors">Capital</span>
-                          <span className="font-sans text-[9px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
+                          <span className="font-sans text-[11px] text-white/40">{lang === "en" ? "Wealth, long-term" : "财富，长期主义"}</span>
                         </div>
                       </label>
                     </div>

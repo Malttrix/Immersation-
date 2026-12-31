@@ -2,11 +2,13 @@ import { supabase } from "./supabase";
 
 export async function subscribeToSendfox(
   email: string,
-  options?: { pillar?: string; tags?: string[]; lists?: number[] }
+  options?: { pillar?: string; tags?: string[]; lists?: number[] },
+  /** The page shows its own message, so no browser dialog is needed. */
+  quiet = false
 ): Promise<boolean> {
   const cleanEmail = (email || "").trim();
   if (!cleanEmail || !cleanEmail.includes("@")) {
-    alert("Please enter a valid email address.");
+    if (!quiet) alert("Please enter a valid email address.");
     return false;
   }
 
@@ -58,11 +60,11 @@ export async function subscribeToSendfox(
     }
 
     console.error("SendFox API Error:", errorMsg);
-    alert("Subscription Notice: " + errorMsg);
+    if (!quiet) alert("Subscription Notice: " + errorMsg);
     return false;
   } catch (err: any) {
     console.error("Error calling /api/subscribe-sendfox endpoint:", err);
-    alert("Subscription Notice: " + (err?.message || "Network request failed. Please check your connection."));
+    if (!quiet) alert("Subscription Notice: " + (err?.message || "Network request failed. Please check your connection."));
     return false;
   }
 }

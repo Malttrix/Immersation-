@@ -293,7 +293,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
 
         <div className="hidden sm:flex items-center gap-2" id="listening-subtle-branding">
           <span className="w-1.5 h-1.5 rounded-full bg-[#1A2F24] animate-pulse"></span>
-          <span className="text-[9px] font-display font-semibold tracking-widest text-[#1C1C1C]/50 uppercase">
+          <span className="text-[11px] font-display font-semibold tracking-widest text-[#1C1C1C]/70 uppercase">
             IMMERSIVE HEARABLE INSIGHTS
           </span>
         </div>
@@ -338,7 +338,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
               {/* Center Core Disc displaying Speaker initials or play state */}
               <div className="w-24 h-24 rounded-full bg-[#1A2F24] text-[#FAF8F5] flex flex-col items-center justify-center shadow-lg border border-[#D8D2C6]/30 relative z-10" id="zen-ripple-core">
                 <Headphones className={`w-6 h-6 text-[#B69A6B] ${isPlaying ? "animate-bounce" : ""}`} />
-                <span className="text-[8px] font-mono tracking-widest text-[#FAF8F5]/60 mt-2 uppercase">
+                <span className="text-[11px] font-mono tracking-widest text-[#FAF8F5]/60 mt-2 uppercase">
                   {activeTrack.typeLabel[lang]}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
 
             {/* Playing Title & Speaker */}
             <div className="text-center max-w-lg mt-4 relative z-10">
-              <span className="font-display text-[9px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] mb-2 block">
+              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] mb-2 block">
                 {activeTrack.typeLabel[lang]} ｜ {activeTrack.speaker[lang]}
               </span>
               <h2 className="font-serif text-lg md:text-xl font-normal text-[#1A2F24] tracking-tight leading-snug">
@@ -359,7 +359,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
 
             {/* Custom Interactive Wave progress slider */}
             <div className="w-full mt-8 relative z-10" id="progress-container">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#1C1C1C]/50 mb-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#1C1C1C]/70 mb-2">
                 <span>{formatTime(currentTimeSec)}</span>
                 <span className="italic flex items-center gap-1">
                   {isPlaying ? (lang === "en" ? "Live Drone Playing" : "舒缓共鸣音启动中") : ""}
@@ -394,7 +394,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
                   setPlaybackRate(speeds[nextIdx]);
                   onPlayChime();
                 }}
-                className="text-[10px] font-mono font-bold text-[#1C1C1C]/50 hover:text-[#1C1C1C] border border-[#D8D2C6] px-3 py-1 rounded-full bg-[#FAF8F5]/30"
+                className="text-[11px] font-mono font-bold text-[#1C1C1C]/70 hover:text-[#1C1C1C] border border-[#D8D2C6] px-3 py-1 rounded-full bg-[#FAF8F5]/30"
                 title="Change Playback Speed"
               >
                 {playbackRate.toFixed(2)}x
@@ -404,7 +404,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
               <div className="flex items-center gap-5">
                 <button
                   onClick={() => handleSkip(-15)}
-                  className="p-2 rounded-full border border-[#D8D2C6]/60 text-[#1C1C1C]/60 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/20 transition-all"
+                  className="p-2 rounded-full border border-[#D8D2C6]/60 text-[#1C1C1C]/70 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/20 transition-all"
                   title="Backward 15s"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -421,7 +421,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
 
                 <button
                   onClick={() => handleSkip(15)}
-                  className="p-2 rounded-full border border-[#D8D2C6]/60 text-[#1C1C1C]/60 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/20 transition-all"
+                  className="p-2 rounded-full border border-[#D8D2C6]/60 text-[#1C1C1C]/70 hover:text-[#8B5A44] hover:bg-[#E8DDCF]/20 transition-all"
                   title="Forward 15s"
                 >
                   <FastForward className="w-4 h-4" />
@@ -430,7 +430,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
 
               {/* Volume sliders */}
               <div className="flex items-center gap-2 group/volume relative">
-                <Volume2 className="w-4 h-4 text-[#1C1C1C]/50" />
+                <Volume2 className="w-4 h-4 text-[#1C1C1C]/70" />
                 <input
                   type="range"
                   min="0"
@@ -451,7 +451,7 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
           
           {/* Section A: Selection List */}
           <div className="bg-[#FAF8F5] border border-[#D8D2C6]/70 p-5 rounded-sm" id="playlist-box">
-            <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8B5A44] mb-3 block">
+            <span className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B5A44] mb-3 block">
               {lang === "en" ? "KNOWLEDGE SESSIONS" : "精选音频课目档案"}
             </span>
             <div className="space-y-3.5">
@@ -473,10 +473,10 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-center">
-                        <span className={`text-[8px] font-display font-semibold tracking-wider ${isActive ? "text-[#B69A6B]" : "text-[#8B5A44]/60"}`}>
+                        <span className={`text-[11px] font-display font-semibold tracking-wider ${isActive ? "text-[#B69A6B]" : "text-[#8B5A44]/60"}`}>
                           {track.typeLabel[lang]}
                         </span>
-                        <span className={`text-[10px] font-mono ${isActive ? "text-[#FAF8F5]/50" : "text-[#1C1C1C]/40"}`}>
+                        <span className={`text-[11px] font-mono ${isActive ? "text-[#FAF8F5]/50" : "text-[#1C1C1C]/70"}`}>
                           {track.duration}
                         </span>
                       </div>
@@ -493,10 +493,10 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
           {/* Section B: Synchronized Read-Along Transcript */}
           <div className="bg-[#FAF8F5] border border-[#D8D2C6]/70 p-6 rounded-sm flex-1 flex flex-col max-h-[300px]" id="transcript-box">
             <div className="flex items-center justify-between border-b border-[#D8D2C6]/40 pb-3 mb-3">
-              <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8B5A44]">
+              <span className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B5A44]">
                 {lang === "en" ? "READ-ALONG TRANSCRIPT" : "中英对照同步聆听室随附讲义"}
               </span>
-              <BookOpen className="w-3.5 h-3.5 text-[#1C1C1C]/40" />
+              <BookOpen className="w-3.5 h-3.5 text-[#1C1C1C]/70" />
             </div>
 
             {/* Scrollable list of text fragments */}
@@ -509,17 +509,17 @@ export default function ListeningRoomView({ lang, onBackToHome, onPlayChime }: L
                     className={`transition-all duration-300 border-l-2 pl-3 ${
                       isActive
                         ? "border-[#8B5A44] bg-[#E8DDCF]/20 text-[#1C1C1C] font-semibold scale-[1.01]"
-                        : "border-transparent text-[#1C1C1C]/45 font-normal"
+                        : "border-transparent text-[#1C1C1C]/70 font-normal"
                     }`}
                   >
-                    <span className="text-[10px] font-mono opacity-50 block">{fragment.timestamp}</span>
+                    <span className="text-[11px] font-mono opacity-50 block">{fragment.timestamp}</span>
                     <p className="font-serif text-xs leading-relaxed mt-0.5">{fragment.text}</p>
                   </div>
                 );
               })}
             </div>
 
-            <div className="pt-3 border-t border-[#D8D2C6]/30 text-[9px] font-sans italic text-[#1C1C1C]/40 text-center">
+            <div className="pt-3 border-t border-[#D8D2C6]/30 text-[11px] font-sans italic text-[#1C1C1C]/70 text-center">
               {lang === "en" ? "Audio synchronized with Web Audio synthesizers." : "音频播放状态由智枢阁自主计算逻辑驱动。"}
             </div>
           </div>

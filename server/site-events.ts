@@ -21,6 +21,14 @@ export function cleanEvent(body: any) {
   };
 }
 
+/** Server-side facts (payment, delivery). Failures are logged and never affect the customer. */
+export async function recordServerEvent(db: SupabaseClient | null, name: 'purchase_confirmed' | 'delivery_opened' | 'delivery_failed', item: string) {
+  try {
+    const { error } = await db!.from('site_events').insert({ name, path: '/api', item: token(item, 160), source: 'server', viewport: null, lang: 'en' });
+    if (error) console.error('Site event not stored', { code: error.code });
+  } catch { console.error('Site event not stored'); }
+}
+
 export function mountSiteEvents(app: Express, db: SupabaseClient | null, requireAdmin: RequestHandler) {
   // Per-instance ceiling. It protects the table from a runaway client, and needs no visitor identifier.
   let windowStart = 0, count = 0;
