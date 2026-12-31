@@ -1875,8 +1875,8 @@ export default function App() {
         <footer id="main-footer" className={`site-footer ${activeView === "home" || hasNextPage(activeView, activeArticleSlug) ? "over-night" : ""}`}>
           <Ridge seed={83} color="#1A2F24" className="site-footer-ridge" />
           <div className="ix-wrap site-footer-grid">
-            <div>
-              <img src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png" alt="Immersation｜智枢阁" width="190" height="48" loading="lazy" referrerPolicy="no-referrer" />
+            <div className="site-logo-foot">
+              <img onError={e => { e.currentTarget.style.display = "none"; }} src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png" alt="Immersation｜智枢阁" width="190" height="48" loading="lazy" referrerPolicy="no-referrer" />
               <p>{footerContent.subSlogan[lang]}</p>
               <small>{footerContent.affiliation[lang]}</small>
             </div>
