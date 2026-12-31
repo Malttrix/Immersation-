@@ -1725,7 +1725,7 @@ export default function App() {
           lang={lang}
           selectedBookId={selectedReadingBookId}
           unlockedBookIds={unlockedBookIds}
-          booksData={books}
+          booksData={books.map(mergeProduct)}
           onUnlockBook={buyBook}
           onBackToHome={() => {
             setActiveView(lastNonRoomView);
@@ -1746,7 +1746,7 @@ export default function App() {
       ) : activeView === "digital-publishing" ? (
         <DigitalPublishingView
           lang={lang}
-          books={books}
+          books={books.map(mergeProduct)}
           onBackToHome={() => {
             setActiveView("home");
             window.scrollTo({ top: 0, behavior: "smooth" });

@@ -253,6 +253,11 @@ export default function ReadingRoomView({
   
   const [activeBookId, setActiveBookId] = useState<string>(selectedBookId || activeProductBooks[0].id);
   const [currentPageIndex, setCurrentPageIndex] = useState<number>(0);
+  // The catalogue arrives after the first render; move off a volume that isn't in it.
+  const catalogueIds = activeProductBooks.map(b => b.id).join();
+  useEffect(() => {
+    if (!activeProductBooks.some(b => b.id === activeBookId)) setActiveBookId(activeProductBooks[0].id);
+  }, [catalogueIds, activeBookId]);
   const flipBookRef = React.useRef<any>(null);
   const [readingTheme, setReadingTheme] = useState<"soft-paper" | "warm-sand" | "vintage-linen">("soft-paper");
   const [fontSize, setFontSize] = useState<"normal" | "large" | "extra-large">("normal");
