@@ -1,4 +1,5 @@
 import NotOnSale from "./NotOnSale";
+import { NightValley, StoryRows, TopicField } from "./fx/Bands";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -260,37 +261,8 @@ export default function AIPillarView({
         </div>
 
         {/* SECTION 3: KEY TOPICS GRID */}
-        <div className="mb-24" id="ai-topics">
-          <div className="text-center max-w-xl mx-auto mb-16">
-            <motion.h2 
-              variants={itemVariants}
-              className="font-serif text-2xl sm:text-3xl text-[#1A2F24]"
-            >
-              {lang === "en" ? "AI & Automation Key Topics" : "六大智能自动化构件"}
-            </motion.h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {topics.map((topic, index) => (
-              <motion.div 
-                key={index}
-                variants={itemVariants}
-                className="bg-white/40 border border-[#D8D2C6]/60 hover:border-[#1A2F24] rounded-sm p-8 transition-all duration-300 hover:shadow-md flex flex-col justify-between group h-64"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-full bg-white border border-[#D8D2C6]/60 flex items-center justify-center mb-6 group-hover:border-[#1A2F24] transition-colors">
-                    {topic.icon}
-                  </div>
-                  <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-                    {topic.title[lang]}
-                  </h3>
-                  <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed">
-                    {topic.desc[lang]}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        <div id="ai-topics">
+          <TopicField id="tool" lang={lang} heading={lang === "en" ? "AI & Automation Key Topics" : "六大智能自动化构件"} topics={topics} />
         </div>
 
         {/* SECTION 6: WORKFLOW BLUEPRINTS (INTERACTIVE TAB) */}
@@ -376,57 +348,7 @@ export default function AIPillarView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {toolArticles.map((article) => {
-              const artTitle = typeof article.title === "object" && article.title !== null ? (article.title[lang] || article.title.en || article.title.zh) : (article.title || "");
-              const artExcerpt = typeof article.excerpt === "object" && article.excerpt !== null ? (article.excerpt[lang] || article.excerpt.en || article.excerpt.zh) : (article.excerpt || "");
-              const artCategory = article.category ? (typeof article.category === "object" && article.category !== null ? (article.category[lang] || article.category.en) : article.category) : "AI & TOOLS";
-              const artDate = article.date ? (typeof article.date === "object" && article.date !== null ? (article.date[lang] || article.date.en) : article.date) : "";
-              const artReadTime = article.readTime ? (typeof article.readTime === "object" && article.readTime !== null ? (article.readTime[lang] || article.readTime.en) : article.readTime) : "";
-
-              return (
-                <div 
-                  key={article.id || article.slug}
-                  className="bg-white/40 border border-[#D8D2C6]/60 rounded-sm p-8 flex flex-col justify-between hover:border-[#1A2F24] transition-all duration-300 shadow-sm hover:shadow-md group"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-display text-[11px] uppercase font-bold tracking-wider text-[#8B5A44] bg-[#8B5A44]/10 px-2 py-0.5 rounded-xs">
-                        {artCategory}
-                      </span>
-                      {artReadTime && (
-                        <span className="font-mono text-[11px] text-[#1C1C1C]/70 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#8B5A44]" />
-                          {artReadTime}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-serif text-xl font-normal text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors mb-3 leading-snug">
-                      {artTitle}
-                    </h3>
-
-                    <p className="font-serif text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed mb-6 line-clamp-3">
-                      {artExcerpt}
-                    </p>
-                  </div>
-
-                  <div className="border-t border-[#D8D2C6]/30 pt-4 flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-[#1C1C1C]/70">
-                      {artDate}
-                    </span>
-
-                    <button 
-                      onClick={() => onNavigateToArticle ? onNavigateToArticle(article.slug || article.id) : (onNavigateToNewsletter && onNavigateToNewsletter())}
-                      className="font-display text-[11px] uppercase font-bold tracking-widest text-[#1A2F24] group-hover:text-[#8B5A44] flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      {lang === "en" ? "READ DETAILED NOTE" : "阅读整期长文"} →
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <StoryRows lang={lang} stories={toolArticles.map((a: any) => ({ ...a, key: String(a.slug || a.id), href: `/articles/${a.slug || a.id}`, onOpen: () => onNavigateToArticle ? onNavigateToArticle(a.slug || a.id) : onNavigateToNewsletter?.() }))} />
         </div>
 
         {/* SECTION 5: TOOLKITS SHOP */}
@@ -472,14 +394,8 @@ export default function AIPillarView({
         </div>
 
         {/* SECTION 7: NEWSLETTER CTA */}
-        <div className="newsletter-container-box rounded-sm overflow-hidden" id="subscribe-cta-section">
-          <div className="bg-[#1A2F24] text-[#F4F1EB] p-8 md:p-12 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="absolute inset-0 opacity-[0.03] select-none pointer-events-none">
-              <svg viewBox="0 0 100 100" className="w-full h-full text-[#F4F1EB]" fill="currentColor">
-                <path d="M10,90 Q30,60 15,30 Q35,50 40,90 Z" />
-                <path d="M50,90 Q65,40 50,10 Q70,30 80,90 Z" />
-              </svg>
-            </div>
+        <div className="signup-band bleed" id="subscribe-cta-section"><NightValley />
+          <div className="signup-in flex flex-col lg:flex-row items-center justify-between gap-10">
 
             <div className="relative z-10 max-w-xl">
               <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-3">

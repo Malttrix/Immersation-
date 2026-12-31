@@ -1,630 +1,141 @@
-import { motion } from "motion/react";
-import { 
-  ArrowLeft, 
-  Compass, 
-  Sparkles, 
-  Layers, 
-  ShieldCheck, 
-  Clock, 
-  Flame, 
-  CircleDot, 
-  Cpu, 
-  Coins, 
-  BookOpen, 
-  Workflow, 
-  Bookmark, 
-  Volume2
-} from "lucide-react";
-import { aboutContent } from "../aboutData";
+import { useRef, type CSSProperties } from "react";
+import PillarMark, { MARKS, type PillarId } from "./fx/PillarMark";
+import Ridge from "./fx/Ridge";
+import { reducedMotion } from "./fx/InkLandscape";
+import { useSectionProgress } from "./fx/useScrollFX";
 
-interface AboutViewProps {
-  lang: "en" | "zh";
-  onBackToHome: () => void;
-  onPlayChime?: () => void;
+type Lang = "en" | "zh";
+const t = (lang: Lang, en: string, zh: string) => (lang === "en" ? en : zh);
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const IDS: PillarId[] = ["body", "tool", "capital"];
+
+const STEPS = {
+  en: [
+    ["Mindfulness Health & Longevity", "Sleep, recovery, focus and a settled nervous system. A stable body allows clear thinking."],
+    ["AI Automation", "Workflows, prompts and tools that take repeated work away. Intelligent leverage allows better work."],
+    ["Wealth Cognition", "Judgment about money, risk, value and time. Long-term capital thinking allows value to compound."],
+  ],
+  zh: [
+    ["正念健康与长寿管理", "睡眠、恢复、专注与平稳的神经系统。稳定的身体，让思考清晰。"],
+    ["AI 自动化", "以工作流、提示词与工具承担重复劳动。智能杠杆，让工作更好。"],
+    ["财富认知", "关于金钱、风险、价值与时间的判断。长期资本思维，让价值累积。"],
+  ],
+};
+
+/** The three marks are drawn by one line, then slide together into a single system. */
+function System({ lang }: { lang: Lang }) {
+  const box = useRef<HTMLElement>(null);
+  useSectionProgress(box, raw => {
+    const el = box.current!, still = reducedMotion() || innerWidth < 640, p = still ? 0 : raw;
+    const join = clamp((p - 0.72) / 0.16), e = join * join * (3 - 2 * join);
+    el.dataset.step = still ? "all" : p < 0.24 ? "0" : p < 0.48 ? "1" : p < 0.72 ? "2" : "3";
+    IDS.forEach((id, i) => {
+      const g = el.querySelector<SVGGElement>(`[data-mark="${id}"]`)!, drawn = still ? 1 : clamp((p - i * 0.24 + 0.04) / 0.2);
+      // Triangle inside circle inside square, around one point.
+      const size = 1 + ([1.02, 1.42, 0.68][i] - 1) * e, cx = i * 120 + 60 + (1 - i) * 120 * e, cy = 60 - (id === "capital" ? 4 * e : 0);
+      g.setAttribute("transform", `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${size.toFixed(4)}) translate(-60 -60)`);
+      g.style.setProperty("--drawn", drawn.toFixed(3)); g.style.setProperty("--thread", (1 - e).toFixed(3));
+      g.style.setProperty("--ink", (still ? 1 : 0.22 + 0.78 * clamp(drawn * 2.4)).toFixed(3));
+    });
+    el.style.setProperty("--join", e.toFixed(3)); el.style.setProperty("--thread", (1 - e).toFixed(3));
+  });
+  return (
+    <section ref={box} className="system" data-step="0">
+      <div className="system-stage">
+        <h2>{t(lang, "The brand is built on three core pillars: Mindfulness Health & Longevity, AI Automation, and Wealth Cognition.", "品牌建立在三大核心支柱之上：正念健康与长寿管理、AI 自动化与财富认知。")}</h2>
+        <svg className="system-art" viewBox="-16 -26 392 172" aria-hidden="true">
+          <circle className="system-sun" cx="180" cy="64" r="9" />
+          <defs>{IDS.map(id => <g key={id}>
+            <clipPath id={`sy-${id}-l`}><rect x="-20" y="-20" width="80" height="160" /></clipPath><clipPath id={`sy-${id}-r`}><rect x="60" y="-20" width="80" height="160" /></clipPath>
+            <mask id={`sy-${id}-s`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff" /><path d={MARKS[id].line} className="system-cut" clipPath={`url(#sy-${id}-l)`} /></mask>
+            <mask id={`sy-${id}-n`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff" /><path d={MARKS[id].shape} fill="none" stroke="#000" strokeWidth="15" clipPath={`url(#sy-${id}-r)`} /></mask>
+          </g>)}</defs>
+          {IDS.map((id, i) => (
+            <g key={id} data-mark={id} transform={`translate(${i * 120} 0)`}>
+              <g mask={`url(#sy-${id}-s)`}><path d={MARKS[id].shape} className="system-shape" /></g>
+              <g mask={`url(#sy-${id}-n)`}><path d={MARKS[id].line.replace("M0 ", "M-0.6 ")} pathLength={1} className="system-line" /></g>
+              <circle cx={MARKS[id].dot[0]} cy={MARKS[id].dot[1]} r="6" className="system-dot" />
+            </g>
+          ))}
+        </svg>
+        <div className="system-words">
+          {STEPS[lang].map(([title, text], i) => <div key={title} data-at={i}><h3>{title}</h3><p>{text}</p></div>)}
+          <p data-at="3" className="system-whole">{t(lang, "Together, these pillars form a complete personal intelligence system for the modern individual: a system for the body, the tools, and capital thinking.", "三大支柱共同构成现代个体完整的个人智能系统：一套关于身体、工具与资本思维的系统。")}</p>
+        </div>
+      </div>
+    </section>
+  );
 }
 
-export default function AboutView({ lang, onBackToHome, onPlayChime }: AboutViewProps) {
-  const content = aboutContent;
+const DOORS: { id: PillarId; href: string; en: [string, string]; zh: [string, string] }[] = [
+  { id: "tool", href: "/pillars/ai-automation", en: ["I have too much to do", "Reclaim time. Hand repeated work to workflows you understand."], zh: ["我事情太多", "收回时间：把重复工作交给你看得懂的流程。"] },
+  { id: "body", href: "/pillars/mindfulness-health-longevity", en: ["I’m running on empty", "Restore energy. Start with sleep, recovery and attention."], zh: ["我精力透支", "恢复能量：从睡眠、恢复与专注开始。"] },
+  { id: "capital", href: "/pillars/wealth-cognition", en: ["I’m unsure about money", "Build long-term value. Learn to weigh risk, value and time."], zh: ["我对金钱没有把握", "建立长期价值：学会权衡风险、价值与时间。"] },
+];
 
-  const containerVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 1, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.22, 1, 0.36, 1] as const
-      }
-    }
-  };
-
-  // Maps pillars to icons
-  const getPillarIcon = (id: string) => {
-    switch (id) {
-      case "about-body":
-        return <CircleDot className="w-8 h-8 text-[#8B5A44]" />;
-      case "about-tool":
-        return <Cpu className="w-8 h-8 text-[#1A2F24]" />;
-      case "about-capital":
-        return <Coins className="w-8 h-8 text-[#B69A6B]" />;
-      default:
-        return <Compass className="w-8 h-8 text-[#1C1C1C]" />;
-    }
-  };
-
+function Doors({ lang }: { lang: Lang }) {
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="pt-14 pb-24 max-w-7xl mx-auto px-6 md:px-12 relative z-10"
-      id="about-view-container"
-    >
-      {/* Back Button */}
+    <section className="doors">
+      <h2 className="ix-wrap">{t(lang, "Where are you today?", "此刻的你，处在哪里？")}</h2>
+      {DOORS.map(d => (
+        <a key={d.id} href={d.href} className={`door is-${d.id}`}>
+          <span className="ix-wrap"><PillarMark id={d.id} className="door-mark" /><strong>{d[lang][0]}</strong><span>{d[lang][1]}</span></span>
+        </a>
+      ))}
+    </section>
+  );
+}
 
+function Name({ lang }: { lang: Lang }) {
+  const box = useRef<HTMLElement>(null);
+  useSectionProgress(box, p => {
+    const el = box.current!, wide = innerWidth >= 640, v = reducedMotion() ? 1 : clamp((p - 0.08) / 0.5);
+    const e = v * v * (3 - 2 * v), [a, b] = ["sion", "sen"].map(k => el.querySelector<HTMLElement>(`[data-part=${k}]`)!.scrollWidth);
+    el.style.setProperty("--fade", (1 - clamp((e - 0.55) / 0.45)).toFixed(3));
+    el.style.setProperty("--sion", `${(a * (1 - e)).toFixed(1)}px`); el.style.setProperty("--sen", `${(b * (1 - e)).toFixed(1)}px`);
+    el.style.setProperty("--gap", `${((1 - e) * (wide ? 0.22 : 0.08)).toFixed(3)}em`);
+  });
+  const glyphs = lang === "en"
+    ? [["智", "Intelligence", "Cognition, insight and judgment."], ["枢", "Hub", "The axis that connects body, tool and capital."], ["阁", "Chamber", "A place where knowledge is kept and refined."]]
+    : [["智", "智能", "认知、洞察与判断。"], ["枢", "中枢", "连接身体、工具与资本的核心。"], ["阁", "藏阁", "知识沉淀与精炼之所。"]];
+  return (
+    <section ref={box} className="name">
+      <Ridge seed={24} color="#1A2F24" className="name-top" />
+      <div className="name-stage">
+        <h2 className="sr-only">{t(lang, "What the name means", "名称的含义")}</h2>
+        <p className="name-word" aria-label="Immersion and Sensation make Immersation"><span aria-hidden="true">Immer<i data-part="sion">sion</i></span><span aria-hidden="true"><i data-part="sen">Sen</i>sation</span></p>
+        <p className="name-line">{t(lang, "Immersion is deep focus. Sensation is awareness of what you feel. Together: immersive awareness for personal evolution.", "Immersion 是深度专注，Sensation 是对感受的觉察。合而为一：为个人进化而生的沉浸式觉知。")}</p>
+        <ul>{glyphs.map(([g, name, text]) => <li key={g}><b lang="zh-Hans">{g}</b><strong>{name}</strong><span>{text}</span></li>)}</ul>
+      </div>
+      <Ridge seed={71} color="#F4F1EB" trees={false} className="name-end" />
+    </section>
+  );
+}
 
-      {/* Hero Header Section */}
+const VALUES = {
+  en: [["Depth over noise", "Structure and long-term use come before trends."], ["Calm intelligence", "We write to help you think, never to alarm you."], ["System thinking", "Health, AI and wealth affect each other, so we treat them together."], ["Human-centered AI", "AI should cut repeated work and give your attention back."], ["Long-term assets", "Each essay or guide should still be useful when you return to it."], ["Editorial integrity", "Researched, structured and corrected when we’re wrong."]],
+  zh: [["深度高于噪音", "结构与长期价值，先于一时热点。"], ["冷静的智慧", "写作是为了帮助思考，而不是制造焦虑。"], ["系统化思维", "健康、AI 与财富彼此影响，因此放在一起看待。"], ["以人为本的 AI", "AI 应减少重复劳动，把注意力还给你。"], ["长期资产思维", "每篇文章与指南，再次翻开时仍应有用。"], ["编辑型信任", "经过研究、结构清晰，有错必改。"]],
+};
 
-
-      {/* Name Origins Block - Side by Side Bento Grid */}
-      <section className="mb-24" id="section-name-origins">
-        <motion.div variants={itemVariants} className="mb-12 border-b border-[#D8D2C6]/60 pb-4">
-          <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight">
-            {lang === "en" ? "Nomenclature & Philosophy" : "品牌命名内涵与释义"}
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12" id="origins-grid">
-          {/* Immersation (EN) */}
-          <motion.div 
-            variants={itemVariants}
-            className="bg-white/40 border border-[#D8D2C6] rounded-sm p-8 sm:p-10 flex flex-col justify-between shadow-xs hover:border-[#1A2F24]/40 transition-all duration-500"
-            id="origin-card-immersation"
-          >
-            <div>
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
-                {lang === "en" ? "BESPOKE NOMENCLATURE" : "专属命名释义"}
-              </span>
-              <h3 className="font-display text-2xl font-bold tracking-widest text-[#1A2F24] mb-4">
-                IMMERSATION
-              </h3>
-              <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed mb-8">
-                {content.immersationOrigin.summary[lang]}
-              </p>
-
-              <div className="space-y-6" id="immersation-parts-list">
-                {content.immersationOrigin.parts.map((part) => (
-                  <div key={part.key} className="flex gap-4 items-start" id={`part-${part.key}`}>
-                    <div className="bg-[#1A2F24]/5 rounded-sm px-3 py-1 font-mono text-xs font-bold text-[#1A2F24]">
-                      {part.key}
-                    </div>
-                    <div>
-                      <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#1C1C1C]">
-                        {part.label[lang]}
-                      </h4>
-                      <p className="font-sans text-xs text-[#1C1C1C]/70 leading-relaxed mt-1">
-                        {part.meaning[lang]}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-[#D8D2C6]/40 pt-6 mt-8 flex items-center gap-2" id="immersation-origin-footer">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1A2F24]"></span>
-              <span className="font-serif italic text-xs text-[#8B5A44]">
-                {lang === "en" ? "Immersion + Sensation = Systems Conscious Alignment" : "深度沉浸 + 觉知感知 = 心智系统的自适应对齐"}
-              </span>
-            </div>
-          </motion.div>
-
-          {/* 智枢阁 (ZH) */}
-          <motion.div 
-            variants={itemVariants}
-            className="bg-[#1A2F24] text-[#F4F1EB] rounded-sm p-8 sm:p-10 flex flex-col justify-between shadow-md"
-            id="origin-card-zhisu"
-          >
-            <div>
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#B69A6B] block mb-2">
-                {lang === "en" ? "ORIENTAL EXPRESSION" : "东方语境表达"}
-              </span>
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-wider text-[#F4F1EB] mb-4">
-                智枢阁
-              </h3>
-              <p className="font-serif text-xs sm:text-sm text-[#F4F1EB]/80 leading-relaxed mb-8">
-                {content.zhisuOrigin.summary[lang]}
-              </p>
-
-              <div className="space-y-6" id="zhisu-parts-list">
-                {content.zhisuOrigin.parts.map((part) => (
-                  <div key={part.key} className="flex gap-4 items-start" id={`zhisu-part-${part.key}`}>
-                    <div className="bg-[#F4F1EB]/10 rounded-sm px-2.5 py-1 font-serif text-xs font-bold text-[#B69A6B]">
-                      {part.key[0]}
-                    </div>
-                    <div>
-                      <h4 className="font-serif text-xs font-bold tracking-widest text-[#F4F1EB]">
-                        {part.key} — {part.label[lang]}
-                      </h4>
-                      <p className="font-sans text-xs text-[#F4F1EB]/70 leading-relaxed mt-1">
-                        {part.meaning[lang]}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-[#F4F1EB]/10 pt-6 mt-8 flex items-center gap-2" id="zhisu-origin-footer">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B69A6B]"></span>
-              <span className="font-serif italic text-xs text-[#B69A6B]">
-                {lang === "en" ? "Insight + Connecting Hub + High-grade Space" : "智能判断 + 中枢连接 + 高阶智识空间"}
-              </span>
-            </div>
-          </motion.div>
+export default function AboutView({ lang }: { lang: Lang; [key: string]: unknown }) {
+  return (
+    <main className="about">
+      <System lang={lang} />
+      <Doors lang={lang} />
+      <Name lang={lang} />
+      <section className="values ix-wrap">
+        <h2>{t(lang, "What guides every page", "每一页背后的准则")}</h2>
+        <dl>{VALUES[lang].map(([name, text], i) => <div key={name} style={{ "--i": i } as CSSProperties}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      </section>
+      <section className="mission">
+        <Ridge seed={91} color="#1A2F24" className="name-top" />
+        <i className="mission-sun" data-drift="0.12" />
+        <div className="ix-wrap">
+          <h2>{t(lang, "Our mission is to help future-ready individuals build a personal intelligence system for clearer living, smarter work, and long-term value creation.", "我们的使命，是帮助未来个体建立个人智能系统，更清醒地生活，更聪明地工作，更长期地创造价值。")}</h2>
+          <p>{t(lang, "We want to become a library of personal intelligence assets: not disposable posts, but knowledge you can return to for years.", "我们希望成为一座个人智能资产的图书馆：不是一次性的内容，而是多年后仍可重温的知识。")}</p>
+          <p className="mission-house">{t(lang, "Immersation｜智枢阁 is a knowledge brand by Malttrix｜梦萃.", "Immersation｜智枢阁 是 Malttrix｜梦萃 旗下的知识品牌。")}</p>
         </div>
       </section>
-
-      {/* Brand Philosophy Section: Stable Body, Intelligent Leverage, Long-Term Capital */}
-      <section className="mb-24 animate-fade-in" id="section-brand-philosophy-guide">
-        <motion.div variants={itemVariants} className="mb-12 border-b border-[#D8D2C6]/60 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-2">
-              {lang === "en" ? "THE CORE TRIAD" : "核心三维一体哲学"}
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight">
-              {lang === "en" ? "Philosophy Brand Guide" : "品牌核心哲学导览"}
-            </h2>
-          </div>
-          <p className="font-serif italic text-xs text-[#8B5A44] max-w-sm">
-            {lang === "en" 
-              ? "“A closed-loop system designed for sustainable self-directed evolution.”" 
-              : "“旨在实现可持续、自主进化的闭环心智运行系统。”"
-            }
-          </p>
-        </motion.div>
-
-        {/* Responsive Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12" id="brand-philosophy-grid">
-          
-          {/* Card 1: Stable Body */}
-          <motion.div
-            variants={itemVariants}
-            className="bg-white/50 border border-[#D8D2C6] border-t-4 border-t-[#8B5A44] rounded-sm p-8 flex flex-col justify-between hover:shadow-md transition-all duration-500 group relative"
-            id="philosophy-guide-body-card"
-          >
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#8B5A44]">
-                  {lang === "en" ? "01 / BODY" : "01 / 稳定身心"}
-                </span>
-                <div className="p-2 bg-[#8B5A44]/10 rounded-full text-[#8B5A44]">
-                  <CircleDot className="w-5 h-5" />
-                </div>
-              </div>
-
-              <h3 className="font-serif text-2xl font-normal text-[#1A2F24] tracking-tight mb-2">
-                {lang === "en" ? "Stable Body" : "稳定身心"}
-              </h3>
-              <p className="font-serif italic text-xs text-[#8B5A44] mb-4">
-                {lang === "en" ? "The Biological Vessel" : "生命底盘与硬件系统"}
-              </p>
-              
-              <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed mb-6">
-                {lang === "en" 
-                  ? "Your physical body and mental container are the primary processors of all intelligence. True leverage and compound interest are only achievable with a resilient, stable biological foundation. Sleep restoration, focus defense, and stress regulation act as our fundamental framework." 
-                  : "身体与心智容器是承载所有外部智能的硬件处理器。任何工作杠杆或资本复利，若建立在耗竭的体能与涣散的心智上，终将坍塌。我们通过睡眠重建、高效恢复与注意力保护，筑造不可动摇的底盘。"
-                }
-              </p>
-            </div>
-
-            <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-body-pillars">
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
-                {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
-              </span>
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5" id="guide-body-item-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B5A44]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Circadian Harmony & Sleep Restoration" : "昼夜节律调和与睡眠修复"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-body-item-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B5A44]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Deep Attention Protection" : "深度注意力保护与专注屏障"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-body-item-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B5A44]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Autonomic Nervous System Decompression" : "植物神经泄压与压力缓冲"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card 2: Intelligent Leverage */}
-          <motion.div
-            variants={itemVariants}
-            className="bg-white/50 border border-[#D8D2C6] border-t-4 border-t-[#1A2F24] rounded-sm p-8 flex flex-col justify-between hover:shadow-md transition-all duration-500 group relative"
-            id="philosophy-guide-tool-card"
-          >
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#1A2F24]">
-                  {lang === "en" ? "02 / LEVERAGE" : "02 / 智能放大"}
-                </span>
-                <div className="p-2 bg-[#1A2F24]/10 rounded-full text-[#1A2F24]">
-                  <Cpu className="w-5 h-5" />
-                </div>
-              </div>
-
-              <h3 className="font-serif text-2xl font-normal text-[#1A2F24] tracking-tight mb-2">
-                {lang === "en" ? "Intelligent Leverage" : "智能放大"}
-              </h3>
-              <p className="font-serif italic text-xs text-[#1A2F24] mb-4">
-                {lang === "en" ? "The Multiplier of Creative Force" : "认知工具与生产力杠杆"}
-              </p>
-              
-              <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed mb-6">
-                {lang === "en" 
-                  ? "Expanding human limits through systematic integration of AI and automated workflows. We do not chase temporary technology hypes; instead, we build highly specialized prompt frameworks, template engines, and automation pipelines that eliminate mechanical friction and elevate personal output." 
-                  : "驾驭智能中枢，将人类智慧与 AI 技术无缝融合。我们坚决抵制无休止的技术焦虑与追逐热点，提倡通过定制的 Prompt 体系、高度自动化的工作流模板、以及无摩擦的自动化节点，极致放大每一个个体的产能。"
-                }
-              </p>
-            </div>
-
-            <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-tool-pillars">
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
-                {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
-              </span>
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5" id="guide-tool-item-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1A2F24]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Custom Prompt Engineering & Smart Templates" : "高度定制 Prompt 与智能模板"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-tool-item-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1A2F24]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Automated Knowledge Pipelines" : "自动化知识加工与分发系统"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-tool-item-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1A2F24]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "System-Integrated Dashboards" : "无缝整合的个人智枢控制台"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card 3: Long-Term Capital */}
-          <motion.div
-            variants={itemVariants}
-            className="bg-white/50 border border-[#D8D2C6] border-t-4 border-t-[#B69A6B] rounded-sm p-8 flex flex-col justify-between hover:shadow-md transition-all duration-500 group relative"
-            id="philosophy-guide-capital-card"
-          >
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#B69A6B]">
-                  {lang === "en" ? "03 / CAPITAL" : "03 / 长期资本"}
-                </span>
-                <div className="p-2 bg-[#B69A6B]/10 rounded-full text-[#B69A6B]">
-                  <Coins className="w-5 h-5" />
-                </div>
-              </div>
-
-              <h3 className="font-serif text-2xl font-normal text-[#1A2F24] tracking-tight mb-2">
-                {lang === "en" ? "Long-Term Capital" : "长期资本"}
-              </h3>
-              <p className="font-serif italic text-xs text-[#B69A6B] mb-4">
-                {lang === "en" ? "The Compounding Compass" : "穿越周期的长期复利价值"}
-              </p>
-              
-              <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed mb-6">
-                {lang === "en" 
-                  ? "Cultivating an absolute, disciplined wealth cognitive system that is anti-fragile. Capital is not just liquid money, but also accumulated intellectual property, high-value reputation, and long-term habits. We build deep, patience-led judgment that effortlessly navigates market noise and compounds value." 
-                  : "构建具备强健心智抗噪力的长期价值判断系统。资本不仅是流动的金钱，更是沉淀的知识产权、信誉资产以及抗脆弱性的投资决策纪律。通过建立长期认知、理解行为金融学并保持克制，实现真正的跨周期复利。"
-                }
-              </p>
-            </div>
-
-            <div className="border-t border-[#D8D2C6]/40 pt-5 mt-4" id="philosophy-guide-capital-pillars">
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-3">
-                {lang === "en" ? "SYSTEM MODULES" : "系统模块"}
-              </span>
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5" id="guide-capital-item-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B69A6B]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Cognitive Arbitrage Frameworks" : "穿越周期的资产配置与决策纪律"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-capital-item-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B69A6B]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "IP & Knowledge Capitalization" : "版权、知识产品等高溢价资产化"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5" id="guide-capital-item-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B69A6B]"></span>
-                  <span className="font-sans text-xs text-[#1C1C1C]/80 font-medium">
-                    {lang === "en" ? "Behavioral Finance Shields" : "剔除贪婪与恐惧的心智防线"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-        </div>
-
-        {/* Dynamic Integration Loop Visualizer block */}
-        <motion.div 
-          variants={itemVariants} 
-          className="bg-gradient-to-r from-[#8B5A44]/5 via-[#1A2F24]/5 to-[#B69A6B]/5 border border-[#D8D2C6]/60 rounded-sm p-6 sm:p-8 relative overflow-hidden"
-          id="philosophy-loop-visualizer"
-        >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#D8D2C6]/20 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none"></div>
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
-            <div className="max-w-xl text-left">
-              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#1A2F24] mb-2">
-                {lang === "en" ? "THE SYNERGISTIC SELF-EVOLVING LOOP" : "协同进化自循环系统"}
-              </h4>
-              <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                {lang === "en" 
-                  ? "Stable Body functions as your biological host CPU, protecting attention; Intelligent Leverage converts that focused energy into multi-fold professional productivity; and Long-Term Capital secures those outputs as timeless capital assets that fund and protect the host. Together, they create a perfect self-sustaining vector."
-                  : "稳定身心作为生物处理核心提供纯净、丰沛的注意力容器；智能放大利用 AI 和自动化工具将专注力转化为高倍率的创造力产出；长期资本则将这些产出结晶为穿越周期的智识与财务资产，进而提供财务安全，反哺并滋养更稳定的身心状态。三者交互形成强劲的正向增强环路。"
-                }
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-4 border border-[#D8D2C6] bg-white/50 rounded-sm p-4 w-full lg:w-auto" id="philosophy-loop-indicators">
-              <div className="text-center px-4" id="loop-indicator-body">
-                <span className="font-display text-[11px] font-bold text-[#8B5A44] block">
-                  {lang === "en" ? "BODY" : "稳定身心"}
-                </span>
-                <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Protects Focus" : "守护注意力底盘"}</span>
-              </div>
-              <div className="text-[#D8D2C6] font-mono text-xs select-none">→</div>
-              <div className="text-center px-4" id="loop-indicator-leverage">
-                <span className="font-display text-[11px] font-bold text-[#1A2F24] block">
-                  {lang === "en" ? "LEVERAGE" : "智能放大"}
-                </span>
-                <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Multiplies Output" : "放大创造力产出"}</span>
-              </div>
-              <div className="text-[#D8D2C6] font-mono text-xs select-none">→</div>
-              <div className="text-center px-4" id="loop-indicator-capital">
-                <span className="font-display text-[11px] font-bold text-[#B69A6B] block">
-                  {lang === "en" ? "CAPITAL" : "长期资本"}
-                </span>
-                <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">{lang === "en" ? "Safeguards Life" : "资产化反哺身心"}</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* The Three Pillars Bento Grid Section */}
-      <section className="mb-24" id="section-three-pillars">
-        <motion.div variants={itemVariants} className="mb-12 border-b border-[#D8D2C6]/60 pb-4">
-          <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight">
-            {content.threePillars.title[lang]}
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8" id="three-pillars-grid">
-          {content.threePillars.pillars.map((pillar) => (
-            <motion.div
-              variants={itemVariants}
-              key={pillar.id}
-              className="bg-white/40 border border-[#D8D2C6] rounded-sm p-8 flex flex-col justify-between hover:border-[#8B5A44]/40 transition-all duration-500 relative overflow-hidden group shadow-xs"
-              id={`pillar-card-${pillar.id}`}
-            >
-              {/* Pillar top indicator */}
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <span className="font-display text-[11px] uppercase font-bold tracking-widest text-[#8B5A44]">
-                    {pillar.name[lang]}
-                  </span>
-                  <div className="p-2.5 bg-[#F4F1EB] rounded-full">
-                    {getPillarIcon(pillar.id)}
-                  </div>
-                </div>
-
-                <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24] tracking-tight mb-2">
-                  {pillar.title[lang]}
-                </h3>
-                <p className="font-serif italic text-xs text-[#8B5A44] mb-4">
-                  {pillar.subtitle[lang]}
-                </p>
-
-                {/* Specific items */}
-                <ul className="space-y-3 my-6 border-t border-[#D8D2C6]/40 pt-6" id={`items-list-${pillar.id}`}>
-                  {pillar.items.map((item, idx) => (
-                    <li key={idx} className="flex gap-2 items-center text-xs text-[#1C1C1C]/75 font-sans" id={`item-${pillar.id}-${idx}`}>
-                      <span className="w-1 h-1 rounded-full bg-[#1A2F24]/60"></span>
-                      {item[lang]}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Brand commitment */}
-              <div className="bg-[#1A2F24]/5 border-t border-[#D8D2C6]/40 p-5 rounded-sm mt-4" id={`commitment-${pillar.id}`}>
-                <span className="font-display text-[11px] uppercase font-bold tracking-[0.15em] text-[#1C1C1C]/70 block mb-1">
-                  {lang === "en" ? "PILLAR COMMITMENT" : "支柱承诺"}
-                </span>
-                <p className="font-serif text-xs text-[#1C1C1C]/80 leading-relaxed font-normal">
-                  {pillar.commitment[lang]}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Mission & Vision & Core Concept Slabs */}
-      <section className="mb-24 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12" id="section-mission-vision">
-        {/* Mission */}
-        <motion.div 
-          variants={itemVariants}
-          className="bg-white/40 border border-[#D8D2C6] rounded-sm p-8 sm:p-10 shadow-xs hover:border-[#1A2F24]/40 transition-all duration-500 flex gap-6 items-start"
-          id="card-mission"
-        >
-          <div className="p-3 bg-[#8B5A44]/10 rounded-sm">
-            <BookOpen className="w-6 h-6 text-[#8B5A44]" />
-          </div>
-          <div>
-            <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24] tracking-tight mb-4">
-              {content.missionVision.mission.title[lang]}
-            </h3>
-            <p className="font-serif text-sm text-[#1C1C1C]/80 leading-relaxed ink-text">
-              {content.missionVision.mission.text[lang]}
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Vision */}
-        <motion.div 
-          variants={itemVariants}
-          className="bg-white/40 border border-[#D8D2C6] rounded-sm p-8 sm:p-10 shadow-xs hover:border-[#1A2F24]/40 transition-all duration-500 flex gap-6 items-start"
-          id="card-vision"
-        >
-          <div className="p-3 bg-[#1A2F24]/10 rounded-sm">
-            <Workflow className="w-6 h-6 text-[#1A2F24]" />
-          </div>
-          <div>
-            <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#1A2F24] tracking-tight mb-4">
-              {content.missionVision.vision.title[lang]}
-            </h3>
-            <p className="font-serif text-sm text-[#1C1C1C]/80 leading-relaxed ink-text">
-              {content.missionVision.vision.text[lang]}
-            </p>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Philosophy Slabs: System over fragments */}
-      <section className="mb-24" id="section-philosophy">
-        <motion.div 
-          variants={itemVariants}
-          className="text-center max-w-3xl mx-auto mb-16"
-          id="philosophy-header"
-        >
-          <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#8B5A44] block mb-3">
-            {lang === "en" ? "CORE PHILOSOPHY" : "核心哲学体系"}
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight mb-4">
-            {content.philosophy.title[lang]}
-          </h2>
-          <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/75 leading-relaxed">
-            {content.philosophy.subtitle[lang]}
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8" id="philosophy-cards-container">
-          {content.philosophy.cards.map((card, idx) => (
-            <motion.div
-              variants={itemVariants}
-              key={idx}
-              className="bg-white/40 border border-[#D8D2C6] rounded-sm p-8 flex flex-col gap-4 shadow-xs"
-              id={`philosophy-card-${idx}`}
-            >
-              <div className="font-mono text-xs font-bold text-[#8B5A44]">
-                0{idx + 1}
-              </div>
-              <h3 className="font-serif text-lg font-normal text-[#1A2F24] tracking-tight">
-                {card.title[lang]}
-              </h3>
-              <p className="font-sans text-xs text-[#1C1C1C]/75 leading-relaxed">
-                {card.desc[lang]}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Connection with Mother Ecosystem Malttrix */}
-      <section className="mb-24" id="section-ecosystem-connection">
-        <motion.div 
-          variants={itemVariants}
-          className="bg-gradient-to-br from-[#E8DDCF]/40 to-[#D8D2C6]/40 border border-[#D8D2C6] rounded-sm p-8 sm:p-12 shadow-sm"
-          id="malttrix-connection-card"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] block mb-2">
-                {lang === "en" ? "BRAND AFFILIATION" : "母品牌生态"}
-              </span>
-              <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2F24] tracking-tight mb-4">
-                {content.malttrix.title[lang]}
-              </h3>
-              <p className="font-sans text-xs sm:text-sm text-[#1C1C1C]/75 leading-relaxed max-w-3xl">
-                {content.malttrix.desc[lang]}
-              </p>
-            </div>
-            <div className="lg:col-span-4 flex justify-start lg:justify-end">
-              <div className="border border-[#D8D2C6] rounded-sm px-6 py-4 bg-white/40 max-w-xs" id="affiliation-badge">
-                <span className="font-display text-[11px] uppercase tracking-[0.2em] text-[#8B5A44] block">
-                  {lang === "en" ? "ECOSYSTEM LICENSE" : "生态授权认证"}
-                </span>
-                <span className="font-serif text-[11px] text-[#1C1C1C] font-semibold mt-1 block">
-                  {lang === "en" ? "M-CLASS KNOWLEDGE MEMBER" : "MALTTRIX 梦萃授权知识子集"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Call to action at the bottom */}
-      <section className="border-t border-[#D8D2C6]/60 pt-16 flex flex-col items-center text-center" id="about-bottom-cta">
-        <motion.h4 variants={itemVariants} className="font-serif italic text-lg text-[#1C1C1C]/80 mb-6">
-          Stable Body. Intelligent Leverage. Long-Term Capital.
-        </motion.h4>
-        
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <motion.button
-            variants={itemVariants}
-            onClick={() => {
-              if (onPlayChime) onPlayChime();
-              onBackToHome();
-            }}
-            className="bg-[#1A2F24] text-[#F4F1EB] text-xs font-display font-medium uppercase tracking-[0.2em] px-8 py-4 rounded-sm hover:bg-[#8B5A44] transition-colors duration-300 shadow-md cursor-pointer flex items-center gap-2"
-            id="btn-bottom-back-home"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {lang === "en" ? "Explore System Hub" : "开启智枢主中枢"}
-          </motion.button>
-
-          {onPlayChime && (
-            <motion.button
-              variants={itemVariants}
-              onClick={onPlayChime}
-              className="border border-[#D8D2C6] bg-white/40 text-[#1C1C1C] text-xs font-display font-medium uppercase tracking-[0.2em] px-8 py-4 rounded-sm hover:bg-[#1A2F24] hover:text-[#F4F1EB] hover:border-[#1A2F24] transition-colors duration-300 cursor-pointer flex items-center gap-2"
-              id="btn-bottom-play-chime"
-            >
-              <Volume2 className="w-4 h-4" />
-              {lang === "en" ? "Play Soundmark Chime" : "聆听心智风铃"}
-            </motion.button>
-          )}
-        </div>
-      </section>
-    </motion.div>
+    </main>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { StoryRows } from "./fx/Bands";
 import { subscribeToSendfox } from "../lib/sendfox";
 import { 
   ArrowLeft, 
@@ -244,60 +245,17 @@ export default function EditorialIntelligenceView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-24" id="editorial-latest-section">
           
           {/* Left: 3 latest articles */}
-          <div className="lg:col-span-8">
+          <div className={latestNewsletterSource ? "lg:col-span-8" : "lg:col-span-12"}>
             <h3 className="font-serif text-xl font-normal text-[#1A2F24] mb-6 flex items-center gap-2 pb-3 border-b border-[#D8D2C6]/50">
               <span className="w-2 h-2 rounded-full bg-[#8B5A44]"></span>
               <span>{lang === "en" ? "Latest Published Essays" : "最新深度文章"}</span>
             </h3>
 
-            <div className="space-y-8">
-              {latestArticles.map((art) => {
-                const colors = getPillarColors(art.pillar.en);
-                return (
-                  <div 
-                    key={art.id}
-                    onClick={() => handleAction(() => {
-                      if (onNavigateToArticles) onNavigateToArticles(art.slug);
-                    })}
-                    className={`group cursor-pointer bg-white/20 hover:bg-white/60 border-b border-[#D8D2C6]/40 border-l-2 ${colors.border} p-5 rounded-r-sm transition-all duration-300`}
-                  >
-                    <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#1C1C1C]/70 mb-3">
-                      <span className={`${colors.text} font-bold tracking-wider`}>{art.pillar[lang]}</span>
-                      <span>•</span>
-                      <span>{art.date}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {art.readTime[lang]}
-                      </span>
-                    </div>
-
-                    <div className="flex gap-4 items-start">
-                      <div className={`w-10 h-10 shrink-0 rounded-sm ${colors.bg} border ${colors.border}/20 flex items-center justify-center ${colors.text}`}>
-                        <BookOpen className="w-4 h-4 stroke-[1.5]" />
-                      </div>
-                      <div className="flex-grow">
-                        <h4 className="font-serif text-lg font-normal text-[#1A2F24] group-hover:text-[#8B5A44] transition-colors leading-snug mb-2">
-                          {art.title[lang]}
-                        </h4>
-                        <p className="font-serif text-xs text-[#1C1C1C]/65 leading-relaxed">
-                          {art.description[lang]}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 text-xs text-[#8B5A44] opacity-0 group-hover:opacity-100 transition-opacity mt-4 pl-14 font-semibold uppercase tracking-wider">
-                      <span>{lang === "en" ? "Read Essay" : "阅读全文"}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <StoryRows lang={lang} stories={articles.slice(0, 4).map(a => ({ ...(a as any), key: String(a.slug || a.id), href: `/articles/${a.slug || a.id}`, onOpen: () => handleAction(() => { if (onNavigateToArticles) onNavigateToArticles(a.slug || a.id); }) }))} />
           </div>
 
-          {/* Right: Latest Newsletter Issue Spot */}
-          <div className="lg:col-span-4">
+          {/* Right: Latest Newsletter Issue Spot, only when a real issue exists */}
+          {latestNewsletterSource && <div className="lg:col-span-4">
             <h3 className="font-serif text-xl font-normal text-[#1A2F24] mb-6 flex items-center gap-2 pb-3 border-b border-[#D8D2C6]/50">
               <span className="w-2 h-2 rounded-full bg-[#B69A6B]"></span>
               <span>{lang === "en" ? "Latest Newsletter Issue" : "最新一期信札精选"}</span>
@@ -328,7 +286,7 @@ export default function EditorialIntelligenceView({
                 {lang === "en" ? "Subscribe to Read Full Issue" : "订阅并阅读全文"}
               </button>
             </div>
-          </div>
+          </div>}
 
         </div>
 

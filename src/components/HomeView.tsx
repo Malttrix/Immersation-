@@ -1,7 +1,7 @@
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { type CSSProperties, FormEvent, useMemo, useRef, useState } from "react";
 import InkLandscape, { Scene, reducedMotion } from "./fx/InkLandscape";
 import Ridge from "./fx/Ridge";
-import { HeroArt } from "./fx/PageHero";
+import PillarMark, { type PillarId } from "./fx/PillarMark";
 import { useSectionProgress } from "./fx/useScrollFX";
 import { track } from "../lib/track";
 
@@ -9,10 +9,10 @@ type Lang = "en" | "zh";
 const t = (lang: Lang, en: string, zh: string) => (lang === "en" ? en : zh);
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-const PILLARS = [
-  { id: "body", art: "breath" as const, href: "/pillars/mindfulness-health-longevity", name: { en: "Body", zh: "身体" }, title: { en: "Mindfulness Health & Longevity", zh: "正念健康与长寿" }, text: { en: "Sleep, recovery, stress and attention. Everything else you plan runs on these.", zh: "睡眠、恢复、压力与专注。你计划的一切，都以此为基础运行。" } },
-  { id: "tool", art: "nodes" as const, href: "/pillars/ai-automation", name: { en: "Tool", zh: "工具" }, title: { en: "AI Automation", zh: "AI 自动化" }, text: { en: "Workflows and prompts that take repeated work off your hands, and stay simple enough to trust.", zh: "替你承担重复工作的流程与提示词，并且简单到值得信任。" } },
-  { id: "capital", art: "route" as const, href: "/pillars/wealth-cognition", name: { en: "Capital", zh: "资本" }, title: { en: "Wealth Cognition", zh: "财富认知" }, text: { en: "How to think about risk, value and time over decades. Education, not investment advice.", zh: "如何以数十年的尺度思考风险、价值与时间。仅供学习，不构成投资建议。" } },
+export const PILLARS: { id: PillarId; href: string; name: { en: string; zh: string }; title: { en: string; zh: string }; text: { en: string; zh: string } }[] = [
+  { id: "body", href: "/pillars/mindfulness-health-longevity", name: { en: "Body", zh: "身体" }, title: { en: "Mindfulness Health & Longevity", zh: "正念健康与长寿" }, text: { en: "Sleep, recovery, stress and attention. Everything else you plan runs on these.", zh: "睡眠、恢复、压力与专注。你计划的一切，都以此为基础运行。" } },
+  { id: "tool", href: "/pillars/ai-automation", name: { en: "Tool", zh: "工具" }, title: { en: "AI Automation", zh: "AI 自动化" }, text: { en: "Workflows and prompts that take repeated work off your hands, and stay simple enough to trust.", zh: "替你承担重复工作的流程与提示词，并且简单到值得信任。" } },
+  { id: "capital", href: "/pillars/wealth-cognition", name: { en: "Capital", zh: "资本" }, title: { en: "Wealth Cognition", zh: "财富认知" }, text: { en: "How to think about risk, value and time over decades. Education, not investment advice.", zh: "如何以数十年的尺度思考风险、价值与时间。仅供学习，不构成投资建议。" } },
 ];
 
 export function essayDate(article: any, lang: Lang) {
@@ -21,16 +21,16 @@ export function essayDate(article: any, lang: Lang) {
   return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "zh-CN", { day: "numeric", month: "long", year: "numeric" }).format(stamp);
 }
 
-function Cover({ article, lang, seed }: { article: any; lang: Lang; seed: number }) {
+export function Cover({ article, lang, seed }: { article: any; lang: Lang; seed: number }) {
   const [failed, setFailed] = useState(!article.cover);
-  if (failed) return <span className="essay-cover is-drawn" aria-hidden="true"><i /><Ridge seed={seed} color="#7F8F80" trees={false} /><Ridge seed={seed + 9} color="#1A2F24" /></span>;
+  if (failed) return <span className={`essay-cover is-drawn sky-${seed % 4}`} style={{ "--sun-x": `${14 + (seed * 37) % 66}%`, "--sun-y": `${14 + (seed * 23) % 34}%` } as CSSProperties} aria-hidden="true"><i /><Ridge seed={seed} color="var(--far, #7F8F80)" trees={false} /><Ridge seed={seed + 9} color="var(--close, #1A2F24)" /></span>;
   return <span className="essay-cover"><img src={article.cover} alt={article.coverAlt?.[lang] || ""} loading="lazy" decoding="async" onError={() => setFailed(true)} /></span>;
 }
 
 const narrow = () => typeof innerWidth !== "undefined" && innerWidth < 640;
 
 function Hero({ lang }: { lang: Lang }) {
-  const scene = useMemo<Scene>(() => narrow() ? { time: 0.05, seed: 3, sunX: 0.88, sunY: 0.75, sunR: 0.15, free: true } : { time: 0.05, seed: 3, sunX: 0.7, sunY: 0.6, sunR: 0.15 }, []);
+  const scene = useMemo<Scene>(() => narrow() || innerWidth < 1000 ? { time: 0.05, seed: 3, sunX: 0.88, sunY: 0.75, sunR: 0.15, free: true } : { time: 0.05, seed: 3, sunX: 0.7, sunY: 0.6, sunR: 0.15 }, []);
   const drive = useRef<Partial<Scene>>({});
   const box = useRef<HTMLElement>(null), copy = useRef<HTMLDivElement>(null), near = useRef<HTMLDivElement>(null), mid = useRef<HTMLDivElement>(null);
   useSectionProgress(box, p => {
@@ -93,7 +93,7 @@ function Pillars({ lang, articles }: { lang: Lang; articles: any[] }) {
             const essay = articles.find(a => a.pillar === p.id);
             return (
               <article key={p.id} className={`home-pillar is-${p.id}`}>
-                <div className="home-pillar-art"><HeroArt kind={p.art} dark={p.id === "tool"} /></div>
+                <div className="home-pillar-art"><PillarMark id={p.id} tone={p.id === "tool" ? "light" : "ink"} echo /></div>
                 <div className="home-pillar-copy">
                   <h3>{p.name[lang]}</h3>
                   <strong>{p.title[lang]}</strong>
@@ -110,61 +110,96 @@ function Pillars({ lang, articles }: { lang: Lang; articles: any[] }) {
   );
 }
 
+/** Your covers as one filmstrip. The panel you point at, focus or tap opens; the rest wait as slices. */
 function Essays({ lang, articles }: { lang: Lang; articles: any[] }) {
-  const box = useRef<HTMLElement>(null), grid = useRef<HTMLDivElement>(null);
   const list = articles.slice(0, 5);
-  useSectionProgress(box, () => {
-    if (!grid.current || reducedMotion()) return;
-    const p = clamp((innerHeight - grid.current.getBoundingClientRect().top) / (innerHeight * 0.85));
-    const wide = innerWidth >= 900 ? 1 : 0.25;
-    Array.from(grid.current.children).forEach((el, i) => {
-      const k = (1 - p) * wide, side = i % 2 ? 1 : -1;
-      (el as HTMLElement).style.setProperty("--settle", `translate(${(side * k * (26 + i * 9)).toFixed(1)}px, ${(k * (70 + i * 34)).toFixed(1)}px) rotate(${(side * k * (2.5 + i)).toFixed(2)}deg)`);
-    });
-  });
+  const [open, setOpen] = useState(0);
   if (!list.length) return null;
+  const lit = list[Math.min(open, list.length - 1)];
   return (
-    <section ref={box} className="home-essays" id="editorial">
-      <div className="ix-wrap">
-        <header><h2>{t(lang, "Read something useful", "读一篇有用的文章")}</h2><a className="ix-link" href="/articles">{t(lang, "View all essays", "查看全部文章")}</a></header>
-        <div ref={grid} className="home-essays-grid" data-count={list.length}>
-          {list.map((a, i) => (
-            <div className="essay-slot" key={a.slug || a.id}>
-              <a className="essay-card" data-tilt href={`/articles/${a.slug || a.id}`}>
-                <Cover article={a} lang={lang} seed={i * 13 + 4} />
-                <span className="essay-body">
-                  <span className="essay-meta">{[a.category?.[lang], essayDate(a, lang)].filter(Boolean).join(" · ")}</span>
-                  <span className="essay-title" role="heading" aria-level={3}>{a.title[lang]}</span>
-                  {i === 0 && <span className="essay-excerpt">{a.excerpt?.[lang] || a.description?.[lang]}</span>}
-                </span>
-              </a>
-            </div>
-          ))}
-        </div>
+    <section className="reels" id="editorial">
+      <Ridge seed={66} color="#F4F1EB" trees={false} className="reels-top" />
+      <div className="reels-glow" aria-hidden="true">{lit.cover && <img key={lit.cover} src={lit.cover} alt="" />}</div>
+      <header className="ix-wrap"><h2>{t(lang, "Read something useful", "读一篇有用的文章")}</h2><a className="ix-link" href="/articles">{t(lang, "View all essays", "查看全部文章")}</a></header>
+      <div className="reels-strip">
+        {list.map((a, i) => {
+          const pillar = PILLARS.find(p => p.id === a.pillar);
+          return (
+            <a key={a.slug || a.id} href={`/articles/${a.slug || a.id}`} className={`reel ${i === open ? "is-open" : ""}`}
+              onPointerEnter={e => { if (e.pointerType === "mouse") setOpen(i); }} onFocus={() => setOpen(i)}
+              onClick={e => { if (i !== open && innerWidth >= 720 && matchMedia("(hover: none)").matches) { e.preventDefault(); setOpen(i); } }}>
+              <Cover article={a} lang={lang} seed={i * 13 + 4} />
+              <span className="reel-shade" />
+              {pillar && <PillarMark id={pillar.id} size={44} tone="light" className="reel-mark" />}
+              <span className="reel-spine" aria-hidden="true">{a.title[lang]}</span>
+              <span className="reel-copy">
+                <span className="reel-meta">{[a.category?.[lang], essayDate(a, lang)].filter(Boolean).join(" · ")}</span>
+                <span className="reel-title" role="heading" aria-level={3}>{a.title[lang]}</span>
+                <span className="reel-excerpt">{a.excerpt?.[lang] || a.description?.[lang]}</span>
+                <span className="reel-go" aria-hidden="true">{t(lang, "Read essay", "阅读文章")}</span>
+              </span>
+            </a>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function Promise_({ lang }: { lang: Lang }) {
-  const doing = lang === "en" ? ["Say what is known and what is our opinion.", "Correct an essay when a reader shows us a mistake.", "Keep a product closed until it is finished."] : ["区分已知事实与我们的观点。", "读者指出错误时，更正文章。", "产品完成之前，不开放销售。"];
-  const never = lang === "en" ? ["Give medical, legal or investment advice.", "Follow you around other websites.", "Sell your email address."] : ["提供医疗、法律或投资建议。", "在其他网站上追踪你。", "出售你的邮箱地址。"];
-  return (
-    <section className="home-promise" id="promise">
-      <div className="ix-wrap">
-        <h2>{t(lang, "What we promise, and what we don’t do", "我们承诺什么，不做什么")}</h2>
-        <div className="home-promise-cols">
-          <div><h3>{t(lang, "We will", "我们会")}</h3><ul>{doing.map(x => <li key={x}>{x}</li>)}</ul></div>
-          <div className="is-not"><h3>{t(lang, "We won’t", "我们不会")}</h3><ul>{never.map(x => <li key={x}>{x}</li>)}</ul></div>
-        </div>
+const PLEDGES = {
+  en: [
+    ["show you what is proven, and what is only our view.", "dress up an opinion as a fact."],
+    ["help you think clearly about your health and money.", "tell you what to take, buy or sell."],
+    ["use AI to save effort, and leave the final judgment to people.", "ask you to trust a machine blindly."],
+    ["finish a product before we open it for sale.", "rush you with countdowns or false scarcity."],
+    ["send only the emails you asked for.", "sell your address or follow you around the web."],
+  ],
+  zh: [
+    ["告诉你哪些已被证实，哪些只是我们的看法。", "把观点包装成事实。"],
+    ["帮助你更清醒地思考健康与金钱。", "告诉你该吃什么药、买卖什么资产。"],
+    ["用 AI 节省精力，把最终判断留给人。", "要求你盲目相信机器。"],
+    ["在产品完成之后，才开放销售。", "用倒计时或虚假稀缺催促你。"],
+    ["只发送你主动订阅的邮件。", "出售你的邮箱，或在网上追踪你。"],
+  ],
+};
+/** The edge where day meets night: torn, not ruled. */
+const DUSK_EDGE = (() => { let s = 7; const r = () => { const x = Math.sin(s++ * 91.7) * 43758.5; return x - Math.floor(x); }; return Array.from({ length: 61 }, (_, i) => `calc(var(--split) + ${(Math.sin(i * 0.42) * 13 + Math.sin(i * 1.3) * 5 + (r() - 0.5) * 9).toFixed(1)}px) ${(i / 0.6).toFixed(2)}%`).join(","); })();
+
+/** One valley, two hours. The promises stand in daylight, the refusals at night. */
+function Pledge({ lang }: { lang: Lang }) {
+  const box = useRef<HTMLElement>(null), lean = useRef(0);
+  const place = () => {
+    const el = box.current; if (!el) return;
+    const b = el.getBoundingClientRect(), fall = reducedMotion() ? 1 : clamp((innerHeight * 0.95 - b.top) / (innerHeight * 0.6));
+    el.style.setProperty("--split", `${(50 + (1 - fall) * (1 - fall) * 52 + lean.current * 4 * fall).toFixed(2)}%`);
+    el.style.setProperty("--rise", String(reducedMotion() ? 0.5 : clamp((innerHeight - b.top) / (b.height + innerHeight * 0.4))));
+  };
+  useSectionProgress(box, place);
+  const rows = PLEDGES[lang], heads = [t(lang, "We promise to", "我们承诺"), t(lang, "We refuse to", "我们拒绝")];
+  const layer = (side: 0 | 1) => (
+    <div className={`pledge-layer ${side ? "is-night" : "is-day"}`} style={side ? { "--edge": `polygon(${DUSK_EDGE}, 101% 100%, 101% 0%)` } as CSSProperties : undefined}>
+      <i className="pledge-disc" />
+      <Ridge seed={14} color={side ? "#2B4537" : "#CDBFA9"} trees={false} className="pledge-hill is-1" />
+      <Ridge seed={39} color={side ? "#1B3026" : "#93A08F"} className="pledge-hill is-2" />
+      <Ridge seed={52} color={side ? "#0C1611" : "#4B6354"} className="pledge-hill is-3" />
+      <div className="ix-wrap pledge-grid">
+        {/* Each layer holds both columns so the rows line up; the other half is invisible and unread. */}
+        <h2>{heads.map((h, i) => <span key={h} data-mute={i !== side || undefined} aria-hidden={i !== side || undefined}>{h}</span>)}</h2>
+        <ul>{rows.map(row => <li key={row[0]}>{row.map((x, i) => <span key={x} data-mute={i !== side || undefined} aria-hidden={i !== side || undefined}>{x}</span>)}</li>)}</ul>
       </div>
+    </div>
+  );
+  return (
+    <section ref={box} className="pledge" id="promise" onPointerMove={e => { if (e.pointerType === "mouse" && !reducedMotion()) { lean.current = e.clientX / innerWidth - 0.5; place(); } }}>
+      {layer(0)}{layer(1)}
+      <p className="pledge-foot"><a href="/support">{t(lang, "Caught us breaking one? Tell us and we’ll put it right.", "发现我们违背了承诺？请告诉我们，我们会改正。")}</a></p>
     </section>
   );
 }
 
 function Signup({ lang, onSubscribe }: { lang: Lang; onSubscribe: (email: string, tags: string[]) => Promise<boolean> }) {
   const box = useRef<HTMLElement>(null), drive = useRef<Partial<Scene>>({});
-  const scene = useMemo<Scene>(() => narrow() ? { time: 2.8, seed: 47, sunX: 0.8, sunY: 0.84, sunR: 0.09, free: true } : { time: 2.8, seed: 47, sunX: 0.24, sunY: 0.66, sunR: 0.1 }, []);
+  const scene = useMemo<Scene>(() => narrow() || innerWidth < 1000 ? { time: 2.8, seed: 47, sunX: 0.8, sunY: 0.84, sunR: 0.09, free: true } : { time: 2.8, seed: 47, sunX: 0.24, sunY: 0.66, sunR: 0.1 }, []);
   const [email, setEmail] = useState(""), [tags, setTags] = useState<string[]>([]), [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle"), [problem, setProblem] = useState("");
   useSectionProgress(box, () => {
     if (reducedMotion()) return;
@@ -183,8 +218,7 @@ function Signup({ lang, onSubscribe }: { lang: Lang; onSubscribe: (email: string
   return (
     <section ref={box} className="home-signup" id="newsletter">
       <div className="home-night"><div><InkLandscape scene={scene} drive={drive} /></div></div>
-      <Ridge seed={57} color="#E8DDCF" trees={false} className="home-signup-top" />
-      <div className="ix-wrap">
+            <div className="ix-wrap">
         <div className="home-signup-panel">
           <h2>{t(lang, "Receive Clearer Signals.", "收纳清澈信号")}</h2>
           {state === "done" ? <p className="home-signup-done" role="status">{t(lang, "You’re on the list. The next essay will come to your inbox.", "订阅成功。下一篇文章将发送到你的邮箱。")}</p> : (
@@ -216,7 +250,7 @@ export default function HomeView({ lang, articles, onSubscribe }: { lang: Lang; 
       <Statement lang={lang} />
       <Pillars lang={lang} articles={articles} />
       <Essays lang={lang} articles={articles} />
-      <Promise_ lang={lang} />
+      <Pledge lang={lang} />
       <Signup lang={lang} onSubscribe={onSubscribe} />
     </main>
   );

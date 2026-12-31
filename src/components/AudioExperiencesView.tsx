@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Kinds } from "./fx/Bands";
 import { 
   ArrowLeft, 
   Play, 
@@ -217,22 +218,7 @@ export default function AudioExperiencesView({
 
 
         {/* 2. Audio Categories (Four Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="audio-categories">
-          {categories.map((cat) => (
-            <div 
-              key={cat.id}
-              className="bg-white/45 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300"
-            >
-              <span className="font-mono text-[11px] text-[#8B5A44] font-bold block mb-4">PILLAR MATCHED</span>
-              <h3 className="font-serif text-base font-semibold text-[#1A2F24] mb-2">
-                {cat.title[lang]}
-              </h3>
-              <p className="font-serif text-xs text-[#1C1C1C]/65 leading-relaxed">
-                {cat.desc[lang]}
-              </p>
-            </div>
-          ))}
-        </div>
+          <Kinds lang={lang} seed={62} items={categories} />
 
         {/* 3. Featured Audio (The Immersation Intro with Premium Audio Player) */}
         <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" id="featured-audio-player">

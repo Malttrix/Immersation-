@@ -1,3 +1,4 @@
+import { LeadStory, NightValley, PillarPick, StoryRows } from "./fx/Bands";
 import { useArticleHeadingSpy } from "./ArticleReadingTools";
 import { readingTime } from "../lib/article-studio";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -1130,7 +1131,7 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
   }
 
   return (
-    <div className="bg-[#F4F1EB] min-h-screen relative overflow-hidden" id="articles-archive-view">
+    <div className="bg-[#F4F1EB] min-h-screen relative overflow-x-clip" id="articles-archive-view">
       
       {/* NEW FULL-WIDTH HERO SECTION */}
 
@@ -1178,204 +1179,17 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8" id="pillar-cards">
-            {/* Body Card */}
-            <div 
-              onClick={() => {
-                if (onPlayChime) onPlayChime();
-                setSelectedPillar("body");
-                document.getElementById("latest-archive")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`border rounded-sm p-8 cursor-pointer card-hover-border transition-all duration-500 flex flex-col justify-between h-[280px] group ${
-                selectedPillar === "body" 
-                  ? "bg-[#1A2F24] border-[#1A2F24] text-[#F4F1EB]" 
-                  : "bg-white/50 border-[#D8D2C6] text-[#1C1C1C] hover:border-[#1A2F24] hover:shadow-md"
-              }`}
-            >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
-                    selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]"
-                  }`}>
-                    {lang === "en" ? "BODY" : "身"}
-                  </span>
-                  <CircleDot className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
-                    selectedPillar === "body" ? "text-[#B69A6B]" : "text-[#8B5A44]/70"
-                  }`} />
-                </div>
-                
-                <h3 className="font-serif text-xl font-normal leading-tight mb-3">
-                  {lang === "en" ? "Mindfulness Health & Longevity" : "正念健康与长寿管理"}
-                </h3>
-                
-                <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "body" ? "text-white/70" : "text-[#1C1C1C]/70"
-                }`}>
-                  {lang === "en"
-                    ? "Articles on sleep, recovery, stress regulation, focus, nervous system balance, and sustainable human performance."
-                    : "关于睡眠、深度恢复、神经压力调控、专注力重塑与人体长寿机能的深度学术论述。"}
-                </p>
-              </div>
-
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
-                <span>{lang === "en" ? "Explore Body Articles" : "查看身心论述"}</span>
-                <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
-              </div>
-            </div>
-
-            {/* Tool Card */}
-            <div 
-              onClick={() => {
-                if (onPlayChime) onPlayChime();
-                setSelectedPillar("tool");
-                document.getElementById("latest-archive")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`border rounded-sm p-8 cursor-pointer card-hover-border transition-all duration-500 flex flex-col justify-between h-[280px] group ${
-                selectedPillar === "tool" 
-                  ? "bg-[#1A2F24] border-[#1A2F24] text-[#F4F1EB]" 
-                  : "bg-white/50 border-[#D8D2C6] text-[#1C1C1C] hover:border-[#1A2F24] hover:shadow-md"
-              }`}
-            >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
-                    selectedPillar === "tool" ? "text-[#B69A6B]" : "text-[#8B5A44]"
-                  }`}>
-                    {lang === "en" ? "TOOL" : "器"}
-                  </span>
-                  <Sparkles className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
-                    selectedPillar === "tool" ? "text-[#B69A6B]" : "text-[#8B5A44]/70"
-                  }`} />
-                </div>
-                
-                <h3 className="font-serif text-xl font-normal leading-tight mb-3">
-                  {lang === "en" ? "AI Automation" : "AI 自动化"}
-                </h3>
-                
-                <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "tool" ? "text-white/70" : "text-[#1C1C1C]/70"
-                }`}>
-                  {lang === "en"
-                    ? "Articles on AI workflows, prompt systems, automation templates, personal operating systems, and intelligent leverage."
-                    : "关于大模型工作流、Prompt 模板系统、自动化管道搭建、个人知识库与效率杠杆的实操经验。"}
-                </p>
-              </div>
-
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
-                <span>{lang === "en" ? "Explore Tool Articles" : "查看自动化研究"}</span>
-                <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
-              </div>
-            </div>
-
-            {/* Capital Card */}
-            <div 
-              onClick={() => {
-                if (onPlayChime) onPlayChime();
-                setSelectedPillar("capital");
-                document.getElementById("latest-archive")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`border rounded-sm p-8 cursor-pointer card-hover-border transition-all duration-500 flex flex-col justify-between h-[280px] group ${
-                selectedPillar === "capital" 
-                  ? "bg-[#1A2F24] border-[#1A2F24] text-[#F4F1EB]" 
-                  : "bg-white/50 border-[#D8D2C6] text-[#1C1C1C] hover:border-[#1A2F24] hover:shadow-md"
-              }`}
-            >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <span className={`font-display text-[11px] uppercase font-bold tracking-[0.12em] ${
-                    selectedPillar === "capital" ? "text-[#B69A6B]" : "text-[#8B5A44]"
-                  }`}>
-                    {lang === "en" ? "CAPITAL" : "财"}
-                  </span>
-                  <Coins className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${
-                    selectedPillar === "capital" ? "text-[#B69A6B]" : "text-[#8B5A44]/70"
-                  }`} />
-                </div>
-                
-                <h3 className="font-serif text-xl font-normal leading-tight mb-3">
-                  {lang === "en" ? "Wealth Cognition" : "财富认知"}
-                </h3>
-                
-                <p className={`font-sans text-xs leading-relaxed ${
-                  selectedPillar === "capital" ? "text-white/70" : "text-[#1C1C1C]/70"
-                }`}>
-                  {lang === "en"
-                    ? "Articles and frameworks on long-term wealth thinking, risk awareness, market cycles, asset allocation, and disciplined decision-making."
-                    : "关于长期价值投资、宏观市场周期判定、风险对冲模型、以及剔除偏见与恐惧的理智决策系统。"}
-                </p>
-              </div>
-
-              <div className="border-t border-current/15 pt-4 flex items-center gap-1.5 font-display text-[11px] uppercase font-bold tracking-widest mt-4">
-                <span>{lang === "en" ? "Explore Capital Articles" : "查看资本认知"}</span>
-                <ChevronRight className="w-3 h-3 transform transition-transform group-hover:translate-x-1" />
-              </div>
-            </div>
-          </div>
+          <PillarPick lang={lang} selected={selectedPillar} onPick={id => {
+            if (onPlayChime) onPlayChime();
+            setSelectedPillar(id);
+            document.getElementById("latest-archive")?.scrollIntoView({ behavior: "smooth" });
+          }} />
         </div>
 
         {/* SECTION 4: EDITORIAL FEATURE */}
         <div className="mb-24" id="featured-article">
           {articles.slice(0, 1).map(feat => (
-            <div 
-              key={feat.slug}
-              className="bg-[#E8DDCF]/40 border border-[#D8D2C6] rounded-sm p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative overflow-hidden"
-              id={`featured-card-${feat.slug}`}
-            >
-              {/* Soft decorative visual indicator */}
-              <div className="absolute top-0 right-0 w-24 h-24 bg-[#8B5A44]/5 rounded-bl-full pointer-events-none"></div>
-
-              <div className="lg:col-span-8 relative z-10">
-                <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44] inline-block bg-white/60 px-3 py-1 rounded-full mb-4">
-                  {lang === "en" ? "FEATURED ARTICLE" : "重点推介论述"}
-                </span>
-                
-                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-[#1A2F24] leading-tight mb-4">
-                  {feat.title[lang]}
-                </h3>
-                
-                <p className="font-serif text-sm sm:text-base text-[#1C1C1C]/80 leading-relaxed mb-6 max-w-2xl">
-                  {feat.excerpt[lang]}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#1C1C1C]/70 font-display mb-8">
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#8B5A44]" />
-                    {feat.date[lang]}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#8B5A44]" />
-                    {feat.readTime[lang]}
-                  </span>
-                  <span className="flex items-center gap-1.5 uppercase tracking-wider bg-white/40 px-2.5 py-0.5 rounded-sm">
-                    {lang === "en" ? "Core Blueprint" : "系统级硬核框架"}
-                  </span>
-                </div>
-
-                <button 
-                  onClick={() => handleArticleClick(feat.slug)}
-                  className="group bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand flex items-center gap-2 shadow hover:shadow-md cursor-pointer animate-reveal-text"
-                >
-                  {lang === "en" ? "Read Complete Article" : "阅读整篇论述"}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </div>
-
-              {/* Desktop Illustration Thumbnail */}
-              <div className="lg:col-span-4 hidden lg:flex justify-end relative">
-                <div className="w-64 h-64 border border-[#D8D2C6] rounded-sm bg-white p-6 shadow-sm flex flex-col justify-between hover:rotate-1 transition-transform duration-500">
-                  <div className="flex justify-between items-start">
-                    <span className="font-mono text-[11px] text-[#8B5A44] tracking-wider uppercase">[ SYSTEM FOUNDATION ]</span>
-                    <span className="font-mono text-[11px] text-[#1C1C1C]/70">N°. 01</span>
-                  </div>
-                  <Compass className="w-12 h-12 stroke-[1] text-[#8B5A44]/70 my-auto mx-auto" />
-                  <div className="border-t border-[#D8D2C6]/50 pt-2 text-center">
-                    <span className="font-serif italic text-[11px] text-[#1C1C1C]/70">
-                      {lang === "en" ? "Stable body compounds assets." : "稳定物理容器，倍增流程与长期资本。"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <LeadStory key={feat.slug} lang={lang} action={lang === "en" ? "Read the essay" : "阅读全文"} story={{ ...feat, key: feat.slug, readTime: readingTime(feat, lang), href: `/articles/${feat.slug}`, onOpen: () => handleArticleClick(feat.slug) }} />
           ))}
         </div>
 
@@ -1486,72 +1300,13 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col gap-6" id="archive-list">
-                {searchedArticles.map((article) => (
-                  <div 
-                    key={article.slug}
-                    onClick={() => handleArticleClick(article.slug)}
-                    className="group bg-white/30 border border-[#D8D2C6]/60 rounded-sm p-6 md:p-8 transition-all duration-300 hover:border-[#1A2F24] hover:bg-white/70 flex flex-col justify-between cursor-pointer"
-                  >
-                    <div>
-                      {article.cover && (
-                        <div className="w-full h-48 md:h-64 mb-6 overflow-hidden rounded-sm border border-[#D8D2C6]/60">
-                          <img 
-                            src={article.cover || undefined} 
-                            alt={article.title[lang]} 
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                            loading="lazy" 
-                          />
-                        </div>
-                      )}
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="font-display text-[11px] uppercase font-bold tracking-[0.2em] text-[#8B5A44]">
-                          {article.category[lang]}
-                        </span>
-                        <span className="font-display text-[11px] text-[#1C1C1C]/70">
-                          {article.date[lang]}
-                        </span>
-                      </div>
-
-                      <h4 className="font-serif text-xl font-normal text-[#1A2F24] mb-3 group-hover:text-[#8B5A44] transition-colors duration-300">
-                        {article.title[lang]}
-                      </h4>
-
-                      <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-6">
-                        {article.excerpt[lang]}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap justify-between items-center gap-4 pt-4 border-t border-[#D8D2C6]/30">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="flex items-center gap-1 font-display text-[11px] text-[#1C1C1C]/70 mr-3">
-                          <Clock className="w-3.5 h-3.5 text-[#8B5A44]/60" />
-                          {readingTime(article, lang)}
-                        </span>
-                        {article.tags.map(tag => (
-                          <span key={tag} className="font-mono text-[11px] text-[#1C1C1C]/70 bg-[#E8DDCF]/30 px-2.5 py-0.5 rounded-xs">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      <button
-                        onClick={() => handleArticleClick(article.slug)}
-                        className="group inline-flex items-center gap-1 text-[#1A2F24] hover:text-[#8B5A44] font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300"
-                      >
-                        {lang === "en" ? "Read Article" : "阅读深度文章"}
-                        <ArrowRight className="w-3.5 h-3.5 transform transition-transform duration-300 group-hover:translate-x-1" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <StoryRows lang={lang} stories={searchedArticles.map(a => ({ ...a, key: a.slug, readTime: readingTime(a, lang), href: `/articles/${a.slug}`, onOpen: () => handleArticleClick(a.slug) }))} />
             )}
           </div>
         </div>
 
         {/* SECTION 6: RECOMMENDED CURRICULUM */}
+        {recommendedArticles.length > 0 && (
         <div className="border-t border-[#D8D2C6]/50 pt-20 mb-24" id="recommended-starts">
           <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-[#D8D2C6]/50 pb-10 mb-16 gap-6" id="starts-header">
             <div>
@@ -1602,14 +1357,13 @@ export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeAr
             ))}
           </div>
         </div>
+        )}
 
         {/* SECTION 7: SUBSCRIBE CTA SECTION */}
-        <div className="border-t border-[#D8D2C6]/50 pt-20 mb-12" id="subscribe-cta-section">
-          <div className="bg-[#1A2F24] text-[#F4F1EB] rounded-sm p-12 text-center relative overflow-hidden shadow-md" id="newsletter-cta-sec">
+        <div className="bleed" id="subscribe-cta-section">
+          <div className="signup-band text-center" id="newsletter-cta-sec"><NightValley />
             {/* Subtle design elements */}
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[500px] h-[500px] rounded-full border border-white/[0.03] pointer-events-none z-0"></div>
-
-            <div className="relative z-10 space-y-6">
+            <div className="signup-in space-y-6">
               <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block">
                 {lang === "en" ? "RECEIVE CLEARER SIGNALS" : "接收更清晰的信号"}
               </span>

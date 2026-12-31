@@ -71,6 +71,7 @@ import PillarsView from "./components/PillarsView";
 import { secureFetch, loadLibrary } from "./lib/security-api";
 import { adminAccessFromResponse, requiresAdminRecheckReset, type AdminAccessState } from "./lib/admin-access";
 import SEOHead from "./components/SEOHead";
+import "./scenes.css";
 
 const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 
@@ -1628,11 +1629,7 @@ export default function App() {
           <HomeView lang={lang} articles={visibleArticles} onSubscribe={handleSubscribe} />
         </>
       ) : activeView === "about" ? (
-        <AboutView 
-          lang={lang} 
-          onBackToHome={() => setActiveView("home")} 
-          onPlayChime={() => audioEngineRef.current?.playChime()} 
-        />
+        <AboutView lang={lang} />
       ) : activeView === "privacy" ? (
         <PrivacyView 
           lang={lang} 
@@ -1685,28 +1682,7 @@ export default function App() {
           onNavigateToArticle={(slug) => handleNavigation(pathForView("articles", slug))}
         />
       ) : activeView === "pillars" ? (
-        <PillarsView
-          lang={lang}
-          onBackToHome={() => {
-            setActiveView("home");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          onNavigateToPillar={(pillar) => {
-            if (pillar === "mindfulness") {
-              setActiveView("pillar-mindfulness");
-            } else if (pillar === "ai") {
-              setActiveView("pillar-ai");
-            } else if (pillar === "wealth") {
-              setActiveView("pillar-wealth");
-            }
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          onPlayChime={() => audioEngineRef.current?.playChime()}
-          onNavigateToNewsletter={() => {
-            setActiveView("newsletter");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-        />
+        <PillarsView lang={lang} articles={visibleArticles} />
       ) : activeView === "articles" ? (
         <ArticlesView
           lang={lang}

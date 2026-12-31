@@ -2,6 +2,8 @@ import NotOnSale from "./NotOnSale";
 import { subscribeToSendfox } from "../lib/sendfox";
 import { supabase } from "../lib/supabase";
 import React, { useState } from "react";
+import { Kinds } from "./fx/Bands";
+import Ridge from "./fx/Ridge";
 import { 
   ArrowLeft, 
   Cpu, 
@@ -179,65 +181,12 @@ export default function AIToolkitsView({
 
 
         {/* 2. Toolkit Categories (Four elegant cards) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="toolkits-categories">
-          
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="w-10 h-10 bg-[#1A2F24]/10 rounded-sm flex items-center justify-center text-[#1A2F24] mb-6">
-              <Terminal className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Prompt Libraries" : "提示词库"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Reusable prompt systems for research, writing, strategy, and decision support." 
-                : "用于深度学术研究、出版撰稿、商业画布推演与决策支持的可复用 Prompt 系统。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="w-10 h-10 bg-[#8B5A44]/10 rounded-sm flex items-center justify-center text-[#8B5A44] mb-6">
-              <GitFork className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Workflow Blueprints" : "工作流蓝图"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Step-by-step automation maps for repeatable tasks." 
-                : "将繁重且重复的机械性任务，解构并转化为逻辑严密、多应用协作的自动化地图。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="w-10 h-10 bg-[#B69A6B]/10 rounded-sm flex items-center justify-center text-[#B69A6B] mb-6">
-              <Layers className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Automation Templates" : "自动化模板"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Ready-to-adapt templates for tools like Notion, Sheets, Make, n8n, or AI assistants." 
-                : "适配 Notion 知识库、电子表格、Make、n8n 或是主流 AI 机器人的无门槛配置模板。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="w-10 h-10 bg-[#1C1C1C]/10 rounded-sm flex items-center justify-center text-[#1C1C1C] mb-6">
-              <Cpu className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Productivity Dashboards" : "效率仪表盘"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Personal operating dashboards for planning, tracking, and review." 
-                : "用于核心精力规划、目标进度监测与长期周期性自我盘点的个人静音控制台。"}
-            </p>
-          </div>
-
-        </div>
+          <Kinds lang={lang} seed={26} items={[
+            { title: { en: "Prompt Libraries", zh: "提示词库" }, desc: { en: "Reusable prompt systems for research, writing, strategy, and decision support.", zh: "用于深度学术研究、出版撰稿、商业画布推演与决策支持的可复用 Prompt 系统。" } },
+            { title: { en: "Workflow Blueprints", zh: "工作流蓝图" }, desc: { en: "Step-by-step automation maps for repeatable tasks.", zh: "将繁重且重复的机械性任务，解构并转化为逻辑严密、多应用协作的自动化地图。" } },
+            { title: { en: "Automation Templates", zh: "自动化模板" }, desc: { en: "Ready-to-adapt templates for tools like Notion, Sheets, Make, n8n, or AI assistants.", zh: "适配 Notion 知识库、电子表格、Make、n8n 或是主流 AI 机器人的无门槛配置模板。" } },
+            { title: { en: "Productivity Dashboards", zh: "效率仪表盘" }, desc: { en: "Personal operating dashboards for planning, tracking, and review.", zh: "用于核心精力规划、目标进度监测与长期周期性自我盘点的个人静音控制台。" } },
+          ]} />
 
         {/* 3. Featured Toolkit (The Calm AI Workflow Playbook) */}
         <div 
@@ -334,12 +283,7 @@ export default function AIToolkitsView({
         </div>
 
         {/* 4. Workflow Demo Section (Interactive horizontal diagram) */}
-        <div className="bg-[#1A2F24] text-[#F4F1EB] border border-white/15 rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" id="workflow-demo-section">
-          <div className="absolute top-0 right-0 opacity-[0.02] pointer-events-none select-none">
-            <svg className="w-96 h-96" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" fill="none" stroke="white" strokeWidth="1" strokeDasharray="2,2" />
-            </svg>
-          </div>
+        <div className="dark-scene bleed" id="workflow-demo-section"><Ridge seed={36} color="#1A2F24" className="topics-top" /><Ridge seed={73} color="#F4F1EB" trees={false} className="topics-end" />
 
           <div className="max-w-2xl mx-auto text-center mb-12">
             <span className="font-display text-[11px] uppercase font-bold tracking-[0.12em] text-[#B69A6B] block mb-2">
@@ -526,8 +470,8 @@ export default function AIToolkitsView({
           </h2>
           <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
             {lang === "en"
-              ? "Download the Calm AI Workflow Starter Kit today. Offload shallow coordination labor and reclaim your cognitive sovereignty."
-              : "立即下载我们的免费《从容 AI 工作流启动包》，体验大脑轻载、流程流转的无阻力美感。"}
+              ? "The starter kit is still in preparation. Leave your address and we’ll send new essays on calm AI workflows."
+              : "《从容 AI 工作流启动包》仍在筹备中。留下邮箱，我们会把关于从容 AI 工作流的新文章发送给你。"}
           </p>
           {isSubscribed ? (
             <div className="bg-[#1A2F24] text-white p-6 rounded-sm inline-block shadow-md">

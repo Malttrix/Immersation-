@@ -1,5 +1,7 @@
 import NotOnSale from "./NotOnSale";
 import React, { useState } from "react";
+import { Kinds } from "./fx/Bands";
+import Ridge from "./fx/Ridge";
 import { 
   ArrowLeft, 
   BookOpen, 
@@ -189,63 +191,12 @@ export default function DigitalPublishingView({
 
 
         {/* 2. Product Type Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="digital-pub-types">
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="text-[#1A2F24] mb-6">
-              <FileText className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "eBooks" : "电子书"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Long-form knowledge assets for deep reading and mental wiring." 
-                : "适合深度阅读、长效沉淀的系统化个人智识资产。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="text-[#8B5A44] mb-6">
-              <Layers className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Digital Guides" : "数字指南"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Structured playbooks and field guides for practical application." 
-                : "将复杂主题转化为直观框架与可执行步骤的结构化实践手册。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="text-[#B69A6B] mb-6">
-              <Bookmark className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Workbooks" : "工作手册"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Interactive documents for reflection, tracking, and execution." 
-                : "用于记录、复盘、追踪与周期复盘的精细互动型作业表格。"}
-            </p>
-          </div>
-
-          <div className="bg-white/40 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300">
-            <div className="text-[#1C1C1C] mb-6">
-              <BookOpen className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <h3 className="font-serif text-lg font-normal text-[#1A2F24] mb-3">
-              {lang === "en" ? "Online Reading Room" : "在线阅读室"}
-            </h3>
-            <p className="font-serif text-xs text-[#1C1C1C]/70 leading-relaxed">
-              {lang === "en" 
-                ? "Read selected Immersation publications directly inside the website." 
-                : "在精美、无干扰的网页端直接翻阅并复盘 Immersation 精选出版物。"}
-            </p>
-          </div>
-        </div>
+          <Kinds lang={lang} seed={17} items={[
+            { title: { en: "eBooks", zh: "电子书" }, desc: { en: "Long-form knowledge assets for deep reading and mental wiring.", zh: "适合深度阅读、长效沉淀的系统化个人智识资产。" } },
+            { title: { en: "Digital Guides", zh: "数字指南" }, desc: { en: "Structured playbooks and field guides for practical application.", zh: "将复杂主题转化为直观框架与可执行步骤的结构化实践手册。" } },
+            { title: { en: "Workbooks", zh: "工作手册" }, desc: { en: "Interactive documents for reflection, tracking, and execution.", zh: "用于记录、复盘、追踪与周期复盘的精细互动型作业表格。" } },
+            { title: { en: "Online Reading Room", zh: "在线阅读室" }, desc: { en: "Read selected Immersation publications directly inside the website.", zh: "在精美、无干扰的网页端直接翻阅并复盘 Immersation 精选出版物。" } },
+          ]} />
 
         {/* 3. Featured Publication Section */}
         {hasStarterKit && <div 
@@ -488,10 +439,7 @@ export default function DigitalPublishingView({
         </div>
 
         {/* 5. Online Reading Room Interactive Segment */}
-        <div className="bg-[#1A2F24] text-[#F4F1EB] border border-[#F4F1EB]/10 rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" id="online-reading-room">
-          
-          <div className="absolute -left-16 -bottom-16 w-48 h-48 rounded-full border border-white/5 pointer-events-none select-none"></div>
-          <div className="absolute right-12 top-12 w-64 h-64 rounded-full border border-white/5 pointer-events-none select-none"></div>
+        <div className="dark-scene bleed" id="online-reading-room"><Ridge seed={44} color="#1A2F24" className="topics-top" /><Ridge seed={81} color="#F4F1EB" trees={false} className="topics-end" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             

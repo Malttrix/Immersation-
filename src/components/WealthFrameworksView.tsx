@@ -1,5 +1,6 @@
 import NotOnSale from "./NotOnSale";
 import React, { useState } from "react";
+import { Kinds } from "./fx/Bands";
 import { 
   ArrowLeft, 
   Compass, 
@@ -103,24 +104,7 @@ export default function WealthFrameworksView({
 
 
         {/* 2. Framework Categories (Four Cards) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24" id="wealth-categories">
-          {categories.map((cat) => (
-            <div 
-              key={cat.id}
-              className="bg-white/45 border border-[#D8D2C6]/60 rounded-md p-6 hover-lift hover:border-[#8B5A44]/60 transition-all duration-300"
-            >
-              <div className="w-8 h-8 rounded-sm bg-[#1A2F24]/5 border border-[#1A2F24]/10 flex items-center justify-center text-[#1A2F24] mb-4">
-                <Compass className="w-4 h-4 stroke-[1.5]" />
-              </div>
-              <h3 className="font-serif text-base font-semibold text-[#1A2F24] mb-2">
-                {cat.title[lang]}
-              </h3>
-              <p className="font-serif text-xs text-[#1C1C1C]/65 leading-relaxed">
-                {cat.desc[lang]}
-              </p>
-            </div>
-          ))}
-        </div>
+          <Kinds lang={lang} seed={55} items={categories} />
 
         {/* 3. Featured Framework (The Capital Clarity Framework) */}
         <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24" id="featured-framework">
@@ -381,18 +365,6 @@ export default function WealthFrameworksView({
           </div>
         </div>
 
-        {/* 6. Clean CTA */}
-        <div className="text-center py-12 border-t border-[#D8D2C6]/50 max-w-xl mx-auto" id="wealth-cta">
-          <h2 className="font-serif text-3xl font-normal text-[#1A2F24] mb-4 ink-text">
-            {lang === "en" ? "Build Calmer Capital Judgment" : "构筑不可攻破的长期资本意志"}
-          </h2>
-          <p className="font-serif text-sm text-[#1C1C1C]/70 leading-relaxed mb-8">
-            {lang === "en"
-              ? "Reclaim cognitive sovereignty over your capital. Start tracking risk, cycle parameters, and discipline indexes today."
-              : "接管您的资本认知参数。从一套无情绪偏见、无摩擦的投资决策审计工作纸开始，消除多动性的资产折损。"}
-          </p>
-          
-        </div>
 
       </div>
     </div>
