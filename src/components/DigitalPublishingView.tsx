@@ -110,6 +110,9 @@ export default function DigitalPublishingView({
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = 6;
 
+  // The server is the only proof that the free kit can be opened (its rows carry on_sale).
+  const hasStarterKit = books.some((b: any) => b.id === "starter-kit" && Number(b.price) === 0 && b.on_sale !== undefined);
+
   // Sound and action helper
   const handleAction = (cb?: () => void) => {
     if (onPlayChime) onPlayChime();
@@ -154,7 +157,7 @@ export default function DigitalPublishingView({
       format: ensureBilingual(rawFormat, "eBook", "电子书"),
       pillar: ensureBilingual(b.pillar, "Body · Tool · Capital", "身体 · 工具 · 资本"),
       pages: b.pages || "100 pages",
-      badge: ensureBilingual(b.badge, "In preparation", "会员免费 / 付费"),
+      badge: ensureBilingual(b.badge, "In preparation", "筹备中"),
       price: b.price === 0 ? "$0.00" : `${Number(b.price || 19).toFixed(2)}`,
       description: ensureBilingual(b.description, "", ""),
       priceNum: b.price || 0,
@@ -245,7 +248,7 @@ export default function DigitalPublishingView({
         </div>
 
         {/* 3. Featured Publication Section */}
-        <div 
+        {hasStarterKit && <div 
           className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 mb-24 relative overflow-hidden" 
           id="featured-publication"
         >
@@ -350,7 +353,7 @@ export default function DigitalPublishingView({
               </div>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* 4. Digital Library Catalog */}
         <div className="mb-24" id="digital-library-grid">
@@ -595,7 +598,7 @@ export default function DigitalPublishingView({
         </div>
 
         {/* 6. Elegant CTA */}
-        <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 text-center max-w-3xl mx-auto relative overflow-hidden" id="digital-pub-cta">
+        {hasStarterKit && <div className="bg-white/55 border border-[#D8D2C6] rounded-md p-8 md:p-12 text-center max-w-3xl mx-auto relative overflow-hidden" id="digital-pub-cta">
           <div className="absolute -left-12 -bottom-12 w-24 h-24 bg-gradient-to-br from-[#B69A6B]/10 to-transparent rounded-full blur-xl"></div>
           <div className="relative z-10">
             <h2 className="font-serif text-3xl font-normal text-[#1A2F24] mb-4 ink-text">
@@ -612,10 +615,10 @@ export default function DigitalPublishingView({
               })}
               className="bg-[#1A2F24] hover:bg-[#8B5A44] text-[#F4F1EB] font-display text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 rounded-sm transition-brand shadow-sm cursor-pointer inline-block"
             >
-              {lang === "en" ? "Download Starter Kit" : "立即下载首发工具包"}
+              {lang === "en" ? "Read the Starter Kit" : "阅读启动工具包"}
             </button>
           </div>
-        </div>
+        </div>}
 
       </div>
     </div>

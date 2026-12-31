@@ -272,7 +272,7 @@ const sanitizeBooks = (items: any[]): any[] => {
         description: ensureBilingualHelper(b.description, "", ""),
         tagline: ensureBilingualHelper(b.tagline || b.description, "", ""),
         format: ensureBilingualHelper(b.format, "eBook", "电子书"),
-        badge: ensureBilingualHelper(b.badge, "Member / Paid", "会员免费 / 付费"),
+        badge: ensureBilingualHelper(b.badge, "In preparation", "筹备中"),
         pillar: ensureBilingualHelper(b.pillar, "Body", "身体"),
         coverColor: b.coverColor || palette.coverColor,
         borderColor: b.borderColor || palette.borderColor,
