@@ -22,9 +22,10 @@ export function essayDate(article: any, lang: Lang) {
 }
 
 export function Cover({ article, lang, seed }: { article: any; lang: Lang; seed: number }) {
-  const [failed, setFailed] = useState(!article.cover);
+  // Judged against the current picture: essays arrive after the first draw.
+  const [broken, setBroken] = useState<string>(), failed = !article.cover || broken === article.cover;
   if (failed) return <span className={`essay-cover is-drawn sky-${seed % 4}`} style={{ "--sun-x": `${14 + (seed * 37) % 66}%`, "--sun-y": `${14 + (seed * 23) % 34}%` } as CSSProperties} aria-hidden="true"><i /><Ridge seed={seed} color="var(--far, #7F8F80)" trees={false} /><Ridge seed={seed + 9} color="var(--close, #1A2F24)" /></span>;
-  return <span className="essay-cover"><img src={article.cover} alt={article.coverAlt?.[lang] || ""} loading="lazy" decoding="async" onError={() => setFailed(true)} /></span>;
+  return <span className="essay-cover"><img src={article.cover} alt={article.coverAlt?.[lang] || ""} loading="lazy" decoding="async" onError={() => setBroken(article.cover)} /></span>;
 }
 
 const narrow = () => typeof innerWidth !== "undefined" && innerWidth < 640;
