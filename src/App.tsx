@@ -1583,6 +1583,7 @@ export default function App() {
           <div className="site-header-inner">
             <a href="/" className="site-logo" id="logo-anchor">
               <img src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-scaled.png" alt="Immersation" width="190" height="48" referrerPolicy="no-referrer" onError={e => e.currentTarget.parentElement?.classList.add("no-img")} />
+              <img src="https://cms.immersation.com/wp-content/uploads/2026/07/IMMERSATION-LOGO-Light-scaled.png" alt="" className="logo-light" width="190" height="48" referrerPolicy="no-referrer" onError={e => e.currentTarget.parentElement?.classList.add("no-img")} />
               <span aria-hidden="true">Immersation</span>
             </a>
             <nav className="site-nav" id="desktop-nav" aria-label={lang === "en" ? "Main" : "主导航"}>

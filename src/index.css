@@ -465,7 +465,7 @@ html { scroll-padding-top: calc(var(--nav-h) + 20px); }
 .site-header-inner { width: min(1500px, 100% - 2 * var(--ix-gutter)); margin: auto; height: var(--nav-h); display: flex; align-items: center; gap: 40px; }
 .site-logo { position: relative; display: block; height: 46px; min-width: 120px; }
 .site-logo img { height: 46px; width: auto; position: relative; }
-.site-logo span { display: none; }
+.site-logo span, .site-logo .logo-light { display: none; }
 .site-logo.no-img img { display: none; }
 .site-logo.no-img span { display: block; font: 500 23px/46px var(--font-serif); color: inherit; }
 .site-nav { display: flex; gap: 6px; margin-inline: auto 0; }
@@ -487,7 +487,8 @@ html { scroll-padding-top: calc(var(--nav-h) + 20px); }
 .site-tools .site-menu-button svg { width: 24px; height: 24px; }
 .site-header.is-solid { background: rgba(244, 241, 235, .97); box-shadow: 0 1px 0 rgba(26, 47, 36, .1); }
 body:has(.page-hero.is-dark) .site-header:not(.is-solid) :is(.site-nav-item > a, .site-tools button, .site-logo) { color: #F4F1EB; }
-body:has(.page-hero.is-dark) .site-header:not(.is-solid) .site-logo img { filter: brightness(0) invert(.94); }
+body:has(.page-hero.is-dark) .site-header:not(.is-solid) .site-logo:not(.no-img) img { display: none; }
+body:has(.page-hero.is-dark) .site-header:not(.is-solid) .site-logo:not(.no-img) .logo-light { display: block; }
 .site-mobile { display: none; }
 @media (max-width: 1023px) {
   .site-nav { display: none; }
@@ -498,7 +499,7 @@ body:has(.page-hero.is-dark) .site-header:not(.is-solid) .site-logo img { filter
   .site-mobile > div > a { font-size: 22px; min-height: 48px; display: flex; align-items: center; }
   .site-mobile > div > div a { font-size: 16px; min-height: 44px; display: flex; align-items: center; color: #4b4f49; }
 }
-@media (max-width: 480px) { #btn-my-account span, #btn-cart span { position: absolute; clip-path: inset(50%); } .site-tools button { min-width: 44px; padding: 0 9px; } .site-logo { min-width: 0; } }
+@media (max-width: 480px) { .site-header-inner { gap: 6px; } .site-logo, .site-logo img { height: 35px; } #btn-my-account span, #btn-cart span { position: absolute; clip-path: inset(50%); } .site-tools button { min-width: 44px; padding: 0 9px; } .site-logo { min-width: 0; } }
 
 /* Inner page mastheads */
 .page-hero { position: relative; min-height: min(82svh, 780px); display: flex; overflow: clip; background: linear-gradient(#EDE4D6, #E8D3BC 62%, #C9C0AC); color: #1A2F24; }
