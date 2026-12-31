@@ -10,7 +10,7 @@ import { assertPublicEnvironment } from '../scripts/public-env';
 import { createApp } from '../server/app';
 import { paymentConfig, cartIdentifiers, pricedProduct, validateSession, hash } from '../server/security';
 
-const env = { NODE_ENV: 'test', STRIPE_SECRET_KEY: 'sk_test_' + 'fixture'.repeat(5), STRIPE_WEBHOOK_SECRET: 'whsec_fixture_only', APP_URL: 'http://localhost:3000' };
+const env = { NODE_ENV: 'test', STRIPE_SECRET_KEY: 'sk_test_' + 'fixture'.repeat(5), STRIPE_WEBHOOK_SECRET: 'whsec_fixture_only', APP_URL: 'http://localhost:3000', SALES_OPEN_PRODUCTS: 'paid-book,other-book' };
 const sdk = new Stripe(env.STRIPE_SECRET_KEY);
 const userId = '11111111-1111-4111-8111-111111111111';
 const otherId = '22222222-2222-4222-8222-222222222222';
@@ -265,6 +265,17 @@ test('RLS preserves anonymous article reads and admin catalog editing; normal ac
  assert.equal((await pg.query('select * from products')).rows.length,2);
  await pg.exec('reset role');
  await pg.query('delete from security_admins where user_id=$1',[userId]);
+});
+test('a product outside SALES_OPEN_PRODUCTS cannot reach Stripe',async()=> {
+ const closed=createApp({env:{...env,SALES_OPEN_PRODUCTS:''},db,stripe}).listen(0,'127.0.0.1');
+ await new Promise<void>(r=>closed.once('listening',r));
+ const base=`http://127.0.0.1:${(closed.address() as any).port}`;
+ const before=sessions.size;
+ const context=await fetch(base+'/api/checkout-context');
+ const cookie=context.headers.get('set-cookie')!.split(';')[0];
+ const response=await fetch(base+'/api/create-checkout-session',{method:'POST',headers:{'content-type':'application/json','idempotency-key':randomUUID(),cookie},body:JSON.stringify({items:[{productId:'paid-book',quantity:1}]})});
+ assert.equal(response.status,409);assert.equal((await response.json()).code,'SALES_PAUSED');assert.equal(sessions.size,before);
+ await new Promise<void>(r=>closed.close(()=>r()));
 });
 test('missing Stripe configuration returns controlled PAYMENT_UNAVAILABLE over HTTP',async()=> {
  const disabled=createApp({env:{NODE_ENV:'production'},db,stripe}).listen(0,'127.0.0.1');

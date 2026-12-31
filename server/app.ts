@@ -8,6 +8,9 @@ import { mountEditorialAgent } from './editorial-agent.js';
 import { createWordPressAdapter, MediaError } from './wordpress-media.js';
 import { defaultBookContent } from './book-content.js';
 import { stagingCommerceBlocked } from './staging-commerce.js';
+import { assertOnSale, openProducts } from './sales.js';
+import { mountSiteEvents } from './site-events.js';
+import { mountSitemap } from './sitemap.js';
 
 type Dependencies = { env?: NodeJS.ProcessEnv; db?: SupabaseClient; stripe?: Stripe; mediaFetch?: typeof fetch };
 export function createApp(deps: Dependencies = {}) {
@@ -169,6 +172,7 @@ export function createApp(deps: Dependencies = {}) {
     const products: any = checked(await database().from('products').select('id,title,price,currency,active').in('id', ids));
     if (products.length !== ids.length) throw new PublicError(400, 'INVALID_PRODUCT', 'A selected product is unavailable.');
     const items = products.map(pricedProduct).sort((a,b) => a.product_id.localeCompare(b.product_id));
+    assertOnSale(env, ids);
     for (const id of ids) {
       const alreadyOwned = checked(await database().rpc('commerce_access', { p_product: id, p_user: u?.id || null, p_guest: ownerHash, p_live: live }));
       if (alreadyOwned) throw new PublicError(409, 'ALREADY_OWNED', 'This volume is already available in your library.');
@@ -215,7 +219,7 @@ export function createApp(deps: Dependencies = {}) {
   app.get('/api/products', route(async (_req,res) => {
     // Explicit projection prevents nested config, chapter, file and legacy secret leakage.
     const products = checked(await database().from('products').select('id,title,tagline,description,price,cover,"coverImageUrl",currency,active').eq('active',true).not('id','like','\\_\\_%')) as any[];
-    res.json({ products: products.map(({ description, ...p }) => ({ ...p, description: { en: typeof description?.en === 'string' ? description.en : '', zh: typeof description?.zh === 'string' ? description.zh : '' } })) });
+    res.json({ products: products.map(({ description, ...p }) => ({ ...p, description: { en: typeof description?.en === 'string' ? description.en : '', zh: typeof description?.zh === 'string' ? description.zh : '' }, on_sale: openProducts(env).has(p.id) })) });
   }));
   app.get('/api/products/:id/content', route(async (req,res) => {
     await access(req, req.params.id);
@@ -232,6 +236,8 @@ export function createApp(deps: Dependencies = {}) {
     const signed: any = checked(await database().storage.from('paid-books').createSignedUrl(asset.object_path, 60, { download: true }));
     res.json({ url: signed.signedUrl });
   }));
+  mountSiteEvents(app, db, requireAdmin);
+  mountSitemap(app, db);
   mountPublishing(app, db, requireAdmin);
   app.use('/api', (_req,res) => res.status(404).json({ success: false, code: 'NOT_FOUND', message: 'Endpoint not found.' }));
   app.use((err: any,_req: any,res: any,_next: any) => {
