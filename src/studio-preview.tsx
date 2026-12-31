@@ -10,6 +10,8 @@ import {
   type StudioArticle,
 } from "./lib/article-studio";
 import "./index.css";
+import "./scenes.css";
+import "./essay.css";
 function Preview() {
   const [value, setValue] = useState<{
     article: StudioArticle;

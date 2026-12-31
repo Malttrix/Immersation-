@@ -1,5 +1,5 @@
 import NotOnSale from "./NotOnSale";
-import { NightValley, StoryRows, TopicField } from "./fx/Bands";
+import { KitchenNote, NightValley, StoryRows, TopicField } from "./fx/Bands";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -302,6 +302,8 @@ export default function MindfulnessPillarView({
 
           <StoryRows lang={lang} stories={bodyArticles.map((a: any) => ({ ...a, key: String(a.slug || a.id), href: `/articles/${a.slug || a.id}`, onOpen: () => onNavigateToArticle ? onNavigateToArticle(a.slug || a.id) : onNavigateToNewsletter?.() }))} />
         </div>
+
+        <KitchenNote lang={lang} />
 
         {/* SECTION 5: RELATED DIGITAL GUIDES */}
         <div className="mb-24 border-t border-[#D8D2C6]/50 pt-16" id="mindfulness-guides">

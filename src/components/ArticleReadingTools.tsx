@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useId, useRef, useState } from 'react';
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, type MotionValue } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { MARKS, type PillarId } from './fx/PillarMark';
 import { readingProgress } from '../lib/reading-progress';
 
 /** One measurement controller serves both responsive displays; only the Markdown body is measured. */
@@ -31,9 +32,30 @@ export function useArticleReadingProgress(targetRef: React.RefObject<HTMLElement
   return progress;
 }
 
+/** The pillar's own line is the progress bar: it weaves through the shape as the reader moves down the page. */
+function WovenProgress({ pillar, value }: { pillar: PillarId; value: MotionValue<number> }) {
+  const id = useId().replace(/:/g, '');
+  const { shape, line, dot } = MARKS[pillar];
+  const area = { maskUnits: 'userSpaceOnUse' as const, x: -20, y: -20, width: 160, height: 160 };
+  const all = <rect x="-20" y="-20" width="160" height="160" fill="#fff" />;
+  return <svg className="journal-woven" viewBox="-6 6 132 108" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id={`${id}l`}><rect x="-20" y="-20" width="80" height="160" /></clipPath>
+      <clipPath id={`${id}r`}><rect x="60" y="-20" width="80" height="160" /></clipPath>
+      <mask id={`${id}s`} {...area}>{all}<path d={line} fill="none" stroke="#000" strokeWidth="17" clipPath={`url(#${id}l)`} /></mask>
+      <mask id={`${id}n`} {...area}>{all}<path d={shape} fill="none" stroke="#000" strokeWidth="17" clipPath={`url(#${id}r)`} /></mask>
+    </defs>
+    <path d={shape} mask={`url(#${id}s)`} fill="none" stroke="#1A2F24" strokeWidth="9" />
+    <g mask={`url(#${id}n)`} fill="none" strokeWidth="9">
+      <path d={line} stroke="#D8CBB8" /><motion.path d={line} stroke="#A8573A" style={{ pathLength: value }} />
+    </g>
+    <circle cx={dot[0]} cy={dot[1]} r="7.5" fill="#A8573A" />
+  </svg>;
+}
+
 /** Motion draws the line; refs update the integer and ARIA only when the displayed percent changes. */
-export const ReadingProgressMarker = memo(function ReadingProgressMarker({ progress, lang, compact = false }: {
-  progress: MotionValue<number>; lang: 'en' | 'zh'; compact?: boolean;
+export const ReadingProgressMarker = memo(function ReadingProgressMarker({ progress, lang, compact = false, pillar }: {
+  progress: MotionValue<number>; lang: 'en' | 'zh'; compact?: boolean; pillar?: PillarId;
 }) {
   const output = useRef<HTMLSpanElement>(null), region = useRef<HTMLDivElement>(null), last = useRef(-1);
   const reduceMotion = useReducedMotion();
@@ -49,7 +71,8 @@ export const ReadingProgressMarker = memo(function ReadingProgressMarker({ progr
   useMotionValueEvent(progress, 'change', sync);
   useEffect(() => { last.current = -1; sync(progress.get()); }, [progress, lang, reduceMotion]);
   return <div ref={region} className={`journal-reading-progress ${compact ? 'journal-progress-mobile' : 'journal-progress-desktop'}`}
-    role="progressbar" aria-label={lang === 'en' ? 'Reading progress' : '阅读进度'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+    role="progressbar" aria-label={lang === 'en' ? 'Reading progress' : '阅读进度'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} data-woven={!!pillar || undefined}>
+    {pillar && <WovenProgress pillar={pillar} value={reduceMotion ? progress : smooth} />}
     <span className="journal-progress-label">{lang === 'en' ? 'Reading progress' : '阅读进度'}</span>
     <span className="journal-progress-number" aria-hidden="true"><span ref={output} data-progress-value>0</span><span className="journal-progress-unit">%</span></span>
     <div className="journal-progress-track" aria-hidden="true"><motion.div style={{ scaleX: reduceMotion ? progress : smooth }} /></div>

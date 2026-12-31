@@ -1,4 +1,5 @@
 import { LeadStory, NightValley, PillarPick, StoryRows } from "./fx/Bands";
+import PillarMark, { type PillarId } from "./fx/PillarMark";
 import { useArticleHeadingSpy } from "./ArticleReadingTools";
 import { readingTime } from "../lib/article-studio";
 import { subscribeToSendfox } from "../lib/sendfox";
@@ -296,6 +297,7 @@ export function ArticlePage({
   const articleBodyRef = useRef<HTMLDivElement>(null);
   const progress = useArticleReadingProgress(articleBodyRef, `${article.slug}:${lang}`);
   const presentation = resolveArticlePresentation(article.presentation);
+  const pillar = (["body", "tool", "capital"].includes(article.pillar) ? article.pillar : undefined) as PillarId | undefined;
 
   const generateSlug = (text: string) => {
     return text.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/(^-|-$)/g, '');
@@ -335,11 +337,8 @@ export function ArticlePage({
   };
 
   const markdownComponents = useMemo(() => ({
-    h1: ({ children }: any) => (
-      <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A2F24] pt-12 pb-4 border-b border-[#D8D2C6]">
-        {children}
-      </h1>
-    ),
+    // The essay title is the page's only h1; a "# " line inside the text is a main section.
+    h1: ({ children }: any) => <ArticleHeading id={generateSlug(getPlainText(children))} level={2}>{children}</ArticleHeading>,
     h2: ({ children }: any) => {
       const id = generateSlug(getPlainText(children));
       return (
@@ -495,7 +494,7 @@ export function ArticlePage({
   }), []);
 
   return (
-    <div className="magazine-reader journal-reader" data-presentation={presentation} lang={lang === "zh" ? "zh-Hans" : "en"} id="article-reader-view">
+    <div className="magazine-reader journal-reader" data-presentation={presentation} data-pillar={pillar || "general"} data-lines={article.title[lang].length > 58 ? "long" : undefined} lang={lang === "zh" ? "zh-Hans" : "en"} id="article-reader-view">
       <div className="journal-shell">
         <div className="flex-1">
 
@@ -507,7 +506,7 @@ export function ArticlePage({
               id="reader-back-btn"
             >
               <ArrowLeft className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" />
-              {lang === "en" ? "BACK TO ARTICLES" : "返回文章列表"}
+              {lang === "en" ? "Back to articles" : "返回文章列表"}
             </button>
             <span className="journal-name">{lang === "en" ? "The Living Journal" : "生活志"}</span>
             <div className="flex items-center gap-4" id="reader-actions">
@@ -533,7 +532,9 @@ export function ArticlePage({
             <article className="magazine-article">
               <ArticleOpening hero={article.cover ? <HeroImage src={article.cover} alt={article.coverAlt?.[lang] || article.title[lang]} caption={article.coverCaption?.[lang]} treatment={article.editorial?.coverTreatment} focal={article.editorial?.coverFocal} /> : null}>
               <MagazineHeader>
+              {pillar && <PillarMark id={pillar} echo className="essay-watermark" />}
               <p className="magazine-category">
+                {pillar && <PillarMark id={pillar} size={40} />}
                 {article.category[lang]}
               </p>
               <h1 className="magazine-title">
@@ -572,7 +573,7 @@ export function ArticlePage({
                   target="_blank" rel="noopener noreferrer" aria-label={lang === 'en' ? 'Save article on Pinterest' : '在 Pinterest 上收藏文章'}>Pinterest <Share2 size={13} /></a>
               </div>
               <MagazineReaderGrid sidebar={<MagazineSidebar lang={lang}>
-                <ReadingProgressMarker progress={progress} lang={lang} />
+                <ReadingProgressMarker progress={progress} lang={lang} pillar={pillar} />
                 <TableOfContents headings={headings} lang={lang} activeHeadingId={activeHeadingId} collapsible={false} />
                 <SidebarPinterestWidget imageUrl={article.pinterestImageUrl || article.cover} altText={article.title[lang]} lang={lang}
                   pageUrl={typeof window !== 'undefined' ? window.location.href : undefined} />
@@ -607,12 +608,12 @@ export function ArticlePage({
 
               <footer className="journal-afterword">
                 {relatedArticles.length > 0 && <section className="journal-related">
-                  <SidebarRelated articles={relatedArticles} lang={lang} onNavigate={onNavigate || (() => {})} />
+                  <h2>{lang === "en" ? "Keep reading" : "继续阅读"}</h2>
+                  <LeadStory lang={lang} action={lang === "en" ? "Read the essay" : "阅读全文"} story={{ ...relatedArticles[0], key: relatedArticles[0].slug, readTime: readingTime(relatedArticles[0], lang), href: `/articles/${relatedArticles[0].slug}`, onOpen: () => onNavigate?.(relatedArticles[0].slug) }} />
+                  <StoryRows lang={lang} stories={relatedArticles.slice(1, 3).map(a => ({ ...a, key: a.slug, readTime: readingTime(a, lang), href: `/articles/${a.slug}`, onOpen: () => onNavigate?.(a.slug) }))} />
                 </section>}
-                <div className="journal-support">
-                  {!preview && <SidebarNewsletterCTA lang={lang} />}
-                </div>
                 {article.adUrl && <SidebarAdSlot lang={lang} slotId="article-afterword" adUrl={article.adUrl} />}
+                {!preview && <EssaySignup lang={lang} />}
               </footer>
             </article>
 
@@ -620,7 +621,7 @@ export function ArticlePage({
         </div>
 
         {/* Restrained reading progress below the site navigation. */}
-        <ReadingProgressMarker progress={progress} lang={lang} compact />
+        <ReadingProgressMarker progress={progress} lang={lang} compact pillar={pillar} />
       </div>
     </div>
   );
@@ -784,98 +785,46 @@ function SidebarAdSlot({ lang, slotId, adUrl }: { lang: "en" | "zh"; slotId: str
   );
 }
 
-function SidebarNewsletterCTA({ lang }: { lang: "en" | "zh" }) {
+function EssaySignup({ lang }: { lang: "en" | "zh" }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || loading) return;
     setLoading(true);
-    const success = await subscribeToSendfox(email.trim(), { tags: ["editorial"] });
+    const success = await subscribeToSendfox(email.trim(), { tags: ["editorial"] }, true).catch(() => false);
     setLoading(false);
+    setFailed(!success);
     if (success) {
       setSubscribed(true);
       setEmail("");
-      setTimeout(() => setSubscribed(false), 5000);
     }
   };
 
   return (
-    <div className="bg-[#1A2F24] text-[#F4F1EB] rounded-sm p-6">
-      <p className="text-[11px] tracking-[0.2em] uppercase text-[#D8D2C6] mb-2">
-        {lang === "en" ? "Clearer Signals" : "清晰信号"}
-      </p>
-      <p className="text-sm leading-relaxed mb-4">
-        {lang === "en"
-          ? "Join the Immersation editorial list for essays across body, tool, and capital."
-          : "订阅智枢阁，获取身、器、财三大支柱的深度专栏。"}
-      </p>
-      {subscribed ? (
-        <div className="bg-[#8B5A44]/30 border border-[#8B5A44] rounded-sm p-3 text-center">
-          <p className="text-xs text-[#E6D5B8] font-medium">
-            {lang === "en" ? "✓ Subscribed successfully!" : "✓ 订阅成功！"}
-          </p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-label={lang === "en" ? "Your email" : "您的邮箱"}
-            placeholder={lang === "en" ? "Your email" : "您的邮箱"}
-            className="w-full bg-transparent border border-[#D8D2C6]/40 rounded-sm px-3 py-2 text-sm text-[#F4F1EB] placeholder:text-[#D8D2C6]/50"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#8B5A44] text-white text-xs uppercase tracking-widest py-2 rounded-sm hover:bg-[#7a4c3a] transition-colors disabled:opacity-50"
-          >
-            {loading
-              ? (lang === "en" ? "Subscribing..." : "订阅中...")
-              : (lang === "en" ? "Subscribe" : "订阅")}
-          </button>
-        </form>
-      )}
-    </div>
+    <section className="signup-band bleed essay-signup" id="essay-signup">
+      <NightValley />
+      <div className="signup-in">
+        <h2>{lang === "en" ? "Receive the next one." : "收到下一篇。"}</h2>
+        <p>{lang === "en" ? "New essays by email. Unsubscribe from any message." : "新文章通过邮件送达，每封邮件均可退订。"}</p>
+        {subscribed ? <p role="status">{lang === "en" ? "You’re on the list. The next essay will come to your inbox." : "订阅成功。下一篇文章将发送到你的邮箱。"}</p> : (
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="essay-email">{lang === "en" ? "Email address" : "邮箱地址"}</label>
+            <div>
+              <input id="essay-email" type="email" required autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setFailed(false); }} />
+              <button className="ix-btn ix-btn-light" disabled={loading}>{loading ? (lang === "en" ? "Adding you…" : "正在提交…") : (lang === "en" ? "Subscribe" : "订阅")}</button>
+            </div>
+            {failed && <p role="alert">{lang === "en" ? "We couldn’t add you just now. Try again in a minute." : "暂时无法完成订阅，请稍后再试。"}</p>}
+          </form>
+        )}
+      </div>
+    </section>
   );
 }
 
-function SidebarRelated({
-  articles,
-  lang,
-  onNavigate,
-}: {
-  articles: any[];
-  lang: "en" | "zh";
-  onNavigate: (slug: string) => void;
-}) {
-  if (articles.length === 0) return null;
-  return (
-    <div className="border-t border-[#D8D2C6] pt-6">
-      <p className="text-[11px] tracking-[0.2em] uppercase text-[#1A2F24] mb-4 font-bold">
-        {lang === "en" ? "Continue Reading" : "继续阅读"}
-      </p>
-      <div className="flex flex-col gap-4">
-        {articles.map((a) => (
-          <button
-            key={a.slug}
-            onClick={() => onNavigate(a.slug)}
-            className="group block text-left"
-          >
-            <p className="text-[13px] font-medium text-[#1C1C1C] group-hover:text-[#8B5A44] transition-colors leading-snug">
-              {a.title[lang]}
-            </p>
-            <p className="text-[11px] text-[#1C1C1C]/70] mt-1">{a.readTime[lang]}</p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function ArticlesView({ lang, onBackToHome, onPlayChime, activeArticleSlug, onNavigateToArticle, articles: propArticles }: ArticlesViewProps) {
     const heroVideoRef = useRef<HTMLVideoElement>(null);

@@ -93,7 +93,7 @@ export function StoryRows({ stories, lang }: { stories: Story[]; lang: Lang }) {
 
 /** Night valley behind a sign-up form. */
 export function NightValley() {
-  return <div className="valley" aria-hidden="true"><i /><Ridge seed={21} color="#2F4A3D" trees={false} /><Ridge seed={45} color="#1C3127" /><Ridge seed={68} color="#0E1A14" /></div>;
+  return <div className="valley" aria-hidden="true"><i /><b /><b /><b /><b /><Ridge seed={21} color="#2F4A3D" trees={false} /><Ridge seed={45} color="#1C3127" /><Ridge seed={68} color="#0E1A14" /></div>;
 }
 
 /** Four kinds of thing under one sky: the sun crosses the band from dawn to night. */
@@ -104,5 +104,21 @@ export function Kinds({ items, lang, seed }: { items: { title: any; desc: any }[
       <Ridge seed={seed} color="rgba(26, 47, 36, .34)" trees={false} className="kinds-far" />
       <Ridge seed={seed + 11} color="#1A2F24" className="kinds-near" />
     </section>
+  );
+}
+
+/** Where the Body pillar meets the kitchen: one short introduction to the sister brand. */
+export function KitchenNote({ lang }: { lang: Lang }) {
+  return (
+    <aside className="kitchen bleed" aria-label="Healthy Recipe Labs">
+      <div className="ix-wrap">
+        <img src="/healthy-recipe-labs-logo.webp" width={720} height={255} alt="Healthy Recipe Labs" loading="lazy" decoding="async" />
+        <div>
+          <h2>{t(lang, "We explain why. Our kitchen shows how.", "我们讲清为什么，厨房告诉你怎么做。")}</h2>
+          <p>{t(lang, "Healthy Recipe Labs is the food and kitchen brand from Immersation, inside the Body pillar. It turns what you read here into recipes, meal plans and kitchen tools.", "Healthy Recipe Labs 是 Immersation｜智枢阁 旗下的饮食与厨房品牌，隶属“身体”支柱。它把你在这里读到的原理，变成食谱、餐单与厨房工具。")}</p>
+          <a className="ix-link" href="https://healthyrecipelabs.com/">{t(lang, "Visit Healthy Recipe Labs", "访问 Healthy Recipe Labs（英文网站）")}</a>
+        </div>
+      </div>
+    </aside>
   );
 }

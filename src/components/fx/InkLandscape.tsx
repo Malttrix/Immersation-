@@ -16,12 +16,14 @@ export interface Scene {
   sunX?: number;
   sunY?: number;
   sunR?: number;
+  /** 0..1, shooting stars above the hills. */
+  meteors?: number;
   /** Keep the given sun position on narrow screens too. */
   free?: boolean;
 }
 
 const FRAG = `precision highp float;
-uniform vec2 uRes,uPtr;uniform float uT,uSeed,uClimb,uMist,uWater;uniform vec3 uSun,uSkyA,uSkyB,uInk,uFar,uFog,uDisc;uniform float uNight;
+uniform vec2 uRes,uPtr;uniform float uT,uSeed,uClimb,uMist,uWater;uniform vec3 uSun,uSkyA,uSkyB,uInk,uFar,uFog,uDisc;uniform float uNight,uMeteor;uniform vec4 uShoot[10];
 float h1(float n){return fract(sin(n*127.1+uSeed*3.7)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
@@ -38,6 +40,11 @@ vec3 land(vec2 p,float asp){
  float disc=smoothstep(uSun.z+.005,uSun.z-.004,r+edge);
  c=mix(c,uDisc,exp(-r*4.6)*.3);
  c=mix(c,mix(uDisc,uSkyB,smoothstep(.0,1.,(uSun.z-q.y)/(2.*uSun.z)-.25)*.38),disc*(.9-.14*fbm(q*9.)));
+ if(uMeteor>.01&&p.y>.25){for(int i=0;i<10;i++){vec4 s=uShoot[i];if(s.w<.01)continue;
+  const vec2 dir=vec2(-.878,-.479);vec2 v=vec2(p.x*asp,p.y)-vec2(s.x*asp,0.)-vec2(0.,s.y);
+  float back=-dot(v,dir),side=abs(v.x*dir.y-v.y*dir.x),tail=smoothstep(s.z,0.,back)*step(0.,back);
+  float glow=tail*tail*smoothstep(.0030*(.35+tail),0.,side)+exp(-dot(v,v)*52000.)*.9+tail*exp(-side*170.)*.10;
+  c+=vec3(1.,.93,.82)*glow*s.w*uMeteor*(1.-disc);}}
  if(uNight>.01){vec2 g=vec2(p.x*asp,p.y)*70.;vec2 id=floor(g);float s=step(.972,h2(id+uSeed));float d=length(fract(g)-.5);c+=s*smoothstep(.16,.0,d)*uNight*(.35+.35*sin(uT*.8+h2(id)*40.))*smoothstep(.45,.8,p.y);}
  for(int i=0;i<6;i++){
   float f=float(i)/5.;
@@ -68,6 +75,19 @@ void main(){
  float g=h2(gl_FragCoord.xy+floor(uT*0.))-.5;c+=g*.022+(fbm(p*vec2(asp,1.)*46.)-.5)*.02;
  c*=1.-.1*pow(length((p-vec2(.5,.55))*vec2(.9,.8)),2.2);
  gl_FragColor=vec4(c,1.);}`;
+
+/** Position, tail length and brightness of each shooting star at time t (seconds); worked out here once per frame, not per pixel. */
+export function shootingStars(t: number, asp: number, out = new Float32Array(40)) {
+  const r = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  out.fill(0);
+  for (let k = 0, i = 0; k < 22 && i < 10; k++) {
+    const period = 3 + r(k * 3.1) * 4.6, turn = t / period + r(k * 7.7), n = Math.floor(turn), f = (turn - n) * period / 1.5;
+    if (f >= 1) continue;
+    const far = f * (0.5 + 0.4 * r(n * 3.3 + k)), fade = Math.min(1, f / 0.16) * Math.min(1, (1 - f) / 0.45);
+    out.set([0.1 + 1.2 * r(n * 1.7 + k * 11.3) - 0.878 * far / asp, 0.74 + 0.42 * r(n * 2.3 + k * 5.9) - 0.479 * far, 0.1 + 0.24 * r(n * 0.7 + k * 2.1), fade * (0.5 + 0.5 * r(n + k * 9))], i++ * 4);
+  }
+  return out;
+}
 
 type RGB = [number, number, number];
 const hex = (s: string): RGB => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255) as RGB;
@@ -102,8 +122,8 @@ export default function InkLandscape({ scene, drive, className = "" }: { scene: 
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a");
     gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(["uRes","uPtr","uT","uSeed","uClimb","uMist","uWater","uSun","uSkyA","uSkyB","uInk","uFar","uFog","uDisc","uNight"].map(n => [n, gl.getUniformLocation(prog, n)]));
-    const still = reducedMotion();
+    const u = Object.fromEntries(["uRes","uPtr","uT","uSeed","uClimb","uMist","uWater","uSun","uSkyA","uSkyB","uInk","uFar","uFog","uDisc","uNight","uMeteor","uShoot"].map(n => [n, gl.getUniformLocation(prog, n)]));
+    const still = reducedMotion(), shoot = new Float32Array(40);
     let frame = 0, last = 0, visible = true, lost = false, quality = 1, slow = 0;
     const target = { x: 0, y: 0 }, ptr = { x: 0, y: 0 };
     const start = performance.now();
@@ -123,7 +143,8 @@ export default function InkLandscape({ scene, drive, className = "" }: { scene: 
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
       gl.uniform2f(u.uPtr, ptr.x, ptr.y);
       gl.uniform1f(u.uT, still ? 12 : 12 + (now - start) / 1000);
-      gl.uniform1f(u.uSeed, s.seed); gl.uniform1f(u.uClimb, s.climb || 0); gl.uniform1f(u.uMist, s.mist || 0); gl.uniform1f(u.uWater, s.water || 0);
+      gl.uniform1f(u.uSeed, s.seed); gl.uniform1f(u.uClimb, s.climb || 0); gl.uniform1f(u.uMist, s.mist || 0); gl.uniform1f(u.uWater, s.water || 0); gl.uniform1f(u.uMeteor, s.meteors || 0);
+      if (s.meteors) gl.uniform4fv(u.uShoot, shootingStars(still ? 12 : 12 + (now - start) / 1000, Math.min(canvas.width / canvas.height, 2.4), shoot));
       // On a phone the words fill the width, so the sun moves clear of them.
       gl.uniform3f(u.uSun, narrow ? Math.max(0.86, s.sunX ?? 0.7) : s.sunX ?? 0.7, narrow && !s.free ? Math.max(0.84, s.sunY ?? 0.62) : s.sunY ?? 0.62, (s.sunR ?? 0.13) * (narrow ? 0.62 : 1));
       gl.uniform3fv(u.uSkyA, c("a")); gl.uniform3fv(u.uSkyB, c("b")); gl.uniform3fv(u.uInk, c("ink")); gl.uniform3fv(u.uFar, c("far")); gl.uniform3fv(u.uFog, c("fog")); gl.uniform3fv(u.uDisc, c("disc"));

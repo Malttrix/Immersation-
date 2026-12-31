@@ -72,6 +72,7 @@ import { secureFetch, loadLibrary } from "./lib/security-api";
 import { adminAccessFromResponse, requiresAdminRecheckReset, type AdminAccessState } from "./lib/admin-access";
 import SEOHead from "./components/SEOHead";
 import "./scenes.css";
+import "./essay.css";
 
 const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 
@@ -1849,7 +1850,7 @@ export default function App() {
 
       {/* Footer (Replicating Deep Cypress block layout from image_7c5c07.jpg) */}
       {activeView !== "admin" && activeView !== "reading-room" && activeView !== "listening-room" && (
-        <footer id="main-footer" className={`site-footer ${activeView === "home" || hasNextPage(activeView, activeArticleSlug) ? "over-night" : ""}`}>
+        <footer id="main-footer" className={`site-footer ${activeView === "home" || hasNextPage(activeView, activeArticleSlug) || (activeView === "articles" && activeArticleSlug) ? "over-night" : ""}`}>
           <Ridge seed={83} color="#1A2F24" className="site-footer-ridge" />
           <div className="ix-wrap site-footer-grid">
             <div className="site-logo-foot">

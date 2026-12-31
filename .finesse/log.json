@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-31",
+    "page": "essay reader, meteor shower, HRL note",
+    "register": "brand",
+    "axes": {
+      "A": "pillar-tinted paper",
+      "B": "large lora + helvetica-medium",
+      "C": "title page, whole cover, reading column",
+      "D": "scroll-driven css + shader meteors",
+      "E": "woven line as progress"
+    },
+    "soul": 8,
+    "spectacle": 6,
+    "density": 4
+  },
+  {
+    "date": "2026-12-31",
     "page": "home + inner pages",
     "register": "brand",
     "axes": {

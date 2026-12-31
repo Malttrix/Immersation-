@@ -199,7 +199,7 @@ function Pledge({ lang }: { lang: Lang }) {
 
 function Signup({ lang, onSubscribe }: { lang: Lang; onSubscribe: (email: string, tags: string[]) => Promise<boolean> }) {
   const box = useRef<HTMLElement>(null), drive = useRef<Partial<Scene>>({});
-  const scene = useMemo<Scene>(() => narrow() || innerWidth < 1000 ? { time: 2.8, seed: 47, sunX: 0.8, sunY: 0.84, sunR: 0.09, free: true } : { time: 2.8, seed: 47, sunX: 0.24, sunY: 0.66, sunR: 0.1 }, []);
+  const scene = useMemo<Scene>(() => narrow() || innerWidth < 1000 ? { time: 2.8, seed: 47, meteors: 1, sunX: 0.8, sunY: 0.84, sunR: 0.09, free: true } : { time: 2.8, seed: 47, meteors: 1, sunX: 0.24, sunY: 0.66, sunR: 0.1 }, []);
   const [email, setEmail] = useState(""), [tags, setTags] = useState<string[]>([]), [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle"), [problem, setProblem] = useState("");
   useSectionProgress(box, () => {
     if (reducedMotion()) return;
@@ -237,7 +237,7 @@ function Signup({ lang, onSubscribe }: { lang: Lang; onSubscribe: (email: string
             </form>
           )}
         </div>
-        <p className="home-family">{t(lang, "Immersation is published by Malttrix｜梦萃, which also runs Healthy Recipe Labs.", "Immersation｜智枢阁 由 Malttrix｜梦萃 出版，旗下另有 Healthy Recipe Labs。")}</p>
+        <p className="home-family">{t(lang, "Healthy Recipe Labs is our food and kitchen brand, part of the Body pillar.", "Healthy Recipe Labs 是我们旗下的饮食与厨房品牌，隶属“身体”支柱。")} <a href="https://healthyrecipelabs.com/">{t(lang, "Visit its site", "访问其网站（英文）")}</a></p>
       </div>
     </section>
   );

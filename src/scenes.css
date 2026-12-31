@@ -245,3 +245,23 @@
 .dark-scene { position: relative; background: #1A2F24; color: #F4F1EB; margin-top: clamp(110px, 13vw, 200px); margin-bottom: clamp(70px, 8vw, 120px); padding: clamp(40px, 5vw, 80px) max(var(--ix-gutter), calc((100vw - 1240px) / 2)) clamp(130px, 14vw, 210px); }
 @media (max-width: 899px) { .kinds ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kinds li { min-height: 380px; } .kinds li:nth-child(4), .kinds li:nth-child(3) { padding-bottom: 210px; } .kinds li:nth-child(-n+2) { min-height: 430px; } .kinds li:nth-child(-n+2) i { bottom: 24px; } .kinds li:nth-child(n+3) i { bottom: 110px; } }
 @media (max-width: 519px) { .kinds ul { grid-template-columns: minmax(0, 1fr); } .kinds .kinds-far { height: 110px; } .kinds .kinds-near { height: 70px; } .kinds li, .kinds li:nth-child(-n+2), .kinds li:nth-child(3) { min-height: 0; padding: 30px 38% 34px var(--ix-gutter); } .kinds li:nth-child(4) { padding-bottom: 130px; } .kinds li i, .kinds li:nth-child(n) i { left: 82%; bottom: auto; top: 34px; width: 72px; } }
+
+/* Shooting stars in the drawn night valley */
+.valley b { position: absolute; top: var(--y); left: var(--x); width: clamp(110px, 13vw, 220px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FFF1DA, rgba(255, 233, 204, .5) 18%, rgba(255, 233, 204, 0)); transform: rotate(-28deg); transform-origin: 0 50%; opacity: 0; animation: meteor var(--t) linear var(--d) infinite; }
+.valley b:nth-of-type(1) { --x: 38%; --y: 6%; --t: 7s; --d: .6s; } .valley b:nth-of-type(2) { --x: 72%; --y: 2%; --t: 9s; --d: 2.9s; } .valley b:nth-of-type(3) { --x: 92%; --y: 12%; --t: 11s; --d: 5.1s; } .valley b:nth-of-type(4) { --x: 55%; --y: 16%; --t: 13s; --d: 7.4s; }
+@keyframes meteor { 0% { transform: translate(0, 0) rotate(-28deg) scaleX(.2); opacity: 0; } 3% { opacity: .95; } 13% { opacity: .7; } 18%, 100% { transform: translate(-34vw, 18vw) rotate(-28deg) scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .valley b { animation: none; opacity: .55; } }
+
+/* Healthy Recipe Labs, briefly */
+.kitchen { background: #FDFBF5; color: #252C25; border-block: 1px solid rgba(49, 92, 57, .2); margin-block: clamp(50px, 6vw, 90px) clamp(80px, 9vw, 130px); padding: clamp(44px, 5vw, 76px) 0; }
+.kitchen .ix-wrap { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr); gap: clamp(36px, 7vw, 120px); align-items: center; }
+.kitchen img { width: min(100%, 380px); height: auto; } .kitchen h2 { font: 500 clamp(26px, 2.7vw, 42px)/1.12 var(--font-display) !important; letter-spacing: -.03em; color: #315C39; margin: 0; text-wrap: balance; }
+.kitchen p { font: 400 clamp(18px, 1.35vw, 20px)/1.55 var(--font-serif); margin: 14px 0 20px; max-width: 36em; } .kitchen .ix-link { color: #315C39; background-image: linear-gradient(#315C39, #315C39); }
+:lang(zh) .kitchen h2 { letter-spacing: 0; line-height: 1.35 !important; }
+.home-family a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.family { margin: 58px 0 0; max-width: 640px; } .family > div { position: relative; padding: 0 0 24px 38px; } .family > div:last-child { padding-bottom: 0; }
+.family > div::before { content: ""; position: absolute; left: 0; top: 8px; width: 13px; height: 13px; border-radius: 50%; background: #D08F6C; } .family > div:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 20px; bottom: -8px; width: 3px; background: #D08F6C; }
+.family dt { font: 500 19px/1.5 var(--font-display); color: #F4F1EB; } .family dd { font: 400 18px/1.5 var(--font-serif); color: #E8DDCF; margin: 0; } .family a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (max-width: 639px) { .kitchen .ix-wrap { grid-template-columns: minmax(0, 1fr); } .kitchen img { width: 230px; } }
+
+h2 + p.mt-2 { margin-top: 18px; }

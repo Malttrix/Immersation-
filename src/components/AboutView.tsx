@@ -133,7 +133,11 @@ export default function AboutView({ lang }: { lang: Lang; [key: string]: unknown
         <div className="ix-wrap">
           <h2>{t(lang, "Our mission is to help future-ready individuals build a personal intelligence system for clearer living, smarter work, and long-term value creation.", "我们的使命，是帮助未来个体建立个人智能系统，更清醒地生活，更聪明地工作，更长期地创造价值。")}</h2>
           <p>{t(lang, "We want to become a library of personal intelligence assets: not disposable posts, but knowledge you can return to for years.", "我们希望成为一座个人智能资产的图书馆：不是一次性的内容，而是多年后仍可重温的知识。")}</p>
-          <p className="mission-house">{t(lang, "Immersation｜智枢阁 is a knowledge brand by Malttrix｜梦萃.", "Immersation｜智枢阁 是 Malttrix｜梦萃 旗下的知识品牌。")}</p>
+          <dl className="family">
+            <div><dt>Malttrix｜梦萃</dt><dd>{t(lang, "The group behind the brands.", "各品牌背后的集团。")}</dd></div>
+            <div><dt>Immersation｜智枢阁</dt><dd>{t(lang, "Personal intelligence media: Body, Tool and Capital.", "个人智能媒体：身体、工具与资本。")}</dd></div>
+            <div><dt><a href="https://healthyrecipelabs.com/">Healthy Recipe Labs</a></dt><dd>{t(lang, "Our food and kitchen brand, inside the Body pillar.", "我们的饮食与厨房品牌，隶属“身体”支柱。")}</dd></div>
+          </dl>
         </div>
       </section>
     </main>
