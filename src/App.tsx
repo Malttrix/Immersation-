@@ -71,8 +71,6 @@ import PillarsView from "./components/PillarsView";
 import { secureFetch, loadLibrary } from "./lib/security-api";
 import { adminAccessFromResponse, requiresAdminRecheckReset, type AdminAccessState } from "./lib/admin-access";
 import SEOHead from "./components/SEOHead";
-import "./scenes.css";
-import "./essay.css";
 
 const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 

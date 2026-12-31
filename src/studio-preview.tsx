@@ -1,3 +1,6 @@
+import "./index.css";
+import "./scenes.css";
+import "./essay.css";
 /** Isolated browsing context: anchors, media queries and progress use the iframe's viewport. */
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,9 +12,6 @@ import {
   type Language,
   type StudioArticle,
 } from "./lib/article-studio";
-import "./index.css";
-import "./scenes.css";
-import "./essay.css";
 function Preview() {
   const [value, setValue] = useState<{
     article: StudioArticle;
